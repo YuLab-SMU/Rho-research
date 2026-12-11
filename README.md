@@ -24,6 +24,8 @@ Rho-research/
 │   ├── rho-benchmark-runner/        # M5 故障注入容器消融与 BixBench A/B 编排 Skill
 │   └── rho-research-evaluation/     # 文献深读、主张校准、实验设计与严格校验 Skill
 ├── docs/
+│   ├── RESEARCH-PLAN.md             # 生物计算研究计划总纲（人类友好自然语言版）
+│   ├── TECHNICAL-SPEC.md            # 实证研究技术规范（实验分组、统计指标公式与运行命令）
 │   ├── M5-RESEARCH-PLAN.md          # M5 内部能力消融与转段研究规划
 │   └── BIOSCI-RESEARCH-ROADMAP.md   # Rho 面向生信科研的分阶段研究路线图
 ├── evaluation/                      # 文献深读与评估决策包（28 篇论文笔记、claim-register、protocols、run-log）

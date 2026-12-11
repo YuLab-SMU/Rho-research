@@ -13,6 +13,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:all": "npm test && npm run check:evaluation && npm run check:links",
     "trial:agent": "node harness/agent-trials.mjs",
+    "trial:story": "node harness/story-loop-trial.mjs",
     "retally": "node harness/agent-trials.mjs --retally",
     "bench:build": "node .claude/skills/rho-benchmark-runner/scripts/build-image.mjs",
     "bench:run": "node .claude/skills/rho-benchmark-runner/scripts/run-benchmark.mjs",
