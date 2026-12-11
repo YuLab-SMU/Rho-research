@@ -1,0 +1,19 @@
+# Raw benchmark runs, container exports, transcripts, and canary datasets
+/work/
+/runs/
+/data/
+/upstream/
+/.scratch/
+
+# Local runtime and tooling state
+node_modules/
+.rho/
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.Rproj.user/
+.Rhistory
+.RData
+*.log
+*.tgz
+.DS_Store

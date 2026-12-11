@@ -1,0 +1,22 @@
+{
+  "name": "@rho-workspace/rho-research",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scientific evaluation, benchmark harnesses, literature corpus, and reproducible paper experiments for Rho",
+  "engines": {
+    "node": ">=22.22.0 <27"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check:evaluation": "python3 .claude/skills/rho-research-evaluation/scripts/validate_research_package.py evaluation --strict",
+    "check:links": "node scripts/check-links.mjs",
+    "check:all": "npm test && npm run check:evaluation && npm run check:links",
+    "trial:agent": "node harness/agent-trials.mjs",
+    "retally": "node harness/agent-trials.mjs --retally",
+    "bench:build": "node .claude/skills/rho-benchmark-runner/scripts/build-image.mjs",
+    "bench:run": "node .claude/skills/rho-benchmark-runner/scripts/run-benchmark.mjs",
+    "bench:bixbench": "node .claude/skills/rho-benchmark-runner/scripts/run-bixbench-ab.mjs",
+    "bench:validate": "node .claude/skills/rho-benchmark-runner/scripts/validate-benchmark-dir.mjs"
+  }
+}
