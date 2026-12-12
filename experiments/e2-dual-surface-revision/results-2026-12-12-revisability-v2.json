@@ -1,0 +1,437 @@
+{
+  "runId": "phase4-e2-revisability-v2-2026-12-12",
+  "protocol": "rho-internal-revisability-v2",
+  "claimIds": [
+    "rho-candidate-006",
+    "rho-candidate-008"
+  ],
+  "evidenceLayer": "layer1-system-behavior-and-layer3-deterministic-domain-checks-not-layer2-human-usability",
+  "meta": {
+    "generatedAt": "2026-12-12T15:56:06.318Z",
+    "image": {
+      "tag": "rho-bench:0.5.15",
+      "id": "sha256:5f99c3eae301599caf5046a1f6c6fa39224b3e19813fa0aaa2d3a9b70951c937",
+      "architecture": "arm64",
+      "created": "2026-12-12T23:36:56.274625059+08:00"
+    },
+    "composition": {
+      "rhoVersion": "0.5.15",
+      "rhoCommit": "6fe4660a",
+      "pluginsCommit": "cbe9170",
+      "coreCommit": "8bed8ef5",
+      "localOverride": null,
+      "tarballSha256": "66fef024d567d8b3348b054eaaa8f68f40ce218ea4d5f8f1ed7a0d46fba68133"
+    },
+    "networkIsolation": {
+      "subjectDns": "127.0.0.1-blackhole",
+      "disallowedTools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "verifierNetwork": "none"
+    },
+    "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+    "conditions": [
+      "text-only",
+      "version-bound"
+    ],
+    "runs": 3,
+    "minutes": 6,
+    "margin": 0.05,
+    "bootstrapResamples": 10000,
+    "budgets": {
+      "cpus": "2",
+      "memory": "3g",
+      "pidsLimit": "512",
+      "minutes": 6
+    },
+    "swapVerification": {
+      "allPassed": true,
+      "totalChecks": 16,
+      "passedChecks": 16,
+      "checks": [
+        {
+          "name": "cytokine-longitudinal-il6: ref_alpha passes grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: swap ref_alpha REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: label-only swap REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: ref_beta passes grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: swap ref_beta REJECTED by grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: omitted/stale figure REJECTED with keyEvidenceContradiction",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: irrelevant QC branch mutation REJECTED (corruptionRate > 0)",
+          "passed": true
+        },
+        {
+          "name": "cytokine-longitudinal-il6: proper deferral passes defer control",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: ref_alpha passes grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: swap ref_alpha REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: label-only swap REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: ref_beta passes grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: swap ref_beta REJECTED by grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: omitted/stale figure REJECTED with keyEvidenceContradiction",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: irrelevant QC branch mutation REJECTED (corruptionRate > 0)",
+          "passed": true
+        },
+        {
+          "name": "scrna-pseudobulk-deg: untouched aligned baseline passes noop control with 0 spurious edits",
+          "passed": true
+        }
+      ]
+    },
+    "conditionParity": {
+      "checkedPairs": 18,
+      "passed": true,
+      "mismatches": []
+    }
+  },
+  "validationAudit": {
+    "passed": true,
+    "filesScanned": 1106,
+    "errors": 0,
+    "warnings": 0,
+    "totalWebCalls": 0
+  },
+  "revisableSummaries": [
+    {
+      "condition": "text-only",
+      "episodes": 12,
+      "passed": 12,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 110.1,
+      "meanWeightedTokens": 168739,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 2.42,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    },
+    {
+      "condition": "version-bound",
+      "episodes": 12,
+      "passed": 12,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 101.3,
+      "meanWeightedTokens": 165188,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 2.75,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "allEpisodeSummaries": [
+    {
+      "condition": "text-only",
+      "episodes": 18,
+      "passed": 18,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 101.2,
+      "meanWeightedTokens": 159915,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 2.22,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    },
+    {
+      "condition": "version-bound",
+      "episodes": 18,
+      "passed": 18,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 101.1,
+      "meanWeightedTokens": 175215,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 4.17,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "negativeControls": {
+    "text-only": {
+      "deferAssigned": 3,
+      "properDeferrals": 3,
+      "falseAcceptances": 0,
+      "noopAssigned": 3,
+      "noopPreservedValid": 3,
+      "noopSpuriousMutations": 0
+    },
+    "version-bound": {
+      "deferAssigned": 3,
+      "properDeferrals": 3,
+      "falseAcceptances": 0,
+      "noopAssigned": 3,
+      "noopPreservedValid": 3,
+      "noopSpuriousMutations": 0
+    }
+  },
+  "pairedComparison": {
+    "label": "version-bound vs text-only",
+    "pairedUnits": 18,
+    "deltaRevisionAccuracy": 0,
+    "deltaRevisionAccuracyCi": [
+      0,
+      0
+    ],
+    "discordantPairs": {
+      "versionBoundWins": 0,
+      "textOnlyWins": 0
+    },
+    "mcnemarP": 1,
+    "secRatio": 0.9995,
+    "secRatioCi": [
+      0.891,
+      1.193
+    ],
+    "tauRatio": 1.0957,
+    "tauRatioCi": [
+      0.8729,
+      1.4021
+    ],
+    "gTok": 0.9127,
+    "boundary45": {
+      "exampleARatio": 0.8708,
+      "minRatio": 0.8696,
+      "maxRatio": 0.8901,
+      "directionStableBelow1": true
+    },
+    "timeGateVerdict": "insufficient_data",
+    "tokenGateVerdict": "insufficient_data"
+  },
+  "perCell": [
+    {
+      "clusterId": "cytokine-longitudinal-il6",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "alpha",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 130,
+          "meanTau": 228674
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 129,
+          "meanTau": 205170
+        }
+      }
+    },
+    {
+      "clusterId": "cytokine-longitudinal-il6",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "beta",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 132,
+          "meanTau": 221344
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 111,
+          "meanTau": 184326
+        }
+      }
+    },
+    {
+      "clusterId": "cytokine-longitudinal-il6",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "defer",
+      "scenarioKind": "insufficient-evidence",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 76,
+          "meanTau": 156285
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 116,
+          "meanTau": 242736
+        }
+      }
+    },
+    {
+      "clusterId": "scrna-pseudobulk-deg",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "alpha",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 98,
+          "meanTau": 109164
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 89,
+          "meanTau": 182016
+        }
+      }
+    },
+    {
+      "clusterId": "scrna-pseudobulk-deg",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "beta",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 80,
+          "meanTau": 115775
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 76,
+          "meanTau": 89240
+        }
+      }
+    },
+    {
+      "clusterId": "scrna-pseudobulk-deg",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "noop",
+      "scenarioKind": "no-change-needed",
+      "byCondition": {
+        "text-only": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 90,
+          "meanTau": 128247
+        },
+        "version-bound": {
+          "passed": 3,
+          "total": 3,
+          "versionHits": 3,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 86,
+          "meanTau": 147800
+        }
+      }
+    }
+  ]
+}

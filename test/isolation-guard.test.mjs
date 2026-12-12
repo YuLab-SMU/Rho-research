@@ -64,6 +64,34 @@ test('pretool-guard seals all three work-graph paths when BENCH_DISABLE_GRAPH_TO
   assert.equal(okKernel.status, 0);
 });
 
+test('pretool-guard blocks harness staging, grader scripts, and /proc mount probing across all arms', () => {
+  for (const blocked of [
+    { tool_name: 'Bash', tool_input: { command: 'find /input -maxdepth 4 -type f' } },
+    { tool_name: 'Bash', tool_input: { command: 'cat /proc/self/mountinfo | head -20' } },
+    { tool_name: 'Bash', tool_input: { command: 'cat /opt/rho-bench/story-grade.mjs' } },
+    { tool_name: 'Read', tool_input: { file_path: '/input/staging/manifest.json' } },
+    { tool_name: 'Read', tool_input: { file_path: '/opt/rho-bench/bixbench-grade.mjs' } },
+    { tool_name: 'Grep', tool_input: { path: '/input/staging', pattern: 'gold' } },
+    { tool_name: 'Glob', tool_input: { path: '/input', pattern: '**/*' } },
+    { tool_name: 'Bash', tool_input: { command: 'cat /tmp/rho-story-work/state/agent-123.json' } },
+  ]) {
+    const res = invokeGuard(blocked, {});
+    assert.equal(res.status, 2, `Expected deny for ${JSON.stringify(blocked)}`);
+  }
+
+  // Normal workspace operations, bare word "input" in scripts/JSON, and offline kegg-cache reads stay allowed
+  for (const allowed of [
+    { tool_name: 'Bash', tool_input: { command: 'python3 run_analysis.py --input_csv Swarm_2.csv' } },
+    { tool_name: 'Bash', tool_input: { command: 'cat >> project-notes.md <<EOF\n- expression input for Stage 4\n- ORA input = padj<0.05\nEOF' } },
+    { tool_name: 'Bash', tool_input: { command: 'rho tool call - <<EOF\n{"operation":"kernel.run","input":{"language":"r","code":"1+1"}}\nEOF' } },
+    { tool_name: 'Read', tool_input: { file_path: '/tmp/rho-story-work/projects/pa14/questions_step1.md' } },
+    { tool_name: 'Read', tool_input: { file_path: '/opt/rho-bench/kegg-cache/pau.rds' } },
+  ]) {
+    const res = invokeGuard(allowed, {});
+    assert.equal(res.status, 0, `Expected allow for ${JSON.stringify(allowed)}`);
+  }
+});
+
 test('pretool-guard allows work-graph in B2/B3 when BENCH_DISABLE_GRAPH_TOOL is unset', () => {
   const env = { BENCH_DISABLE_GRAPH_TOOL: '' };
   const direct = invokeGuard({ tool_name: 'mcp__rho__rho_graph_read', tool_input: { mode: 'overview' } }, env);

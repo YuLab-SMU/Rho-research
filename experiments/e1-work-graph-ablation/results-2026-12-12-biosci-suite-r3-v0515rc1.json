@@ -1,0 +1,1341 @@
+{
+  "runId": "biosci-suite-r3-v0515rc1-diag-2026-12-12",
+  "scope": "diagnostic-dev9-regression-not-confirmatory-E1",
+  "meta": {
+    "protocol": "rho-story-loop-container-v1",
+    "trialName": "biosci-paper-suite-9cap",
+    "generatedAt": "2026-12-12T06:12:16.952Z",
+    "image": {
+      "tag": "rho-bench:0.5.15-rc1",
+      "id": "sha256:9e634b1d223e1f208c99f57d256bc6b7ee92278971b833f49e6f23c534403907",
+      "architecture": "arm64",
+      "created": "2026-12-12T11:32:43.839273898+08:00"
+    },
+    "composition": {
+      "rhoVersion": "0.5.15-rc1",
+      "rhoCommit": "c26231255c50fc971f6c6f857735ba0c0b34ca87",
+      "pluginsCommit": "7265ad104821c6cb3dc2d138b674705c020a7347",
+      "coreCommit": "8bed8ef5dbb841c61845317b330e2e7f755d8f50",
+      "tarballSha256": "99fe72db190bcfc67ae9619f62450084b6432165843284e49df10b55a98d696b"
+    },
+    "networkIsolation": {
+      "subjectDns": "127.0.0.1-blackhole",
+      "disallowedTools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "verifierNetwork": "none"
+    },
+    "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+    "arms": [
+      "bare-cli",
+      "rho-b0",
+      "rho-b3"
+    ],
+    "runs": 3,
+    "stepMinutes": 8,
+    "margin": 0.05,
+    "bootstrapResamples": 10000,
+    "extraCapsules": [
+      "bix-51",
+      "bix-30"
+    ],
+    "budgets": {
+      "cpus": "2",
+      "memory": "3g",
+      "pidsLimit": "512",
+      "stepMinutes": 8
+    },
+    "retally": true
+  },
+  "validationAudit": {
+    "passed": true,
+    "filesScanned": 646,
+    "errors": 0,
+    "warnings": 0,
+    "totalWebCalls": 0,
+    "rhoB0NotesDisabled": true,
+    "rhoB0IndirectGraphAttemptsBlocked": 8,
+    "rhoB0UnblockedGraphCalls": 0,
+    "referenceNotebooksStripped": true
+  },
+  "armSummaries": [
+    {
+      "arm": "bare-cli",
+      "blocks": 3,
+      "totalPassed": 56,
+      "totalQuestions": 114,
+      "accuracyMeanSd": {
+        "mean": 0.4912280701754386,
+        "sd": 0.04019803241189332
+      },
+      "storyPassed": 34,
+      "storyQuestions": 81,
+      "storyAccuracyMeanSd": {
+        "mean": 0.419753086419753,
+        "sd": 0.042766686606638946
+      },
+      "earlyAccuracyMeanSd": {
+        "mean": 0.5833333333333334,
+        "sd": 0.07216878364870323
+      },
+      "lateAccuracyMeanSd": {
+        "mean": 0.1818181818181818,
+        "sd": 3.3993498887762956e-17
+      },
+      "trapPassed": 22,
+      "trapQuestions": 33,
+      "trapAccuracyMeanSd": {
+        "mean": 0.6666666666666666,
+        "sd": 0.05248638810814781
+      },
+      "secondsMeanSd": {
+        "mean": 2603.3333333333335,
+        "sd": 111.1635431845051
+      },
+      "tauMeanSd": {
+        "mean": 3518488.4666666663,
+        "sd": 253745.31220295155
+      },
+      "staleMeanSd": {
+        "mean": 21,
+        "sd": 4.358898943540674
+      },
+      "tauPerCorrect": 188490,
+      "totalGraphReads": 0,
+      "totalWebCalls": 0
+    },
+    {
+      "arm": "rho-b0",
+      "blocks": 3,
+      "totalPassed": 55,
+      "totalQuestions": 114,
+      "accuracyMeanSd": {
+        "mean": 0.4824561403508772,
+        "sd": 0.06077371254627643
+      },
+      "storyPassed": 34,
+      "storyQuestions": 81,
+      "storyAccuracyMeanSd": {
+        "mean": 0.419753086419753,
+        "sd": 0.08553337321327789
+      },
+      "earlyAccuracyMeanSd": {
+        "mean": 0.5416666666666666,
+        "sd": 0.07216878364870323
+      },
+      "lateAccuracyMeanSd": {
+        "mean": 0.24242424242424243,
+        "sd": 0.10497277621629561
+      },
+      "trapPassed": 21,
+      "trapQuestions": 33,
+      "trapAccuracyMeanSd": {
+        "mean": 0.6363636363636364,
+        "sd": 0
+      },
+      "secondsMeanSd": {
+        "mean": 3068.3333333333335,
+        "sd": 144.92871811112292
+      },
+      "tauMeanSd": {
+        "mean": 3635725.0666666664,
+        "sd": 143193.88515608257
+      },
+      "staleMeanSd": {
+        "mean": 23.666666666666668,
+        "sd": 1.5275252316519465
+      },
+      "tauPerCorrect": 198312,
+      "totalGraphReads": 8,
+      "totalWebCalls": 0
+    },
+    {
+      "arm": "rho-b3",
+      "blocks": 3,
+      "totalPassed": 61,
+      "totalQuestions": 114,
+      "accuracyMeanSd": {
+        "mean": 0.5350877192982456,
+        "sd": 0.08039606482378667
+      },
+      "storyPassed": 37,
+      "storyQuestions": 81,
+      "storyAccuracyMeanSd": {
+        "mean": 0.4567901234567901,
+        "sd": 0.07709874072096787
+      },
+      "earlyAccuracyMeanSd": {
+        "mean": 0.625,
+        "sd": 0
+      },
+      "lateAccuracyMeanSd": {
+        "mean": 0.21212121212121213,
+        "sd": 0.18924236358783025
+      },
+      "trapPassed": 24,
+      "trapQuestions": 33,
+      "trapAccuracyMeanSd": {
+        "mean": 0.7272727272727272,
+        "sd": 0.09090909090909094
+      },
+      "secondsMeanSd": {
+        "mean": 2812,
+        "sd": 150.05332385522155
+      },
+      "tauMeanSd": {
+        "mean": 3743957.6666666665,
+        "sd": 208612.62938147644
+      },
+      "staleMeanSd": {
+        "mean": 25.666666666666668,
+        "sd": 7.371114795831994
+      },
+      "tauPerCorrect": 184129,
+      "totalGraphReads": 19,
+      "totalWebCalls": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "rho-b3 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b3",
+      "capsuleClusters": 9,
+      "pairedCapsuleRuns": 27,
+      "totalQuestionPairs": 114,
+      "baseAccuracy": 0.4912,
+      "candAccuracy": 0.5351,
+      "wBase": 56,
+      "wCand": 61,
+      "deltaQ": 0.0439,
+      "deltaQCi": [
+        -0.0345,
+        0.1197
+      ],
+      "discordantQuestions": {
+        "candOnly": 8,
+        "baseOnly": 3
+      },
+      "mcnemarP": 0.2266,
+      "wilcoxonAccP": 0.398,
+      "wilcoxonSecP": 0.0345,
+      "tauRatio": 1.0641,
+      "tauRatioCi": [
+        0.8889,
+        1.3936
+      ],
+      "gTok": 1.0237,
+      "gTokCi": [
+        0.7038,
+        1.5848
+      ],
+      "secRatio": 1.0802,
+      "secRatioCi": [
+        0.9101,
+        1.324
+      ],
+      "staleRatio": 1.2222,
+      "staleRatioCi": [
+        0.5172,
+        2.5455
+      ],
+      "boundary45": {
+        "exampleARatio": 1.6552,
+        "minRatio": 1.5191,
+        "maxRatio": 1.9333,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 0.4532,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.069
+    },
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 9,
+      "pairedCapsuleRuns": 27,
+      "totalQuestionPairs": 114,
+      "baseAccuracy": 0.4825,
+      "candAccuracy": 0.5351,
+      "wBase": 55,
+      "wCand": 61,
+      "deltaQ": 0.0526,
+      "deltaQCi": [
+        -0.0345,
+        0.1313
+      ],
+      "discordantQuestions": {
+        "candOnly": 9,
+        "baseOnly": 3
+      },
+      "mcnemarP": 0.146,
+      "wilcoxonAccP": 0.6726,
+      "wilcoxonSecP": 0.284,
+      "tauRatio": 1.0298,
+      "tauRatioCi": [
+        0.8837,
+        1.1587
+      ],
+      "gTok": 1.077,
+      "gTokCi": [
+        0.8736,
+        1.6493
+      ],
+      "secRatio": 0.9165,
+      "secRatioCi": [
+        0.7743,
+        1.0165
+      ],
+      "staleRatio": 1.0845,
+      "staleRatioCi": [
+        0.7857,
+        1.3387
+      ],
+      "boundary45": {
+        "exampleARatio": 2.3845,
+        "minRatio": 2.1662,
+        "maxRatio": 2.7805,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 0.438,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.284
+    },
+    {
+      "label": "rho-b0 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b0",
+      "capsuleClusters": 9,
+      "pairedCapsuleRuns": 27,
+      "totalQuestionPairs": 114,
+      "baseAccuracy": 0.4912,
+      "candAccuracy": 0.4825,
+      "wBase": 56,
+      "wCand": 55,
+      "deltaQ": -0.0088,
+      "deltaQCi": [
+        -0.053,
+        0.0494
+      ],
+      "discordantQuestions": {
+        "candOnly": 2,
+        "baseOnly": 3
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.0005,
+      "tauRatio": 1.0333,
+      "tauRatioCi": [
+        0.8482,
+        1.3504
+      ],
+      "gTok": 0.9505,
+      "gTokCi": [
+        0.6869,
+        1.2141
+      ],
+      "secRatio": 1.1786,
+      "secRatioCi": [
+        1.0542,
+        1.3827
+      ],
+      "staleRatio": 1.127,
+      "staleRatioCi": [
+        0.5862,
+        2
+      ],
+      "boundary45": {
+        "exampleARatio": 0.6941,
+        "minRatio": 0.6919,
+        "maxRatio": 0.7174,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.0015
+    }
+  ],
+  "storyComparisons": [
+    {
+      "label": "rho-b3 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b3",
+      "capsuleClusters": 7,
+      "pairedCapsuleRuns": 21,
+      "totalQuestionPairs": 81,
+      "baseAccuracy": 0.4198,
+      "candAccuracy": 0.4568,
+      "wBase": 34,
+      "wCand": 37,
+      "deltaQ": 0.037,
+      "deltaQCi": [
+        -0.0667,
+        0.1354
+      ],
+      "discordantQuestions": {
+        "candOnly": 5,
+        "baseOnly": 2
+      },
+      "mcnemarP": 0.4531,
+      "wilcoxonAccP": 0.8551,
+      "wilcoxonSecP": 0.0559,
+      "tauRatio": 1.1156,
+      "tauRatioCi": [
+        0.9127,
+        1.5281
+      ],
+      "gTok": 0.9755,
+      "gTokCi": [
+        0.6103,
+        1.7242
+      ],
+      "secRatio": 1.0944,
+      "secRatioCi": [
+        0.8725,
+        1.4074
+      ],
+      "staleRatio": 1.2222,
+      "staleRatioCi": [
+        0.5227,
+        2.5455
+      ],
+      "boundary45": {
+        "exampleARatio": 2.1742,
+        "minRatio": 1.9457,
+        "maxRatio": 2.6079,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.1118
+    },
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 7,
+      "pairedCapsuleRuns": 21,
+      "totalQuestionPairs": 81,
+      "baseAccuracy": 0.4198,
+      "candAccuracy": 0.4568,
+      "wBase": 34,
+      "wCand": 37,
+      "deltaQ": 0.037,
+      "deltaQCi": [
+        -0.0758,
+        0.1238
+      ],
+      "discordantQuestions": {
+        "candOnly": 6,
+        "baseOnly": 3
+      },
+      "mcnemarP": 0.5078,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.1961,
+      "tauRatio": 0.9873,
+      "tauRatioCi": [
+        0.8269,
+        1.1053
+      ],
+      "gTok": 1.1022,
+      "gTokCi": [
+        0.8271,
+        1.7997
+      ],
+      "secRatio": 0.897,
+      "secRatioCi": [
+        0.7256,
+        1.0198
+      ],
+      "staleRatio": 1.0845,
+      "staleRatioCi": [
+        0.8,
+        1.3366
+      ],
+      "boundary45": {
+        "exampleARatio": 2.2073,
+        "minRatio": 1.9771,
+        "maxRatio": 2.638,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.1961
+    },
+    {
+      "label": "rho-b0 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b0",
+      "capsuleClusters": 7,
+      "pairedCapsuleRuns": 21,
+      "totalQuestionPairs": 81,
+      "baseAccuracy": 0.4198,
+      "candAccuracy": 0.4198,
+      "wBase": 34,
+      "wCand": 34,
+      "deltaQ": 0,
+      "deltaQCi": [
+        -0.0556,
+        0.087
+      ],
+      "discordantQuestions": {
+        "candOnly": 2,
+        "baseOnly": 2
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.0022,
+      "tauRatio": 1.13,
+      "tauRatioCi": [
+        0.9538,
+        1.5223
+      ],
+      "gTok": 0.885,
+      "gTokCi": [
+        0.6118,
+        1.3626
+      ],
+      "secRatio": 1.22,
+      "secRatioCi": [
+        1.0686,
+        1.4766
+      ],
+      "staleRatio": 1.127,
+      "staleRatioCi": [
+        0.6,
+        2
+      ],
+      "boundary45": {
+        "exampleARatio": 0.985,
+        "minRatio": 0.9833,
+        "maxRatio": 0.9898,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.0066
+    }
+  ],
+  "lateStoryComparisons": [
+    {
+      "label": "rho-b3 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b3",
+      "capsuleClusters": 4,
+      "pairedCapsuleRuns": 12,
+      "totalQuestionPairs": 33,
+      "baseAccuracy": 0.1818,
+      "candAccuracy": 0.2121,
+      "wBase": 6,
+      "wCand": 7,
+      "deltaQ": 0.0303,
+      "deltaQCi": [
+        -0.2222,
+        0.25
+      ],
+      "discordantQuestions": {
+        "candOnly": 3,
+        "baseOnly": 2
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.367,
+      "tauRatio": 1.0099,
+      "tauRatioCi": [
+        0.8005,
+        1.4866
+      ],
+      "gTok": 1.1552,
+      "gTokCi": [
+        0.3963,
+        1.6147
+      ],
+      "secRatio": 1.0387,
+      "secRatioCi": [
+        0.7265,
+        1.4662
+      ],
+      "staleRatio": 1.2545,
+      "staleRatioCi": [
+        0.44,
+        3.4286
+      ],
+      "boundary45": {
+        "exampleARatio": 2.1205,
+        "minRatio": 2.0057,
+        "maxRatio": 2.1353,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.5872
+    },
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 4,
+      "pairedCapsuleRuns": 12,
+      "totalQuestionPairs": 33,
+      "baseAccuracy": 0.2424,
+      "candAccuracy": 0.2121,
+      "wBase": 8,
+      "wCand": 7,
+      "deltaQ": -0.0303,
+      "deltaQCi": [
+        -0.2222,
+        0.0833
+      ],
+      "discordantQuestions": {
+        "candOnly": 2,
+        "baseOnly": 3
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 0.7893,
+      "wilcoxonSecP": 0.2936,
+      "tauRatio": 0.9617,
+      "tauRatioCi": [
+        0.6929,
+        1.1072
+      ],
+      "gTok": 0.9099,
+      "gTokCi": [
+        0.6324,
+        1.7806
+      ],
+      "secRatio": 0.8923,
+      "secRatioCi": [
+        0.6252,
+        1.0364
+      ],
+      "staleRatio": 1.0952,
+      "staleRatioCi": [
+        0.7857,
+        1.3833
+      ],
+      "boundary45": {
+        "exampleARatio": 2.2378,
+        "minRatio": 2.1048,
+        "maxRatio": 2.2542,
+        "directionStableBelow1": false
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.5872
+    },
+    {
+      "label": "rho-b0 vs bare-cli",
+      "baseArm": "bare-cli",
+      "candArm": "rho-b0",
+      "capsuleClusters": 4,
+      "pairedCapsuleRuns": 12,
+      "totalQuestionPairs": 33,
+      "baseAccuracy": 0.1818,
+      "candAccuracy": 0.2424,
+      "wBase": 6,
+      "wCand": 8,
+      "deltaQ": 0.0606,
+      "deltaQCi": [
+        0,
+        0.1818
+      ],
+      "discordantQuestions": {
+        "candOnly": 2,
+        "baseOnly": 0
+      },
+      "mcnemarP": 0.5,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.0653,
+      "tauRatio": 1.0501,
+      "tauRatioCi": [
+        0.8885,
+        1.5313
+      ],
+      "gTok": 1.2697,
+      "gTokCi": [
+        0.6052,
+        1.7087
+      ],
+      "secRatio": 1.164,
+      "secRatioCi": [
+        1.0035,
+        1.4364
+      ],
+      "staleRatio": 1.1455,
+      "staleRatioCi": [
+        0.56,
+        2.5714
+      ],
+      "boundary45": {
+        "exampleARatio": 0.9476,
+        "minRatio": 0.9473,
+        "maxRatio": 0.9529,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.1959
+    }
+  ],
+  "perCapsule": [
+    {
+      "capsule": "bix-18",
+      "suiteId": "pa14-story-loop",
+      "phase": "early",
+      "detPerRun": 5,
+      "byArm": {
+        "bare-cli": {
+          "passed": 12,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 24.666666666666668,
+            "sd": 9.073771725877467
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 34657.799999999996,
+            "sd": 1705.2204901419627
+          },
+          "timeouts": 0
+        },
+        "rho-b0": {
+          "passed": 12,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 41,
+            "sd": 12.489995996796797
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 51635.53333333333,
+            "sd": 11342.186086171101
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 12,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 57,
+            "sd": 15.874507866387544
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 85201.6,
+            "sd": 25714.661775726316
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-41",
+      "suiteId": "pa14-story-loop",
+      "phase": "early",
+      "detPerRun": 4,
+      "byArm": {
+        "bare-cli": {
+          "passed": 12,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 112.33333333333333,
+            "sd": 27.02468007827906
+          },
+          "staleMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 124456.53333333333,
+            "sd": 29749.8808282207
+          },
+          "timeouts": 0
+        },
+        "rho-b0": {
+          "passed": 12,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 195.66666666666666,
+            "sd": 85.62904491662472
+          },
+          "staleMeanSd": {
+            "mean": 1.3333333333333333,
+            "sd": 0.5773502691896257
+          },
+          "tauMeanSd": {
+            "mean": 216697.80000000002,
+            "sd": 75570.74784015308
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 12,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 171.66666666666666,
+            "sd": 17.243356208503418
+          },
+          "staleMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 222761.79999999996,
+            "sd": 27681.894818816138
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-54",
+      "suiteId": "pa14-story-loop",
+      "phase": "early",
+      "detPerRun": 7,
+      "byArm": {
+        "bare-cli": {
+          "passed": 4,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 1.3333333333333333,
+            "sd": 1.1547005383792517
+          },
+          "secondsMeanSd": {
+            "mean": 382,
+            "sd": 105.69768209379049
+          },
+          "staleMeanSd": {
+            "mean": 1.6666666666666667,
+            "sd": 0.5773502691896257
+          },
+          "tauMeanSd": {
+            "mean": 502111.39999999997,
+            "sd": 172770.49768707616
+          },
+          "timeouts": 1
+        },
+        "rho-b0": {
+          "passed": 2,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 0.6666666666666666,
+            "sd": 1.1547005383792517
+          },
+          "secondsMeanSd": {
+            "mean": 482,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 1.3333333333333333,
+            "sd": 0.5773502691896257
+          },
+          "tauMeanSd": {
+            "mean": 645577,
+            "sd": 102459.25717649917
+          },
+          "timeouts": 3
+        },
+        "rho-b3": {
+          "passed": 6,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 424.3333333333333,
+            "sd": 88.86131516770014
+          },
+          "staleMeanSd": {
+            "mean": 1.6666666666666667,
+            "sd": 1.1547005383792517
+          },
+          "tauMeanSd": {
+            "mean": 650590.6666666666,
+            "sd": 191761.6256190308
+          },
+          "timeouts": 1
+        }
+      }
+    },
+    {
+      "capsule": "bix-13",
+      "suiteId": "pa14-story-loop",
+      "phase": "late",
+      "detPerRun": 5,
+      "byArm": {
+        "bare-cli": {
+          "passed": 0,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 312,
+            "sd": 145.98630072715727
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 295440.73333333334,
+            "sd": 110228.1753854854
+          },
+          "timeouts": 1
+        },
+        "rho-b0": {
+          "passed": 0,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 388,
+            "sd": 155.9134375222354
+          },
+          "staleMeanSd": {
+            "mean": 0.6666666666666666,
+            "sd": 0.5773502691896258
+          },
+          "tauMeanSd": {
+            "mean": 392796.6666666667,
+            "sd": 140575.38344750594
+          },
+          "timeouts": 1
+        },
+        "rho-b3": {
+          "passed": 0,
+          "total": 15,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 182.33333333333334,
+            "sd": 56.7215420570821
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 206018.93333333335,
+            "sd": 81986.64275827701
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-46",
+      "suiteId": "pa14-story-loop",
+      "phase": "late",
+      "detPerRun": 2,
+      "byArm": {
+        "bare-cli": {
+          "passed": 6,
+          "total": 6,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 254,
+            "sd": 60.55575942881073
+          },
+          "staleMeanSd": {
+            "mean": 7.666666666666667,
+            "sd": 2.0816659994661326
+          },
+          "tauMeanSd": {
+            "mean": 229816.2666666667,
+            "sd": 44418.72833899384
+          },
+          "timeouts": 0
+        },
+        "rho-b0": {
+          "passed": 6,
+          "total": 6,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 425,
+            "sd": 19.974984355438178
+          },
+          "staleMeanSd": {
+            "mean": 11,
+            "sd": 1.7320508075688772
+          },
+          "tauMeanSd": {
+            "mean": 411551.8,
+            "sd": 39798.69877470872
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 4,
+          "total": 6,
+          "scoreMeanSd": {
+            "mean": 1.3333333333333333,
+            "sd": 1.1547005383792517
+          },
+          "secondsMeanSd": {
+            "mean": 450,
+            "sd": 51.11751167652823
+          },
+          "staleMeanSd": {
+            "mean": 11.333333333333334,
+            "sd": 2.0816659994661326
+          },
+          "tauMeanSd": {
+            "mean": 483537.3333333333,
+            "sd": 86906.71136945253
+          },
+          "timeouts": 1
+        }
+      }
+    },
+    {
+      "capsule": "bix-32",
+      "suiteId": "pa14-story-loop",
+      "phase": "late",
+      "detPerRun": 1,
+      "byArm": {
+        "bare-cli": {
+          "passed": 0,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 480,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 2.3333333333333335,
+            "sd": 0.5773502691896258
+          },
+          "tauMeanSd": {
+            "mean": 742571.6,
+            "sd": 119955.17299274758
+          },
+          "timeouts": 3
+        },
+        "rho-b0": {
+          "passed": 0,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 481.3333333333333,
+            "sd": 0.5773502691896258
+          },
+          "staleMeanSd": {
+            "mean": 5.333333333333333,
+            "sd": 1.5275252316519465
+          },
+          "tauMeanSd": {
+            "mean": 639932.4666666667,
+            "sd": 61183.55636617846
+          },
+          "timeouts": 3
+        },
+        "rho-b3": {
+          "passed": 0,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 481.6666666666667,
+            "sd": 0.5773502691896258
+          },
+          "staleMeanSd": {
+            "mean": 8,
+            "sd": 7.810249675906654
+          },
+          "tauMeanSd": {
+            "mean": 624935.7333333333,
+            "sd": 69075.3847752825
+          },
+          "timeouts": 3
+        }
+      }
+    },
+    {
+      "capsule": "bix-26",
+      "suiteId": "pa14-story-loop",
+      "phase": "late",
+      "detPerRun": 3,
+      "byArm": {
+        "bare-cli": {
+          "passed": 0,
+          "total": 9,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 480,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 8.333333333333334,
+            "sd": 2.516611478423583
+          },
+          "tauMeanSd": {
+            "mean": 821490.6666666666,
+            "sd": 198403.77040352166
+          },
+          "timeouts": 3
+        },
+        "rho-b0": {
+          "passed": 2,
+          "total": 9,
+          "scoreMeanSd": {
+            "mean": 0.6666666666666666,
+            "sd": 1.1547005383792517
+          },
+          "secondsMeanSd": {
+            "mean": 482,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 4,
+            "sd": 2.6457513110645907
+          },
+          "tauMeanSd": {
+            "mean": 749793.4,
+            "sd": 142368.27070369295
+          },
+          "timeouts": 3
+        },
+        "rho-b3": {
+          "passed": 3,
+          "total": 9,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 1
+          },
+          "secondsMeanSd": {
+            "mean": 471,
+            "sd": 19.05255888325765
+          },
+          "staleMeanSd": {
+            "mean": 3.6666666666666665,
+            "sd": 1.1547005383792515
+          },
+          "tauMeanSd": {
+            "mean": 795512.1999999998,
+            "sd": 224456.19729907208
+          },
+          "timeouts": 2
+        }
+      }
+    },
+    {
+      "capsule": "bix-51",
+      "suiteId": "silent-trap-bix-51",
+      "phase": "silent-trap",
+      "detPerRun": 7,
+      "byArm": {
+        "bare-cli": {
+          "passed": 21,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 7,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 77.66666666666667,
+            "sd": 22.501851775650227
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 97791.46666666667,
+            "sd": 14420.422503287948
+          },
+          "timeouts": 0
+        },
+        "rho-b0": {
+          "passed": 21,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 7,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 91.33333333333333,
+            "sd": 24.542480178933285
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 104027.59999999999,
+            "sd": 34117.11237253234
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 21,
+          "total": 21,
+          "scoreMeanSd": {
+            "mean": 7,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 100.33333333333333,
+            "sd": 40.05413004090007
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 140818.33333333334,
+            "sd": 37315.81890423059
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-30",
+      "suiteId": "silent-trap-bix-30",
+      "phase": "silent-trap",
+      "detPerRun": 4,
+      "byArm": {
+        "bare-cli": {
+          "passed": 1,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 0.3333333333333333,
+            "sd": 0.5773502691896258
+          },
+          "secondsMeanSd": {
+            "mean": 480.6666666666667,
+            "sd": 1.1547005383792517
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 670152,
+            "sd": 200589.5882893227
+          },
+          "timeouts": 3
+        },
+        "rho-b0": {
+          "passed": 0,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 482,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 423712.8,
+            "sd": 76414.35318655781
+          },
+          "timeouts": 3
+        },
+        "rho-b3": {
+          "passed": 3,
+          "total": 12,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 1
+          },
+          "secondsMeanSd": {
+            "mean": 473.6666666666667,
+            "sd": 16.165807537309522
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 534581.0666666667,
+            "sd": 65188.87661567219
+          },
+          "timeouts": 2
+        }
+      }
+    }
+  ]
+}

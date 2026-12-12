@@ -38,15 +38,17 @@ async function scanAllFiles(dir) {
 }
 
 function checkModelMatch(pinnedModel, observed, label) {
-  if (!observed.length) {
+  // Filter Claude Code's local zero-token `<synthetic>` stream-cut / interrupt notice banner.
+  const realModels = (observed ?? []).filter(m => m && m !== '<synthetic>');
+  if (!realModels.length) {
     warnings.push(`${label}: no model string recorded in transcript`);
     return;
   }
   if (!pinnedModel) return;
   const basePinned = pinnedModel.replace(/\[[^\]]+\]$/, '');
-  const mismatched = observed.filter(m => m !== pinnedModel && m !== basePinned && !m.startsWith(basePinned));
+  const mismatched = realModels.filter(m => m !== pinnedModel && m !== basePinned && !m.startsWith(basePinned));
   if (mismatched.length) {
-    errors.push(`${label}: model pinning mismatch — configured "${pinnedModel}", observed [${observed.join(', ')}]`);
+    errors.push(`${label}: model pinning mismatch — configured "${pinnedModel}", observed [${realModels.join(', ')}]`);
   }
 }
 
@@ -98,6 +100,8 @@ if (await exists(path.join(root, 'condition-manifest.json'))) {
   manifest = JSON.parse(await fs.readFile(path.join(root, 'condition-manifest.json'), 'utf8'));
   if (manifest.protocol === 'rho-story-loop-container-v1') {
     layoutKind = 'story-loop-container';
+  } else if (manifest.protocol === 'rho-internal-revisability-v2') {
+    layoutKind = 'revisability-v2-container';
   }
 } else if (await exists(path.join(root, 'trial.json'))) {
   manifest = JSON.parse(await fs.readFile(path.join(root, 'trial.json'), 'utf8'));
@@ -122,6 +126,35 @@ if (layoutKind === 'story-loop-container') {
         const runRel = runsRel === '.' ? `run-${b}-${arm}` : `${runsRel}/run-${b}-${arm}`;
         const runDir = path.join(root, runRel);
         for (const f of ['service.log', 'raw-episode.json', 'episode-result.json', 'project', 'transcripts']) {
+          if (!await exists(path.join(runDir, f))) errors.push(`${runRel}: missing ${f}`);
+        }
+        const epPath = path.join(runDir, 'episode-result.json');
+        if (await exists(epPath)) {
+          const ep = JSON.parse(await fs.readFile(epPath, 'utf8'));
+          checkModelMatch(pinnedModel, ep.modelsObservedInTranscript ?? [], runRel);
+        }
+      }
+    }
+  }
+} else if (layoutKind === 'revisability-v2-container') {
+  for (const rel of ['staging', 'gold', 'cells', 'condition-manifest.json', 'summary.md', 'results.json', 'ledger-report.json', 'unresolved.md']) {
+    if (!await exists(path.join(root, rel))) errors.push(`missing top-level evidence: ${rel}`);
+  }
+  if (!manifest.swapVerification?.allPassed) {
+    errors.push('revisability-v2 pre-flight swapVerification missing or failed');
+  }
+  if (manifest.conditionParity && manifest.conditionParity.passed === false) {
+    errors.push(`revisability-v2 M5.1 condition parity failed: ${(manifest.conditionParity.mismatches ?? []).join('; ')}`);
+  }
+  const conds = manifest.conditions ?? [];
+  const runs = Number(manifest.runs ?? 0);
+  const pinnedModel = manifest.pinnedModel;
+  for (const cell of manifest.cells ?? []) {
+    for (let b = 1; b <= runs; b++) {
+      for (const cond of conds) {
+        const runRel = `${cell.runsRel}/run-${b}-${cond}`;
+        const runDir = path.join(root, runRel);
+        for (const f of ['service.log', 'condition-parity.json', 'raw-episode.json', 'episode-result.json', 'project', 'transcripts']) {
           if (!await exists(path.join(runDir, f))) errors.push(`${runRel}: missing ${f}`);
         }
         const epPath = path.join(runDir, 'episode-result.json');

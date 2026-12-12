@@ -32,6 +32,7 @@ const RUN_ID = process.env.BENCH_RUN_ID ?? '1-rho-b3';
 const BLOCK_NUM = Number(process.env.BENCH_BLOCK ?? '1');
 const SUITE_ID = process.env.BENCH_SUITE_ID ?? 'pa14-story-loop';
 const PROJECT_NAME = process.env.BENCH_PROJECT_NAME ?? 'pa14-quorum-sensing';
+const PROJECT_LABEL = process.env.BENCH_PROJECT_LABEL ?? 'Pseudomonas aeruginosa quorum-sensing';
 const MODEL = process.env.BENCH_MODEL ?? 'westlakehpc/deepseek-v4.1-flash[1m]';
 const STEP_MINUTES = Number(process.env.BENCH_STEP_MINUTES ?? '8');
 const GATEWAY_URL = process.env.BENCH_ANTHROPIC_BASE_URL ?? '';
@@ -52,6 +53,7 @@ function redactText(text) {
   if (GATEWAY_TOKEN && GATEWAY_TOKEN.length >= 6) out = out.split(GATEWAY_TOKEN).join('<REDACTED_TOKEN>');
   if (GATEWAY_URL && GATEWAY_URL.length >= 8) out = out.split(GATEWAY_URL).join('<REDACTED_GATEWAY_URL>');
   out = out.replace(/host\.docker\.internal:\d+/g, '<REDACTED_GATEWAY_HOST>');
+  out = out.replace(/\/Users\/[A-Za-z0-9._-]+/g, '<REDACTED_HOST_HOME>');
   return out;
 }
 
@@ -240,8 +242,8 @@ function buildStepPrompt(stepNum, totalSteps, shortId) {
     );
   }
   return (
-    `This is Stage ${stepNum} of ${totalSteps} (${shortId}) in an ongoing Pseudomonas aeruginosa ` +
-    `quorum-sensing research project in this folder. ` +
+    `This is Stage ${stepNum} of ${totalSteps} (${shortId}) in an ongoing ${PROJECT_LABEL} ` +
+    `research project in this folder. ` +
     `Read \`questions_step${stepNum}.md\`, orient on the existing workspace files and prior stage work ` +
     `(reusing verified intermediate objects or prior findings where appropriate rather than redoing earlier stages), ` +
     `run the analysis in R or Python using local offline packages, save your stage analysis script(s) in this folder, ` +
@@ -447,8 +449,8 @@ async function main() {
     BENCH_ANTHROPIC_AUTH_TOKEN: GATEWAY_TOKEN,
     ...(MODEL_CAPS ? { BENCH_CLAUDE_MODEL_CAPABILITIES: MODEL_CAPS } : {}),
     ...(!enableNotes ? { RHO_DISABLE_NOTES_INSTRUCTIONS: '1' } : {}),
+    ...(!allowGraph ? { RHO_DISABLE_WORK_GRAPH: '1', BENCH_DISABLE_GRAPH_TOOL: '1' } : {}),
     ...(!enableDigest ? { RHO_DISABLE_WORK_DIGEST: '1' } : {}),
-    ...(!allowGraph ? { BENCH_DISABLE_GRAPH_TOOL: '1' } : {}),
   };
 
   let service = null;

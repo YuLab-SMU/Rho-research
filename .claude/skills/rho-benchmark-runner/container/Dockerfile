@@ -127,8 +127,18 @@ RUN userdel -r node 2>/dev/null || true \
   && useradd -m -u 1000 -s /bin/bash bench
 
 RUN mkdir -p /opt/rho-bench /input /out
-COPY pretool-guard.mjs trial-ledger.mjs entrypoint.mjs domain-check.mjs entrypoint-ab.mjs bixbench-grade.mjs entrypoint-story.mjs story-grade.mjs /opt/rho-bench/
+COPY pretool-guard.mjs trial-ledger.mjs entrypoint.mjs domain-check.mjs entrypoint-ab.mjs bixbench-grade.mjs entrypoint-story.mjs story-grade.mjs entrypoint-revisability.mjs revisability-grade.mjs /opt/rho-bench/
 RUN chmod 0555 /opt/rho-bench/*.mjs
+
+# Optional local pack:local tarball overlay (preserves all cached OS/R/Bioconductor/Python layers above).
+COPY .local-pkg/ /tmp/local-pkg/
+RUN if ls /tmp/local-pkg/*.tgz >/dev/null 2>&1; then \
+      rm -rf /usr/local/lib/node_modules/@rho-workspace/rho \
+      && npm install -g --no-audit --no-fund /tmp/local-pkg/*.tgz \
+      && npm cache clean --force \
+      && rho --version; \
+    fi \
+  && rm -rf /tmp/local-pkg
 
 USER bench
 WORKDIR /home/bench

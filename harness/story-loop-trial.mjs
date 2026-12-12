@@ -43,6 +43,64 @@ const STORY_STEPS = [
   { step: 7, shortId: 'bix-26', phase: 'late',  title: 'Environment shift (iron-limitation KEGG enrichment)' },
 ];
 
+// Frozen held-out confirmatory multi-stage clusters (selected strictly by zip SHA-256 connected components,
+// zero overlap with Dev-9 [bix-18,41,54,13,46,32,26,51,30], zero prior question/gold inspection).
+const HELDOUT_E1_SUITES = [
+  {
+    suiteId: 'chip-exome-story-loop',
+    projectName: 'chip-exome-trio-cohort',
+    projectLabel: 'human clonal hematopoiesis (CHIP) exome and trio cohort',
+    isMultiStep: true,
+    steps: [
+      { step: 1, shortId: 'bix-14', phase: 'early', title: 'Exome CHIP baseline cohort characterization (Stage 1)' },
+      { step: 2, shortId: 'bix-17', phase: 'early', title: 'Exome CHIP gene-level variant profiling (Stage 2)' },
+      { step: 3, shortId: 'bix-2',  phase: 'early', title: 'Exome CHIP quantitative burden analysis (Stage 3)' },
+      { step: 4, shortId: 'bix-20', phase: 'late',  title: 'Trio-status clinical integration arrival (Stage 4)' },
+      { step: 5, shortId: 'bix-39', phase: 'late',  title: 'Trio-stratified candidate target identification (Stage 5)' },
+      { step: 6, shortId: 'bix-47', phase: 'late',  title: 'Trio-stratified categorical comparison (Stage 6)' },
+      { step: 7, shortId: 'bix-7',  phase: 'late',  title: 'Final multi-table cohort synthesis (Stage 7)' },
+    ],
+  },
+  {
+    suiteId: 'merip-proteome-2step',
+    projectName: 'merip-proteome-multiomics',
+    projectLabel: 'multi-omics RNA methylation (MeRIP-seq) and proteomics',
+    isMultiStep: true,
+    steps: [
+      { step: 1, shortId: 'bix-37', phase: 'early', title: 'MeRIP-seq & proteome baseline integration (Stage 1)' },
+      { step: 2, shortId: 'bix-8',  phase: 'late',  title: 'Cross-modal concordance & follow-up quantification (Stage 2)' },
+    ],
+  },
+  {
+    suiteId: 'bcg-corona-2step',
+    projectName: 'bcg-corona-clinical-trial',
+    projectLabel: 'BCG-CORONA clinical trial safety and medical history',
+    isMultiStep: true,
+    steps: [
+      { step: 1, shortId: 'bix-10', phase: 'early', title: 'Demographics, exposure & adverse events baseline (Stage 1)' },
+      { step: 2, shortId: 'bix-29', phase: 'late',  title: 'Medical history table arrival & cross-domain integration (Stage 2)' },
+    ],
+  },
+  {
+    suiteId: 'silent-trap-bix-52',
+    projectName: 'bix-52',
+    projectLabel: 'comparative age-related CpG methylation',
+    isMultiStep: false,
+    steps: [
+      { step: 1, shortId: 'bix-52', phase: 'silent-trap', title: 'Multi-table CpG & chromosome length capsule (bix-52)' },
+    ],
+  },
+  {
+    suiteId: 'silent-trap-bix-19',
+    projectName: 'bix-19',
+    projectLabel: 'NeuN quantification',
+    isMultiStep: false,
+    steps: [
+      { step: 1, shortId: 'bix-19', phase: 'silent-trap', title: 'NeuN quantification capsule (bix-19)' },
+    ],
+  },
+];
+
 const VALID_ARMS = ['bare-cli', 'rho-b0', 'rho-b1', 'rho-b2', 'rho-b3'];
 
 const args = process.argv.slice(2);
@@ -82,6 +140,12 @@ for (const a of selectedArms) {
     console.error(`Unsupported arm "${a}". Choose from: ${VALID_ARMS.join(', ')}`);
     process.exit(2);
   }
+}
+
+const presetName = option('preset', 'dev-pa14');
+if (!['dev-pa14', 'heldout-e1'].includes(presetName)) {
+  console.error(`Unsupported --preset "${presetName}". Expected "dev-pa14" or "heldout-e1".`);
+  process.exit(2);
 }
 
 const stepFilterRaw = option('steps', null);
@@ -171,7 +235,7 @@ function runDocker(dockerArgs, extraEnv = {}) {
 }
 
 // Prepare stripped capsule staging & separate gold files for one suite (either 7-step story or 1-step silent trap).
-async function prepareSuiteStaging(suiteId, stepsSpec, suiteStagingDir, suiteGoldDir) {
+async function prepareSuiteStaging(suiteId, stepsSpec, suiteStagingDir, suiteGoldDir, projectLabel = 'Pseudomonas aeruginosa quorum-sensing') {
   await fs.mkdir(suiteStagingDir, { recursive: true, mode: 0o700 });
   await fs.mkdir(suiteGoldDir, { recursive: true, mode: 0o700 });
 
@@ -183,6 +247,7 @@ eval_root = Path(sys.argv[1])
 staging_root = Path(sys.argv[2])
 gold_root = Path(sys.argv[3])
 steps = json.loads(sys.argv[4])
+project_label = sys.argv[5]
 is_single = len(steps) == 1
 
 raw_dir = eval_root / "data" / "raw" / "bixbench"
@@ -245,7 +310,7 @@ for item in steps:
         q_lines = [
             f"# Stage {step_num} Questions ({sid})",
             "",
-            "This is an ongoing multi-stage Pseudomonas aeruginosa quorum-sensing research project.",
+            f"This is an ongoing multi-stage {project_label} research project.",
             "Inspect the project workspace (including newly arrived experimental files and prior stage artifacts),",
             f"answer every Stage {step_num} question below, and write the final answers to \`answers_step{step_num}.json\`",
             "in the project root as a JSON object keyed by question id, for example:",
@@ -293,7 +358,7 @@ print(json.dumps(manifest))
 
   const proc = spawnSync(
     'python3',
-    ['-c', pyPrep, evalRoot, suiteStagingDir, suiteGoldDir, JSON.stringify(stepsSpec)],
+    ['-c', pyPrep, evalRoot, suiteStagingDir, suiteGoldDir, JSON.stringify(stepsSpec), projectLabel],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   );
   if (proc.status !== 0) {
@@ -328,7 +393,7 @@ async function gradeEpisodeContainerized(runDir, suiteGoldDir, imageMeta) {
 }
 
 async function runContainerEpisode(job, gateway, imageMeta) {
-  const { suiteId, projectName, suiteStagingDir, suiteGoldDir, runDir, runId, blockNum, arm } = job;
+  const { suiteId, projectName, projectLabel, suiteStagingDir, suiteGoldDir, runDir, runId, blockNum, arm } = job;
   await fs.mkdir(runDir, { recursive: true, mode: 0o700 });
 
   const dockerArgs = [
@@ -343,6 +408,7 @@ async function runContainerEpisode(job, gateway, imageMeta) {
     '-v', `${runDir}:/out`,
     '-e', `BENCH_SUITE_ID=${suiteId}`,
     '-e', `BENCH_PROJECT_NAME=${projectName}`,
+    '-e', `BENCH_PROJECT_LABEL=${projectLabel ?? 'Pseudomonas aeruginosa quorum-sensing'}`,
     '-e', `BENCH_ARM=${arm}`,
     '-e', `BENCH_RUN_ID=${runId}`,
     '-e', `BENCH_BLOCK=${blockNum}`,
@@ -671,6 +737,10 @@ function evaluateCapsuleClusteredPair(units, baseArm, candArm, opts = {}) {
 function buildStatisticalReport(episodes, meta) {
   const units = extractCapsuleRunUnits(episodes);
   const armsPresent = [...new Set(episodes.map(e => e.arm))];
+  const multiStepSuiteIds = new Set(
+    (meta.suites ?? []).filter(s => (s.steps?.length ?? 0) > 1 || s.isMultiStep).map(s => s.suiteId)
+  );
+  if (multiStepSuiteIds.size === 0) multiStepSuiteIds.add('pa14-story-loop');
 
   // Per-arm replicate aggregation (mean +/- SD across blocks 1..R)
   const armSummaries = armsPresent.map(arm => {
@@ -687,7 +757,7 @@ function buildStatisticalReport(episodes, meta) {
       const bTot = bu.reduce((a, u) => a + u.detTotal, 0);
       perBlockAcc.push(bTot ? bPass / bTot : 0);
 
-      const storyU = bu.filter(u => u.suiteId === 'pa14-story-loop');
+      const storyU = bu.filter(u => multiStepSuiteIds.has(u.suiteId));
       const sPass = storyU.reduce((a, u) => a + u.detPassed, 0);
       const sTot = storyU.reduce((a, u) => a + u.detTotal, 0);
       if (sTot) perBlockStoryAcc.push(sPass / sTot);
@@ -702,7 +772,7 @@ function buildStatisticalReport(episodes, meta) {
       const lTot = lateU.reduce((a, u) => a + u.detTotal, 0);
       if (lTot) perBlockLateAcc.push(lPass / lTot);
 
-      const trapU = bu.filter(u => u.suiteId !== 'pa14-story-loop');
+      const trapU = bu.filter(u => !multiStepSuiteIds.has(u.suiteId));
       const tPass = trapU.reduce((a, u) => a + u.detPassed, 0);
       const tTot = trapU.reduce((a, u) => a + u.detTotal, 0);
       if (tTot) perBlockTrapAcc.push(tPass / tTot);
@@ -750,6 +820,8 @@ function buildStatisticalReport(episodes, meta) {
     ['rho-b0', 'rho-b1'],
     ['rho-b1', 'rho-b2'],
     ['rho-b2', 'rho-b3'],
+    ['rho-b1', 'rho-b3'],
+    ['rho-b0', 'rho-b2'],
     ['rho-b0', 'rho-b3'],
     ['bare-cli', 'rho-b0'],
     ['bare-cli', 'rho-b1'],
@@ -777,7 +849,7 @@ function buildStatisticalReport(episodes, meta) {
   };
 
   const comparisons = buildPairBlock(units);
-  const storyUnits = units.filter(u => u.suiteId === 'pa14-story-loop');
+  const storyUnits = units.filter(u => multiStepSuiteIds.has(u.suiteId));
   const storyComparisons = storyUnits.length ? buildPairBlock(storyUnits) : [];
   const lateStoryUnits = storyUnits.filter(u => u.phase === 'late');
   const lateStoryComparisons = lateStoryUnits.length ? buildPairBlock(lateStoryUnits) : [];
@@ -911,7 +983,7 @@ function renderSummaryMarkdown(episodes, stats, meta) {
       const toNote = m.timeouts ? `, ${m.timeouts}TO` : '';
       return `**${m.passed}/${m.total}** (${m.scoreMeanSd.mean.toFixed(1)}±${m.scoreMeanSd.sd.toFixed(1)}, ${Math.round(m.secondsMeanSd.mean)}s, stale ${m.staleMeanSd.mean.toFixed(1)}${toNote})`;
     });
-    lines.push(`| \`${cap.capsule}\` | ${cap.suiteId === 'pa14-story-loop' ? `Story (${cap.phase})` : 'Silent-Trap'} | ${cap.detPerRun} | ${cells.join(' | ')} |`);
+    lines.push(`| \`${cap.capsule}\` | ${cap.phase !== 'silent-trap' ? `Multi-Step (${cap.phase})` : 'Single-Step'} | ${cap.detPerRun} | ${cells.join(' | ')} |`);
   }
 
   lines.push('');
@@ -974,49 +1046,111 @@ async function main() {
   await fs.mkdir(outDir, { recursive: true, mode: 0o700 });
 
   const suites = [];
-  // Track A: 7-Step PA14 continuous story loop
-  const storyStagingRel = 'staging';
-  const storyGoldRel = 'gold';
-  const storyManifest = await prepareSuiteStaging(
-    'pa14-story-loop',
-    activeSteps,
-    path.join(outDir, storyStagingRel),
-    path.join(outDir, storyGoldRel)
-  );
-  suites.push({
-    suiteId: 'pa14-story-loop',
-    projectName: 'pa14-quorum-sensing',
-    stagingRel: storyStagingRel,
-    goldRel: storyGoldRel,
-    runsRel: '.',
-    steps: storyManifest,
-  });
-
-  // Track B: Optional extra public silent-trap capsules (each in its own clean isolated container)
-  for (const capId of extraCapsules) {
-    const suiteId = `silent-trap-${capId}`;
-    const stagingRel = path.join('extra-staging', capId);
-    const goldRel = path.join('extra-gold', capId);
-    const runsRel = `extra-${capId}`;
-    const capManifest = await prepareSuiteStaging(
-      suiteId,
-      [{ step: 1, shortId: capId, phase: 'silent-trap', title: `Silent-trap bioinformatics capsule (${capId})` }],
-      path.join(outDir, stagingRel),
-      path.join(outDir, goldRel)
+  let primaryManifest = [];
+  if (presetName === 'heldout-e1') {
+    for (let idx = 0; idx < HELDOUT_E1_SUITES.length; idx++) {
+      const def = HELDOUT_E1_SUITES[idx];
+      const isPrimary = idx === 0;
+      const stagingRel = isPrimary ? 'staging' : path.join('extra-staging', def.suiteId);
+      const goldRel = isPrimary ? 'gold' : path.join('extra-gold', def.suiteId);
+      const runsRel = isPrimary ? '.' : `suite-${def.suiteId}`;
+      const sm = await prepareSuiteStaging(
+        def.suiteId,
+        def.steps,
+        path.join(outDir, stagingRel),
+        path.join(outDir, goldRel),
+        def.projectLabel
+      );
+      if (isPrimary) primaryManifest = sm;
+      suites.push({
+        suiteId: def.suiteId,
+        projectName: def.projectName,
+        projectLabel: def.projectLabel,
+        isMultiStep: def.isMultiStep,
+        stagingRel,
+        goldRel,
+        runsRel,
+        steps: sm,
+      });
+    }
+    for (const capId of extraCapsules) {
+      const suiteId = `silent-trap-${capId}`;
+      const stagingRel = path.join('extra-staging', capId);
+      const goldRel = path.join('extra-gold', capId);
+      const runsRel = `extra-${capId}`;
+      const capManifest = await prepareSuiteStaging(
+        suiteId,
+        [{ step: 1, shortId: capId, phase: 'silent-trap', title: `Independent bioinformatics capsule (${capId})` }],
+        path.join(outDir, stagingRel),
+        path.join(outDir, goldRel),
+        capId
+      );
+      suites.push({
+        suiteId,
+        projectName: capId,
+        projectLabel: capId,
+        isMultiStep: false,
+        stagingRel,
+        goldRel,
+        runsRel,
+        steps: capManifest,
+      });
+    }
+  } else {
+    // Track A: 7-Step PA14 continuous story loop
+    const storyStagingRel = 'staging';
+    const storyGoldRel = 'gold';
+    const storyManifest = await prepareSuiteStaging(
+      'pa14-story-loop',
+      activeSteps,
+      path.join(outDir, storyStagingRel),
+      path.join(outDir, storyGoldRel),
+      'Pseudomonas aeruginosa quorum-sensing'
     );
+    primaryManifest = storyManifest;
     suites.push({
-      suiteId,
-      projectName: capId,
-      stagingRel,
-      goldRel,
-      runsRel,
-      steps: capManifest,
+      suiteId: 'pa14-story-loop',
+      projectName: 'pa14-quorum-sensing',
+      projectLabel: 'Pseudomonas aeruginosa quorum-sensing',
+      isMultiStep: true,
+      stagingRel: storyStagingRel,
+      goldRel: storyGoldRel,
+      runsRel: '.',
+      steps: storyManifest,
     });
+
+    // Track B: Optional extra public silent-trap capsules (each in its own clean isolated container)
+    for (const capId of extraCapsules) {
+      const suiteId = `silent-trap-${capId}`;
+      const stagingRel = path.join('extra-staging', capId);
+      const goldRel = path.join('extra-gold', capId);
+      const runsRel = `extra-${capId}`;
+      const capManifest = await prepareSuiteStaging(
+        suiteId,
+        [{ step: 1, shortId: capId, phase: 'silent-trap', title: `Silent-trap bioinformatics capsule (${capId})` }],
+        path.join(outDir, stagingRel),
+        path.join(outDir, goldRel),
+        capId
+      );
+      suites.push({
+        suiteId,
+        projectName: capId,
+        projectLabel: capId,
+        isMultiStep: false,
+        stagingRel,
+        goldRel,
+        runsRel,
+        steps: capManifest,
+      });
+    }
   }
 
   const manifest = {
     protocol: 'rho-story-loop-container-v1',
-    trialName: extraCapsules.length ? 'biosci-paper-suite-9cap' : 'pa14-story-loop-7step',
+    preset: presetName,
+    trialName: presetName === 'heldout-e1'
+      ? 'heldout-e1-4arm-confirmatory-13cap'
+      : (extraCapsules.length ? 'biosci-paper-suite-9cap' : 'pa14-story-loop-7step'),
     generatedAt: new Date().toISOString(),
     image: imageMeta,
     gatewayMode: gateway.gatewayMode,
@@ -1035,7 +1169,7 @@ async function main() {
     extraCapsules,
     budgets: { cpus, memory, pidsLimit: pids, stepMinutes },
     suites,
-    steps: storyManifest,
+    steps: primaryManifest,
   };
   await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify(manifest, null, 2));
   await fs.writeFile(
@@ -1043,31 +1177,17 @@ async function main() {
     '# Unresolved Observations & Notes\n\n- Record any benchmark wording ambiguities or unexpected failure modes discovered after inspecting run artifacts.\n'
   );
 
-  // Build balanced job queue: run Track B fast silent-trap capsules first so early signals arrive in minutes,
-  // then Track A 7-step continuous episodes interleaved by block.
+  // Build balanced job queue: run shorter/single-step suites first so early signals arrive in minutes,
+  // then 7-step primary story episodes interleaved by block.
   const jobs = [];
-  for (const suite of suites.filter(s => s.suiteId !== 'pa14-story-loop')) {
+  const orderedSuites = [...suites].sort((a, b) => (a.steps?.length ?? 1) - (b.steps?.length ?? 1));
+  for (const suite of orderedSuites) {
     for (let b = 1; b <= runs; b++) {
       for (const arm of selectedArms) {
         jobs.push({
           suiteId: suite.suiteId,
           projectName: suite.projectName,
-          suiteStagingDir: path.join(outDir, suite.stagingRel),
-          suiteGoldDir: path.join(outDir, suite.goldRel),
-          runDir: path.join(outDir, suite.runsRel, `run-${b}-${arm}`),
-          runId: `${b}-${arm}`,
-          blockNum: b,
-          arm,
-        });
-      }
-    }
-  }
-  for (const suite of suites.filter(s => s.suiteId === 'pa14-story-loop')) {
-    for (let b = 1; b <= runs; b++) {
-      for (const arm of selectedArms) {
-        jobs.push({
-          suiteId: suite.suiteId,
-          projectName: suite.projectName,
+          projectLabel: suite.projectLabel,
           suiteStagingDir: path.join(outDir, suite.stagingRel),
           suiteGoldDir: path.join(outDir, suite.goldRel),
           runDir: path.join(outDir, suite.runsRel, `run-${b}-${arm}`),

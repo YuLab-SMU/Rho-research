@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Build the pinned isolated benchmark container image with @rho-workspace/rho@0.5.14,
+// Build the pinned isolated benchmark container image with @rho-workspace/rho
+// (from npm registry or an explicit local `pack:local` tarball via --tarball),
 // @anthropic-ai/claude-code, offline computational biology packages, and PreToolUse guards.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
@@ -17,6 +19,7 @@ const option = (name, fallback) => {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback;
 };
 
+const tarballOption = option('tarball', null);
 const rhoVersion = option('rho-version', '0.5.14');
 const claudeVersion = option('claude-version', '2.1.341');
 const imageTag = option('tag', `rho-bench:${rhoVersion}`);
@@ -28,17 +31,50 @@ const ledgerSrc = path.join(repoRoot, 'harness', 'trial-ledger.mjs');
 const ledgerDst = path.join(containerDir, 'trial-ledger.mjs');
 fs.copyFileSync(ledgerSrc, ledgerDst);
 
+// Stage optional local pack:local tarball into container/.local-pkg/ (cleaned up in finally).
+const localPkgDir = path.join(containerDir, '.local-pkg');
+fs.rmSync(localPkgDir, { recursive: true, force: true });
+fs.mkdirSync(localPkgDir, { recursive: true });
+fs.writeFileSync(path.join(localPkgDir, '.keep'), '');
+
+let localTarballMeta = null;
+if (tarballOption) {
+  const resolvedTarball = path.resolve(process.cwd(), tarballOption);
+  if (!fs.existsSync(resolvedTarball)) {
+    console.error(`Local tarball not found: ${resolvedTarball}`);
+    process.exit(2);
+  }
+  const baseName = path.basename(resolvedTarball);
+  const bytes = fs.readFileSync(resolvedTarball);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  fs.copyFileSync(resolvedTarball, path.join(localPkgDir, baseName));
+  localTarballMeta = { filename: baseName, bytes: bytes.length, sha256 };
+}
+
+// Keep RHO_VERSION build-arg at 0.5.14 when overlaying a local tarball so Docker reuses
+// 100% of the cached OS/Python/R/Bioconductor/KEGG layers for single-variable comparison.
+const baseRhoBuildArg = localTarballMeta ? option('base-rho-version', '0.5.14') : rhoVersion;
+
 const buildArgs = [
   'build',
-  '--build-arg', `RHO_VERSION=${rhoVersion}`,
+  '--build-arg', `RHO_VERSION=${baseRhoBuildArg}`,
   '--build-arg', `CLAUDE_CODE_VERSION=${claudeVersion}`,
   '-t', imageTag,
   ...(noCache ? ['--no-cache'] : []),
   containerDir
 ];
 
-console.error(`Building ${imageTag} (rho=${rhoVersion}, claude-code=${claudeVersion})...`);
-const built = spawnSync('docker', buildArgs, { stdio: 'inherit' });
+console.error(
+  `Building ${imageTag} (rho=${localTarballMeta ? `local:${localTarballMeta.filename}` : rhoVersion}, claude-code=${claudeVersion})...`
+);
+
+let built;
+try {
+  built = spawnSync('docker', buildArgs, { stdio: 'inherit' });
+} finally {
+  fs.rmSync(localPkgDir, { recursive: true, force: true });
+}
+
 if (built.status !== 0) {
   process.exit(built.status ?? 1);
 }
@@ -60,5 +96,6 @@ process.stdout.write(JSON.stringify({
   architecture,
   created,
   rhoVersion,
-  claudeCodeVersion: claudeVersion
+  claudeCodeVersion: claudeVersion,
+  ...(localTarballMeta ? { localTarball: localTarballMeta } : {}),
 }, null, 2) + '\n');
