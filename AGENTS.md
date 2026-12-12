@@ -63,6 +63,11 @@ This repository ships its experiment workflows under `.claude/skills/`:
   M5 capability ablations (`run-benchmark.mjs`) and public BixBench A/B probes
   (`run-bixbench-ab.mjs`), plus `--network=none` domain checks and leak
   auditing (`validate-benchmark-dir.mjs`).
+- `.claude/skills/rho-benchmark-observer/`: read-only post-container Observer
+  Agent workflow (`harness/observer-agent.mjs` / `npm run bench:observe`) that
+  streams per-container telemetry into `work/<run-dir>/observer/` and keeps
+  sanitized Rho defect cards updated in the fixed `observations/` ledger
+  (`observations/RHO-DEFECT-LEDGER.md` and `observations/INDEX.md`).
 - `.claude/skills/rho-research-evaluation/`: 5-mode literature inventory,
   deep-read synthesis, claim calibration, experiment design and strict package
   validation (`validate_research_package.py`).

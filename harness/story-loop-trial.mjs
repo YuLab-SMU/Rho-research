@@ -32,6 +32,7 @@ import {
   SENSITIVITY_GRID_45,
   classifyQualityGate,
 } from './trial-ledger.mjs';
+import { createBenchmarkObserver } from './observer-agent.mjs';
 
 const STORY_STEPS = [
   { step: 1, shortId: 'bix-18', phase: 'early', title: 'Phenotype baseline (single-mutant swarming)' },
@@ -168,6 +169,9 @@ const memory = option('memory', '3g');
 const pids = option('pids', '512');
 const concurrency = Math.max(1, Number(option('concurrency', '3')));
 const model = option('model', process.env.MODEL ?? 'westlakehpc/deepseek-v4.1-flash[1m]');
+const disableObserver = args.includes('--no-observe');
+const observerLlm = args.includes('--observer-llm');
+const observerDir = option('observer-dir', path.join(researchRoot, 'observations'));
 
 function inspectImage(tag) {
   const proc = spawnSync(
@@ -1205,9 +1209,29 @@ async function main() {
     `${path.relative(researchRoot, outDir)}`
   );
 
-  const episodes = await runPool(jobs, concurrency, job =>
-    runContainerEpisode(job, gateway, imageMeta)
-  );
+  const observer = disableObserver
+    ? null
+    : createBenchmarkObserver({
+        outDir,
+        canonicalDir: observerDir,
+        manifest,
+        layoutKind: 'story-loop-container',
+        enableLlm: observerLlm,
+      });
+
+  const episodes = await runPool(jobs, concurrency, async job => {
+    const ep = await runContainerEpisode(job, gateway, imageMeta);
+    if (observer) {
+      await observer.observeRun({
+        runDir: job.runDir,
+        suiteId: job.suiteId,
+        arm: job.arm,
+        block: job.blockNum,
+        runKey: `${job.suiteId}/run-${job.blockNum}-${job.arm}`,
+      });
+    }
+    return ep;
+  });
 
   const finalMeta = { ...manifest, generatedAt: new Date().toISOString() };
   const stats = buildStatisticalReport(episodes, finalMeta);
@@ -1216,6 +1240,9 @@ async function main() {
   await fs.writeFile(path.join(outDir, 'summary.md'), summaryMd);
   await fs.writeFile(path.join(outDir, 'results.json'), JSON.stringify(episodes, null, 2));
   await fs.writeFile(path.join(outDir, 'ledger-report.json'), JSON.stringify({ meta: finalMeta, ...stats }, null, 2));
+  if (observer) {
+    await observer.finalize({ manifest: finalMeta });
+  }
   console.log(summaryMd);
 }
 

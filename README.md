@@ -24,6 +24,7 @@ Rho-research/
 ├── package.json                     # 统一测试、包校验、并行试用与容器评测命令
 ├── .claude/skills/
 │   ├── rho-benchmark-runner/        # M5 故障注入容器消融与 BixBench A/B 编排 Skill
+│   ├── rho-benchmark-observer/      # 只读旁路观察员 Skill（实时流式取证与 Rho 缺陷归档）
 │   └── rho-research-evaluation/     # 文献深读、主张校准、实验设计与严格校验 Skill
 ├── docs/
 │   ├── RESEARCH-PLAN.md             # 研究问题、验证方法与发表边界
@@ -33,8 +34,12 @@ Rho-research/
 │   ├── BIOSCI-RESEARCH-ROADMAP.md   # Rho 面向生信科研的分阶段研究路线图
 │   └── RHO-OPTIMIZATION-PLAN.md     # 基于隔离基准轨迹诊断的 Rho 系统性优化方案与落地计划
 ├── evaluation/                      # 文献深读与评估决策包（28 篇论文笔记、claim-register、protocols、run-log）
+├── observations/                    # 固定观察归档区：历次基准观察报告与 RHO-DEFECT-LEDGER.md 总台账
 ├── harness/
 │   ├── agent-trials.mjs             # 多臂并行 Agent 试用与离线 --retally 编排器（支持 --rho-root）
+│   ├── observer-agent.mjs           # 容器完成即触发的流式取证观察员与 Rho 缺陷聚合器
+│   ├── revisability-trial.mjs       # E2 v2 双表面对象版本绑定隔离容器编排器
+│   ├── story-loop-trial.mjs         # 多步连续生信链路与留出集隔离容器编排器
 │   └── trial-ledger.mjs             # U/R/O Token、前缀缓存诊断、45 点边界敏感性、Bootstrap 与质量门禁账本
 ├── experiments/                     # 对齐 Rho-paper/systems-article/BLUEPRINT.md 的实证实验工作区
 │   ├── e1-work-graph-ablation/      # E1：B0–B3 四臂配对分块消融
@@ -80,6 +85,9 @@ npm run bench:bixbench -- --capsules bix-18,bix-51,bix-41 --runs 1 --arms claude
 npm run bench:validate -- work/story-loop-isolated
 npm run bench:validate -- work/bench-airquality-smoke
 npm run bench:validate -- work/bixbench-ab-pilot
+
+# 8. 对任意已完成运行目录执行/回填只读观察，同步更新 observations/RHO-DEFECT-LEDGER.md
+npm run bench:observe -- work/story-loop-isolated
 ```
 
 ## 协作约束

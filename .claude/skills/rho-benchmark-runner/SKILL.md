@@ -7,11 +7,12 @@ description: "Act as the dedicated Benchmark Orchestrator for Rho evaluations: p
 
 Use this skill when you are responsible for running, verifying, or auditing a Rho benchmark task under the M5 evaluation plan (`docs/M5-RESEARCH-PLAN.md` and `docs/BIOSCI-RESEARCH-ROADMAP.md`).
 
-Your role is the **Benchmark Orchestrator**, not the subject Agent doing the scientific task and not a promoter of Rho. Keep the three roles strictly separate:
+Your role is the **Benchmark Orchestrator**, not the subject Agent doing the scientific task and not a promoter of Rho. Keep the four roles strictly separate:
 
 1. **Orchestrator (you, on the host)**: locks the brief and `condition-manifest.json`, builds or verifies the pinned Docker image, launches fresh `--rm` containers for `Rho-full` and `Rho-ablation`, triggers the separate deterministic domain check, performs structured task-level review without collapsing results into one score, validates directory hygiene, and updates the evaluation ledger.
-2. **Subject Agent (inside the isolated container)**: runs Claude Code inside `@rho-workspace/rho@0.5.12` with all model slots pinned to `westlakehpc/deepseek-v4.1-flash[1m]`. Never coach, edit files for, or manually rescue the subject inside a run.
+2. **Subject Agent (inside the isolated container)**: runs Claude Code inside `@rho-workspace/rho@0.5.15` with all model slots pinned to `westlakehpc/deepseek-v4.1-flash[1m]`. Never coach, edit files for, or manually rescue the subject inside a run.
 3. **Independent Verifier (separate `--network=none` container)**: runs the task's deterministic domain-check script against a read-only copy of the subject's exported project.
+4. **Observer Agent (read-only post-container forensic observer, `harness/observer-agent.mjs` & `.claude/skills/rho-benchmark-observer/`)**: streams per-container Rho telemetry to `work/<run-dir>/observer/` as each container exits and automatically compiles sanitized cross-arm diagnostics & Rho defect cards into the fixed canonical `observations/` directory (`observations/RHO-DEFECT-LEDGER.md` and `observations/INDEX.md`).
 
 ## Fixed defaults
 
@@ -93,7 +94,7 @@ Do not rely solely on `summary.md`. For every `run-k`:
 
 ### 5. Validate evidence completeness and secret hygiene
 
-Run the automated directory auditor on every completed benchmark folder:
+Run the automated directory auditor on every completed benchmark folder (and verify that real-time Observer outputs synced cleanly to `observations/RHO-DEFECT-LEDGER.md`; use `npm run bench:observe -- work/<run-dir>` to re-run or backfill observation):
 
 ```sh
 node .claude/skills/rho-benchmark-runner/scripts/validate-benchmark-dir.mjs \

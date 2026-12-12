@@ -24,6 +24,7 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { createBenchmarkObserver } from '../../../../harness/observer-agent.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(here, '..');
@@ -301,7 +302,32 @@ async function main() {
   };
   await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  const completed = await runPool(jobs, concurrency, j => runOne(j.cap, j.arm, j.runNumber, gateway, imageMeta));
+  const disableObserver = args.includes('--no-observe');
+  const observerLlm = args.includes('--observer-llm');
+  const observerDir = option('observer-dir', path.join(repoRoot, 'observations'));
+  const observer = disableObserver
+    ? null
+    : createBenchmarkObserver({
+        outDir,
+        canonicalDir: observerDir,
+        manifest,
+        layoutKind: 'bixbench-ab',
+        enableLlm: observerLlm,
+      });
+
+  const completed = await runPool(jobs, concurrency, async j => {
+    const res = await runOne(j.cap, j.arm, j.runNumber, gateway, imageMeta);
+    if (observer) {
+      await observer.observeRun({
+        runDir: path.join(outDir, j.cap.shortId, j.arm, `run-${j.runNumber}`),
+        suiteId: j.cap.shortId,
+        arm: j.arm,
+        block: j.runNumber,
+        runKey: `${j.cap.shortId}/${j.arm}/run-${j.runNumber}`,
+      });
+    }
+    return res;
+  });
 
   // Aggregate by arm
   const byArm = {};
@@ -415,6 +441,9 @@ async function main() {
 
   await fs.writeFile(path.join(outDir, 'summary.md'), md, 'utf8');
   await fs.writeFile(path.join(outDir, 'summary.json'), JSON.stringify({ manifest, byArm, pairedCounts, completed: completed.map(x => ({ capsule: x.capsule, arm: x.arm, runId: x.runId, endpointStatus: x.result.endpointStatus, seconds: x.result.seconds, grade: x.grade, processMetrics: x.result.processMetrics, modelsObservedInTranscript: x.result.modelsObservedInTranscript })) }, null, 2) + '\n', 'utf8');
+  if (observer) {
+    await observer.finalize({ manifest });
+  }
 
   console.log(md);
 }

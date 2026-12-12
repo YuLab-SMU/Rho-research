@@ -24,6 +24,7 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { createBenchmarkObserver } from '../../../../harness/observer-agent.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillRoot = path.resolve(here, '..');
@@ -73,9 +74,12 @@ const cpus = option('cpus', '2');
 const memory = option('memory', '4g');
 const pids = option('pids', '256');
 const concurrency = Math.max(1, Number(option('concurrency', '1')));
-const imageTag = option('image', 'rho-bench:0.5.14');
+const imageTag = option('image', 'rho-bench:0.5.15');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = path.resolve(repoRoot, option('out', path.join('work', `bench-${task.id}-${stamp}`)));
+const disableObserver = args.includes('--no-observe');
+const observerLlm = args.includes('--observer-llm');
+const observerDir = option('observer-dir', path.join(repoRoot, 'observations'));
 
 function sha256Buffer(buf) {
   return createHash('sha256').update(buf).digest('hex');
@@ -370,12 +374,34 @@ async function main() {
   };
   await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  // 3. Execute all (condition, run) pairs
+  // 3. Execute all (condition, run) pairs with real-time streaming Observer hook
+  const observer = disableObserver
+    ? null
+    : createBenchmarkObserver({
+        outDir,
+        canonicalDir: observerDir,
+        manifest,
+        layoutKind: 'm5-single-task',
+        enableLlm: observerLlm,
+      });
+
   const jobs = [];
   for (const condition of conditions) {
     for (let r = 1; r <= runs; r++) jobs.push({ condition, runNumber: r });
   }
-  const completed = await runPool(jobs, concurrency, job => runSingleContainer(job.condition, job.runNumber, gateway, imageMeta));
+  const completed = await runPool(jobs, concurrency, async job => {
+    const res = await runSingleContainer(job.condition, job.runNumber, gateway, imageMeta);
+    if (observer) {
+      await observer.observeRun({
+        runDir: path.join(outDir, job.condition, `run-${job.runNumber}`),
+        suiteId: task.id,
+        arm: job.condition,
+        block: job.runNumber,
+        runKey: `${job.condition}/run-${job.runNumber}`,
+      });
+    }
+    return res;
+  });
 
   // 4. Write stratified summary (no collapsed composite score; partial/abandoned/unknown preserved!)
   const summaryRows = completed.map(({ condition, runId, result, domainCheck }) => {
@@ -425,6 +451,9 @@ async function main() {
     ''
   ].join('\n');
   await fs.writeFile(path.join(outDir, 'unresolved.md'), unresolvedMd, 'utf8');
+  if (observer) {
+    await observer.finalize({ manifest });
+  }
 
   console.log(md);
 }

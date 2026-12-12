@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "trialSlug": "2026-12-12-phase4-e2-revisability-v2",
+  "observedAt": "2026-12-12T15:56:06.318Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.15",
+  "imageTag": "rho-bench:0.5.15",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 36,
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 18,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 15,
+      "total": 18,
+      "accuracyPct": 83.3,
+      "meanSeconds": 101,
+      "meanWeightedTokens": 159915,
+      "meanUncachedInput": 49605,
+      "meanCachedInput": 343264,
+      "prefixMissSpikes": 0,
+      "graphReads": 40,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 296,
+      "maxNotesBytes": 4908,
+      "notesFullReads": 3,
+      "internalScrapes": 23
+    },
+    {
+      "arm": "version-bound",
+      "runs": 18,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 15,
+      "total": 18,
+      "accuracyPct": 83.3,
+      "meanSeconds": 101,
+      "meanWeightedTokens": 175215,
+      "meanUncachedInput": 55018,
+      "meanCachedInput": 390393,
+      "prefixMissSpikes": 8,
+      "graphReads": 35,
+      "mcpDiscoveryCalls": 41,
+      "mcpErrors": 7,
+      "kernelRuns": 0,
+      "bashCalls": 322,
+      "maxNotesBytes": 4538,
+      "notesFullReads": 2,
+      "internalScrapes": 30
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 7,
+      "affectedRunCount": 5,
+      "affectedRuns": [
+        "cytokine-longitudinal-il6--defer/run-1-version-bound",
+        "cytokine-longitudinal-il6--defer/run-2-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-2-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-3-version-bound",
+        "scrna-pseudobulk-deg--noop/run-3-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "`rho_index` 仅接受 `search` 而拒收 `query`（与 `rho_graph_read` 不一致）；Owner 使用复数 `annotations` 而方法名使用单数 `annotation.*`；`rho_index` 摘要引用被误传给 `rho_call`；唯一 `contractRef` 仍强制重复传 `operation`，导致高频协作原语出现多轮试错。",
+      "recommendation": "为 `rho_index` 兼容 `query -> search` 别名；在 `rho_resolve`/`rho_call` 提供单复数纠错提示并支持由已缓存 `contractRef` 自动推导 `operation`；为高频交接便签提供直达或预种子化入口。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "missing_operation_field": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "missing_operation_field",
+              "inputKeys": [
+                "contractRef",
+                "input"
+              ],
+              "errorSummary": "invalid: Use the selected discovery, call or result-page schema."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "plural_owner_vs_singular_op": 2
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_resolve",
+              "kind": "plural_owner_vs_singular_op",
+              "inputKeys": [
+                "catalogRef",
+                "selected"
+              ],
+              "selected": [
+                "annotations.read",
+                "annotations.reply"
+              ],
+              "errorSummary": "scope: annotations.read is not in this role's current index. Select operations by their id as the index lists them, such as capability.list."
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_resolve",
+              "kind": "plural_owner_vs_singular_op",
+              "inputKeys": [
+                "catalogRef",
+                "selected"
+              ],
+              "selected": [
+                "annotations.read",
+                "annotations.reply"
+              ],
+              "errorSummary": "scope: annotations.read is not in this role's current index. Select operations by their id as the index lists them, such as capability.list."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "index_query_vs_search": 2
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_index",
+              "kind": "index_query_vs_search",
+              "inputKeys": [
+                "query"
+              ],
+              "errorSummary": "invalid: Use the selected discovery, call or result-page schema."
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_index",
+              "kind": "index_query_vs_search",
+              "inputKeys": [
+                "query"
+              ],
+              "errorSummary": "invalid: Use the selected discovery, call or result-page schema."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-002",
+      "severity": "P0",
+      "category": "digest-ux",
+      "title": "`<rho_work_state_digest>` 对交接便签硬截断 72 字符且丢失相对路径与绑定版本",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 36,
+      "affectedRunCount": 18,
+      "affectedRuns": [
+        "cytokine-longitudinal-il6--alpha/run-1-version-bound",
+        "cytokine-longitudinal-il6--alpha/run-2-version-bound",
+        "cytokine-longitudinal-il6--alpha/run-3-version-bound",
+        "cytokine-longitudinal-il6--beta/run-1-version-bound",
+        "cytokine-longitudinal-il6--beta/run-2-version-bound",
+        "cytokine-longitudinal-il6--beta/run-3-version-bound",
+        "cytokine-longitudinal-il6--defer/run-1-version-bound",
+        "cytokine-longitudinal-il6--defer/run-2-version-bound",
+        "cytokine-longitudinal-il6--defer/run-3-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-1-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-2-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-3-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "`formatDigest` 对 `OPEN NOTES` 固定使用 `clipText(anchorSummary, 40)` 与 `clipText(preview, 72)`，即便摘要总长度远低于 350-token 预算也会截断核心决定语句，且锚点仅保留文件名而丢失目录与 `resourceId@version`。",
+      "recommendation": "在便签锚点中输出项目相对路径与短版本摘要（`path@ver`）；当待办便签数较少且剩余 Token 预算充裕时动态放宽预览长度至 240–320 字符。",
+      "evidence": [
+        {
+          "samples": [
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            },
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            }
+          ]
+        },
+        {
+          "samples": [
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            },
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            }
+          ]
+        },
+        {
+          "samples": [
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            },
+            {
+              "noteId": "handoff-decision-note-1",
+              "tags": "[HANDED-OFF,UNREAD]",
+              "anchor": "snap_02.csv rows:primary_il6_m6_vs_m0",
+              "previewChars": 72,
+              "isClipped": true,
+              "lacksRelativeDir": true,
+              "lacksVersionBinding": true,
+              "digestBytes": 467
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-005",
+      "severity": "P1",
+      "category": "host-overhead",
+      "title": "空载/部分启用会话无条件挂载延迟工具与插件 Skills，诱发中途 `ToolSearch` 击穿前缀缓存",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/server.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 8,
+      "affectedRunCount": 5,
+      "affectedRuns": [
+        "cytokine-longitudinal-il6--alpha/run-1-version-bound",
+        "cytokine-longitudinal-il6--defer/run-1-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-2-version-bound",
+        "scrna-pseudobulk-deg--alpha/run-3-version-bound",
+        "scrna-pseudobulk-deg--noop/run-2-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "即使会话未启用协作工作流或无需 Studio UI 操作，宿主仍挂载完整延迟 MCP 工具集与多项插件 Skills，既抬高首轮未缓存输入前缀，又诱导中途调用 `ToolSearch` 变更工具定义触发 `PrefixMissSpikes`。",
+      "recommendation": "按会话画像与实际启用的能力裁剪暴露的 MCP 工具和 Claude 插件 Skills，避免无引导状态下的无效工具探测与前缀缓存失效。",
+      "evidence": [
+        {
+          "midRunToolSearchCalls": 1,
+          "prefixMissSpikes": 1
+        },
+        {
+          "midRunToolSearchCalls": 5,
+          "prefixMissSpikes": 3
+        },
+        {
+          "midRunToolSearchCalls": 3,
+          "prefixMissSpikes": 1
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 2,
+      "affectedRunCount": 2,
+      "affectedRuns": [
+        "cytokine-longitudinal-il6--defer",
+        "scrna-pseudobulk-deg--alpha"
+      ],
+      "affectedArms": [],
+      "mechanism": "综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。",
+      "recommendation": "结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。",
+      "evidence": [
+        {
+          "comparator": "version-bound vs text-only",
+          "overallWeightedTokenRatio": 1.096,
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "cytokine-longitudinal-il6--defer",
+              "weightedTokenRatio": 1.553,
+              "controlMeanWeightedTokens": 156285,
+              "rhoMeanWeightedTokens": 242737,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "scrna-pseudobulk-deg--alpha",
+              "weightedTokenRatio": 1.667,
+              "controlMeanWeightedTokens": 109164,
+              "rhoMeanWeightedTokens": 182016,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 53,
+      "affectedRunCount": 20,
+      "affectedRuns": [
+        "cytokine-longitudinal-il6--alpha/run-1-version-bound",
+        "cytokine-longitudinal-il6--alpha/run-2-version-bound",
+        "cytokine-longitudinal-il6--alpha/run-3-text-only",
+        "cytokine-longitudinal-il6--alpha/run-3-version-bound",
+        "cytokine-longitudinal-il6--beta/run-1-text-only",
+        "cytokine-longitudinal-il6--beta/run-1-version-bound",
+        "cytokine-longitudinal-il6--beta/run-2-text-only",
+        "cytokine-longitudinal-il6--beta/run-3-version-bound",
+        "cytokine-longitudinal-il6--defer/run-1-text-only",
+        "cytokine-longitudinal-il6--defer/run-1-version-bound",
+        "cytokine-longitudinal-il6--defer/run-2-text-only",
+        "cytokine-longitudinal-il6--defer/run-2-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound",
+        "text-only"
+      ],
+      "mechanism": "当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
+      "recommendation": "在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode=\"node\")` 增加可控输出分页或完整步骤摘要检索。",
+      "evidence": [
+        {
+          "internalRhoScrapeCalls": 2,
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "target": "./.rho"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "target": "./.rho"
+            }
+          ]
+        },
+        {
+          "internalRhoScrapeCalls": 1,
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "target": ".rho/plugins/annotations/state.json"
+            }
+          ]
+        },
+        {
+          "internalRhoScrapeCalls": 2,
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "target": ".rho/README.md"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "target": ".rho/README.md"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

@@ -220,3 +220,42 @@ Phase 4: 代码冻结 → Held-out 纯净四臂 E1 + v2 E2 可修订性确认实
 2. **`v2 E2` 对象版本绑定可修订性基准（36 个隔离容器，`rho-internal-revisability-v2`，`bench:validate` 1,106 文件零错误）** — 详见 [`Phase 4 v2 E2 可修订性报告`](../experiments/e2-dual-surface-revision/results-2026-12-12-revisability-v2.md)：
    - 16/16 项事前交换决定与标签/旧图伪造防线检验全过，18/18 对 M5.1 条件对等核查零偏差；
    - 在 5–6 快照带历史日志的强等信息对照下，`version-bound` 与 `text-only` 主结论修订及两类反向检查（`defer`、`noop`）均达 `18/18`（100%），同时 `version-bound` 在主修订情境上缩短 **`8.0%` 墙钟耗时**（纵向配对情境 `-15.9%` 时间、`-16.7%` 加权 Token；单细胞亚群恢复情境 `-22.9%` 加权 Token）并在全部 45/45 网格点上降低 **`12.9%` 边界注意力负荷（`0.8708×`）**。
+
+---
+
+## 六、Phase 5（`v0.5.16`）深度根因挖掘与系统性修复计划（WP6–WP10）
+
+基于 111 个 Phase 4 独立容器（75 个 E1 留出集 + 36 个 E2 v2 可修订集）的全量轨迹、MCP 调用栈与 `.rho/` 账本逐容器审计（详见 [`observations/RHO-DEFECT-LEDGER.md`](../observations/RHO-DEFECT-LEDGER.md) 中的 `RHO-DEF-001`–`RHO-DEF-008` 与 `RHO-DEF-012`），在 `v0.5.15` 已永久清零 `RHO-DEF-009`（伪过期）、`RHO-DEF-010`（信封指针报错）与 `RHO-DEF-011`（图谱总览超限）的基础上，进一步解剖出 **3 条跨层系统级耦合病灶**：
+
+1. **「双重延迟网关」反模式（同时引爆 `RHO-DEF-001`、`RHO-DEF-005`、`RHO-DEF-007`）**：
+   - Rho 的 5 个渐进式网关工具已压至 `3,067 B`，但 `Claude Code 2.1.x` 未设置 `ENABLE_TOOL_SEARCH` 时默认走无条件 `"tst"` 延迟模式，导致模型在 60k–120k 上下文中途触发 `ToolSearch` 动态改写工具列表并击穿 Prompt Cache（E1 29 个容器触发 46 次 `PrefixMissSpikes`、E2 触发 8 次），同时令 `annotation.*` 与 `kernel.run` 陷入 4 步发现摩擦（`E2` 18 次运行触发 7 次 MCP 报错，`kernel.run` 采纳率仅 `1.9%`）。
+   - 同时，`WorkLayersService.read()` 未纳管冷读 `openNotes`，且 `readOpenAnnotationSummaries()` 丢弃了相对路径与绑定资源版本，`<rho_work_state_digest>` 在 72 字符处硬截断（`RHO-DEF-002`）。
+2. **「消融与会话画像泄漏」（引爆 `RHO-DEF-005` 下 `rho-b0` `-14.6%` 与轻量题首轮未缓存前缀 `+78%`）**：
+   - `projectPathsInstructions` 无视 `RHO_DISABLE_WORK_GRAPH` 与 `RHO_DISABLE_NOTES_INSTRUCTIONS` 向所有会话注入长说明并提及 `rho_graph_read` / `rho_index`；`mcpToolsForConnection` 与 Claude 适配器在 `RHO_DISABLE_WORK_GRAPH=1` 下仍暴露 `rho_graph_read`（造成 `rho-b0` 9 次、`rho-b1` 3 次被 `PreToolUse` 硬拦截）；`server.ts` 无条件将 UI 专属的 `capture` / `studio-layout` 塞入每次会话 `--plugin-dir`。
+3. **「`Edit` 前置全量读 × 历史脏产物穿透 × 字节新鲜度误当队列适用域」（引爆 `RHO-DEF-003`、`RHO-DEF-004`、`RHO-DEF-006`、`RHO-DEF-008`）**：
+   - 缺少 `project-notes.md` 章节行号地图与尾部 `Read(offset)` 引导，迫使每步会话开局从第 1 行全量重读最高 `24.1 KB` 笔记（单容器累计读 `94.9 KB`），导致 `rho-b3` 缓存输入 `+26.5%`、总加权 Token 反超 `rho-b2` `+6.9%`；
+   - `conversations.ts:disk()` 未过滤 `__pycache__/*.pyc` 且 `work-graph.ts` 回放历史 `turn.files.changed` 时未二次过滤，令 `.pyc` 挤占启动摘要 Top-3 产出槽位；
+   - `notes-ledger.ts` 仅验证字节哈希新鲜度（`stale: false`），未区分“新入场原始数据表不在旧结论 `support()` 闭包内”的队列覆盖域盲区（`bix-39` 上 `bare-cli 3/3` vs `rho-b1/b2/b3 1/3`）；
+   - `hot-graph.ts:readNode` 将叶子步骤输出截断在 `1,200` 字符（低于已保留的 `2,048 B`），叠加未明文禁止探索 `.rho/`，诱发 592 次（E1）+ 53 次（E2）抓取 `.rho/` 内部状态与 `~/.claude/projects/*.jsonl`。
+
+### `v0.5.16` 五大系统修复工作包（WP6–WP10）
+
+| 工作包 | 责任仓库与核心模块 | 覆盖缺陷 | 系统修复内容与架构底线 |
+| --- | --- | --- | --- |
+| **WP6：零摩擦便签交接与分层 MCP 自愈** | `../Rho-plugins/plugins/annotations/src/index.ts`<br>`../Rho-plugins/plugins/agent/src/{layered-contract,layered,mcp}.ts`<br>`../Rho/src/{discovery,conversations,server}.ts`<br>`../Rho/src/graph/{service,hot-graph}.ts` | `RHO-DEF-001`<br>`RHO-DEF-002`<br>`RHO-DEF-007` | ① `OpenAnnotationSummary` 保留完整相对路径、`resource@ver`、线程 `version` 与 `replyTo`；② `<rho_work_state_digest>` 预算自适应放宽至 `280–360 chars`，`rho_graph_read`（`overview` 与 `nodeId="note:<id>"`）零唤醒只读纳管 `openNotes`；③ `rho_index` 兼容 `query→search` 与单复数 `owner` 别名，`rho_call` 支持由缓存 `contractRef` 推导可选 `operation`，`Discovery.resolve` 输出单复数纠错建议，Ajv 输出字段级诊断（保持 5 工具 `≤ 3,200 B` 且冷 `agentConnection` 契约校验不变）；④ `Conversations.driver()` 按需预种子化 `kernel.run`/`kernel.read` 与（有未结便签时）`annotation.read`/`annotation.reply` 至项目级知识缓存。 |
+| **WP7：消除双重延迟缓存雪崩与会话画像收敛** | `../Rho-plugins/plugins/agent/src/{claude-acp,claude-cli,mcp-entry}.ts`<br>`../Rho/src/{conversations,server,project-notes}.ts` | `RHO-DEF-005`<br>`RHO-DEF-012` | ① Claude 适配器默认注入低优先级 `ENABLE_TOOL_SEARCH=auto`（`3 KB` 网关自动首轮静态缓存、0 中途 `ToolSearch`，用户大 MCP 集合或显式 env 自动生效）；② 严格闭环 `RHO_DISABLE_WORK_GRAPH=1`（MCP 工具列表、`allowedTools`、`projectPathsInstructions` 同步裁剪）；③ `capture`/`studio-layout` 退居按需 SEP-2640 `skills/list`，普通单目录项目 `projectPathsInstructions` 压缩为单行，`RHO_DISABLE_NOTES_INSTRUCTIONS=1` 纯裸底座零工作流技能泄漏。 |
+| **WP8：三端统一产物卫生与笔记尾部 `O(1)` 读写** | `../Rho/src/project-ignore.ts`（新增）<br>`../Rho/src/{conversations,work-graph,notes-meaning,project-notes}.ts`<br>`../Rho/src/graph/{service,hot-graph}.ts` | `RHO-DEF-003`<br>`RHO-DEF-004`<br>`RHO-DEF-012` | ① 共享 `project-ignore.ts` 在 `disk()`/`capture()`、`walkProjectFiles()` 与 `work-graph.ts` 历史回放三端过滤 `__pycache__`/`*.pyc`/`*.pyo`/`.pytest_cache`/`.Rproj.user`/`.Rhistory`；② `notesMeaning()` 记录章节 `[startLine, endLine]` 与总行数，`<rho_work_state_digest>` 输出 `Notes:` 行号地图与尾部 `Read(offset)` 推荐偏移，`notesInstructions` 约定每会话 `≤ 35 行`、两段式批处理写入且严禁无偏移全量重读。 |
+| **WP9：正交分离字节新鲜度与队列输入覆盖域** | `../Rho/src/graph/hot-graph.ts`<br>`../Rho/src/project-notes.ts`<br>`../Rho-paper/systems-article/PAPER.md` | `RHO-DEF-006` | ① 严格保留 `stale` 仅度量 SHA-256 字节变化；② 在图谱层机械检测工作区中 `category === 'data' && makers === 0` 且不在目标血缘 `support()` 闭包内的 `unlinkedInputData`，在 `support` 与 `<rho_work_state_digest>`（`SCOPE:`）显式提示核验样本分母 `N` 与过滤口径；③ `notesInstructions` 要求中间表标注 `[N=..., filter=...]`。 |
+| **WP10：叶子步骤完整输出分页、重 I/O 护栏与 `.rho/` 隔离** | `../Rho/src/graph/hot-graph.ts`<br>`../Rho/src/project-notes.ts`<br>`../Rho/skills/rho/operations/rho-analysis-run/SKILL.md` | `RHO-DEF-007`<br>`RHO-DEF-008` | ① `hot-graph.ts:readNode` 对 `step`/`ask` 返回完整保留输出（`2,048 B`）与长命令（`4,096 chars`）及文本分段游标；② 明确禁止 `Bash`/`Read`/`find` 抓取 `.rho/` 与 `~/.claude/` 内部日志；③ 强化多工作簿/重 I/O 优先走预热 `kernel.run` 或首轮合并落盘紧凑中间表指引。 |
+
+### `v0.5.16` 靶向回归验收门禁（不污染留出集）
+
+- **门禁 G5（跨仓单测与契约门禁）**：`Rho-plugins` 全套单测 + `Rho` 全套单测（含新增 WP6–WP10 边界单测）+ `check:contracts` + `test:contracts` + `docs:check` 100% 通过；5 工具 Schema 体积维持 `≤ 3,200 B`，`overview` 维持 `≤ 4,096 B`。
+- **门禁 G6（隔离容器靶向回归 + Observer 自动审计）**：构建 `rho-bench:0.5.16-rc1`，在 `E2` 高摩擦配对（`cytokine-longitudinal-il6--defer`、`scrna-pseudobulk-deg--alpha`）与 `Dev-9` / 冒烟回归上验收：
+  - `RHO-DEF-001`（MCP 报错）：`7 → 0`；
+  - `RHO-DEF-002`（便签截断/缺相对路径与版本）：`36 → 0`；
+  - `RHO-DEF-003`（`.pyc` 产物污染）：`9 → 0`；
+  - `RHO-DEF-005`（中途 `ToolSearch` + `PrefixMissSpikes`）：`→ 0`；
+  - `RHO-DEF-004`（摘要后无偏移全量重读笔记）与 `RHO-DEF-008`（直翻 `.rho/` 内部 JSON）：大幅清零；
+  - `E2` `version-bound / text-only` 在 `defer` 与 `alpha` 子组加权 Token 比从 `1.55×–1.67×` 压回 `≤ 1.10×`。
+

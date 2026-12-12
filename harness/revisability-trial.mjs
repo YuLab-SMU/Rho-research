@@ -27,6 +27,7 @@ import {
   SENSITIVITY_GRID_45,
   classifyQualityGate,
 } from './trial-ledger.mjs';
+import { createBenchmarkObserver } from './observer-agent.mjs';
 
 const VALID_CONDITIONS = ['text-only', 'version-bound'];
 
@@ -75,6 +76,9 @@ const memory = option('memory', '3g');
 const pids = option('pids', '512');
 const concurrency = Math.max(1, Number(option('concurrency', '3')));
 const model = option('model', process.env.MODEL ?? 'westlakehpc/deepseek-v4.1-flash[1m]');
+const disableObserver = args.includes('--no-observe');
+const observerLlm = args.includes('--observer-llm');
+const observerDir = option('observer-dir', path.join(researchRoot, 'observations'));
 
 function inspectImage(tag) {
   const proc = spawnSync('docker', ['image', 'inspect', tag, '--format', '{{.Id}}|{{.Architecture}}|{{.Created}}'], { encoding: 'utf8' });
@@ -717,6 +721,8 @@ async function main() {
       for (const cond of condOrder) {
         jobs.push({
           cellKey: cell.cellKey,
+          clusterId: cell.clusterId,
+          scenarioId: cell.scenarioId,
           stagingDir: path.join(outDir, cell.stagingRel),
           goldDir: path.join(outDir, cell.goldRel),
           runDir: path.join(outDir, cell.runsRel, `run-${b}-${cond}`),
@@ -734,7 +740,30 @@ async function main() {
     `${path.relative(researchRoot, outDir)}`
   );
 
-  const episodes = await runPool(jobs, concurrency, job => runRevisabilityJob(job, gateway, imageMeta));
+  const observer = disableObserver
+    ? null
+    : createBenchmarkObserver({
+        outDir,
+        canonicalDir: observerDir,
+        manifest,
+        layoutKind: 'revisability-v2-container',
+        enableLlm: observerLlm,
+      });
+
+  const episodes = await runPool(jobs, concurrency, async job => {
+    const ep = await runRevisabilityJob(job, gateway, imageMeta);
+    if (observer) {
+      await observer.observeRun({
+        runDir: job.runDir,
+        suiteId: job.clusterId ?? job.cellKey.split('--')[0],
+        cellId: job.cellKey,
+        arm: job.condition,
+        block: job.blockNum,
+        runKey: `${job.cellKey}/run-${job.blockNum}-${job.condition}`,
+      });
+    }
+    return ep;
+  });
   const conditionParity = await auditConditionParity(cells, outDir, runs, conditions);
   const finalMeta = { ...manifest, conditionParity, generatedAt: new Date().toISOString() };
   const report = buildRevisabilityReport(episodes, finalMeta);
@@ -744,6 +773,9 @@ async function main() {
   await fs.writeFile(path.join(outDir, 'summary.md'), md);
   await fs.writeFile(path.join(outDir, 'results.json'), JSON.stringify(episodes, null, 2) + '\n');
   await fs.writeFile(path.join(outDir, 'ledger-report.json'), JSON.stringify({ meta: finalMeta, ...report }, null, 2) + '\n');
+  if (observer) {
+    await observer.finalize({ manifest: finalMeta });
+  }
   console.log(md);
 }
 

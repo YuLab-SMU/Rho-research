@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "trialSlug": "2026-12-07-bixbench-ab-pilot-1",
+  "observedAt": "2026-12-07T13:03:29.893Z",
+  "protocol": "bixbench-ab-interference-and-artifacts",
+  "layoutKind": "bixbench-ab",
+  "rhoVersion": "0.5.12",
+  "imageTag": "rho-bench:0.5.12",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 6,
+  "armTelemetry": [
+    {
+      "arm": "claude-only",
+      "runs": 3,
+      "endpoints": {
+        "completed": 3,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 15,
+      "total": 16,
+      "accuracyPct": 93.8,
+      "meanSeconds": 229,
+      "meanWeightedTokens": 341031,
+      "meanUncachedInput": 1058,
+      "meanCachedInput": 830293,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 42,
+      "maxNotesBytes": 0,
+      "notesFullReads": 0,
+      "internalScrapes": 0
+    },
+    {
+      "arm": "claude-rho",
+      "runs": 3,
+      "endpoints": {
+        "completed": 3,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 15,
+      "total": 16,
+      "accuracyPct": 93.8,
+      "meanSeconds": 165,
+      "meanWeightedTokens": 463253,
+      "meanUncachedInput": 1240,
+      "meanCachedInput": 1303147,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 34,
+      "mcpErrors": 5,
+      "kernelRuns": 15,
+      "bashCalls": 31,
+      "maxNotesBytes": 3716,
+      "notesFullReads": 0,
+      "internalScrapes": 6
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 5,
+      "affectedRunCount": 2,
+      "affectedRuns": [
+        "bix-18/claude-rho/run-1",
+        "bix-41/claude-rho/run-1"
+      ],
+      "affectedArms": [
+        "claude-rho"
+      ],
+      "mechanism": "`rho_index` 仅接受 `search` 而拒收 `query`（与 `rho_graph_read` 不一致）；Owner 使用复数 `annotations` 而方法名使用单数 `annotation.*`；`rho_index` 摘要引用被误传给 `rho_call`；唯一 `contractRef` 仍强制重复传 `operation`，导致高频协作原语出现多轮试错。",
+      "recommendation": "为 `rho_index` 兼容 `query -> search` 别名；在 `rho_resolve`/`rho_call` 提供单复数纠错提示并支持由已缓存 `contractRef` 自动推导 `operation`；为高频交接便签提供直达或预种子化入口。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "summary_ref_without_resolve": 1
+          },
+          "samples": [
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "summary_ref_without_resolve",
+              "inputKeys": [
+                "operation",
+                "contractRef",
+                "input"
+              ],
+              "operation": "kernel.run",
+              "errorSummary": "condition: Resolve this complete selected contract first; summary, stale references and partial pages cannot authorize execution."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "summary_ref_without_resolve": 1,
+            "other_mcp_error": 3
+          },
+          "samples": [
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "summary_ref_without_resolve",
+              "inputKeys": [
+                "operation",
+                "contractRef",
+                "input"
+              ],
+              "operation": "kernel.run",
+              "errorSummary": "condition: Resolve this complete selected contract first; summary, stale references and partial pages cannot authorize execution."
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "mcp__rho__rho_resolve",
+              "kind": "other_mcp_error",
+              "inputKeys": [
+                "catalogRef",
+                "selected",
+                "cursor",
+                "knownRefs"
+              ],
+              "selected": [
+                "kernel.run"
+              ],
+              "errorSummary": "stale: The selected bundle or authorization changed since that page. Resolve again without its cursor."
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "mcp__rho__rho_resolve",
+              "kind": "other_mcp_error",
+              "inputKeys": [
+                "catalogRef",
+                "selected"
+              ],
+              "selected": [
+                "kernel.run"
+              ],
+              "errorSummary": "stale: Catalog or authorization changed. Read the current small index; immutable available bodies can still be reused."
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "mcp__rho__rho_resolve",
+              "kind": "other_mcp_error",
+              "inputKeys": [
+                "catalogRef",
+                "selected",
+                "cursor"
+              ],
+              "selected": [
+                "kernel.run"
+              ],
+              "errorSummary": "stale: The selected bundle or authorization changed since that page. Resolve again without its cursor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 2,
+      "affectedRunCount": 2,
+      "affectedRuns": [
+        "bix-18",
+        "bix-51"
+      ],
+      "affectedArms": [],
+      "mechanism": "综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。",
+      "recommendation": "结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。",
+      "evidence": [
+        {
+          "comparator": "claude-rho vs claude-only",
+          "overallWeightedTokenRatio": 1.358,
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "bix-18",
+              "weightedTokenRatio": 3.05,
+              "controlMeanWeightedTokens": 84499,
+              "rhoMeanWeightedTokens": 257708,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "bix-51",
+              "weightedTokenRatio": 2.798,
+              "controlMeanWeightedTokens": 172929,
+              "rhoMeanWeightedTokens": 483939,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 6,
+      "affectedRunCount": 3,
+      "affectedRuns": [
+        "bix-18/claude-rho/run-1",
+        "bix-51/claude-rho/run-1",
+        "bix-41/claude-rho/run-1"
+      ],
+      "affectedArms": [
+        "claude-rho"
+      ],
+      "mechanism": "当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
+      "recommendation": "在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode=\"node\")` 增加可控输出分页或完整步骤摘要检索。",
+      "evidence": [
+        {
+          "internalRhoScrapeCalls": 2,
+          "samples": [
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": ".rho"
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": ".rho"
+            }
+          ]
+        },
+        {
+          "internalRhoScrapeCalls": 2,
+          "samples": [
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": "/tmp/rho-bench-work/projects/bix-51/.rho"
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": "/tmp/rho-bench-work/projects/bix-51/.rho"
+            }
+          ]
+        },
+        {
+          "internalRhoScrapeCalls": 2,
+          "samples": [
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": "/tmp/rho-bench-work/projects/bix-41/.rho"
+            },
+            {
+              "file": "transcript-1.jsonl",
+              "tool": "Bash",
+              "target": "/tmp/rho-bench-work/projects/bix-41/.rho/service.lock"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

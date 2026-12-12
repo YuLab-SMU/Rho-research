@@ -198,7 +198,12 @@ for (const file of allFiles) {
   if (/_executed\.ipynb$/i.test(rel) || (/\.ipynb$/i.test(rel) && /(?:^|\/)(?:staging|snapshots|project)\//.test(rel))) {
     errors.push(`reference notebook leak detected: ${rel}`);
   }
-  if (rel.endsWith('.jsonl') && !rel.endsWith('retally-history.jsonl') && !rel.endsWith('.stream.jsonl')) {
+  if (
+    rel.endsWith('.jsonl') &&
+    !rel.endsWith('retally-history.jsonl') &&
+    !rel.endsWith('.stream.jsonl') &&
+    !rel.startsWith('observer/')
+  ) {
     const graphForbidden =
       /(?:^|\/)run-\d+-(?:bare-cli|rho-b0|rho-b1)\//.test(rel) ||
       /(?:^|\/)(?:claude-only|ablation)\//.test(rel);
