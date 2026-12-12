@@ -18,6 +18,7 @@
 //     [--out work/bixbench-ab-pilot]
 
 import fs from 'node:fs/promises';
+import dns from 'node:dns/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
@@ -47,7 +48,7 @@ Options:
   --pids N               PID limit per container (default: 256)
   --concurrency N        Max concurrent containers (default: 2)
   --eval-root DIR        Path to rho-bio-eval repository (default: ../rho-bio-eval)
-  --image TAG            Docker image tag (default: rho-bench:0.5.12)
+  --image TAG            Docker image tag (default: rho-bench:0.5.14)
   --out DIR              Output directory under ignored work/`);
   process.exit(0);
 }
@@ -67,7 +68,7 @@ const memory = option('memory', '4g');
 const pids = option('pids', '256');
 const concurrency = Math.max(1, Number(option('concurrency', '2')));
 const evalRoot = path.resolve(option('eval-root', path.join(repoRoot, '..', 'rho-bio-eval')));
-const imageTag = option('image', 'rho-bench:0.5.12');
+const imageTag = option('image', 'rho-bench:0.5.14');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = path.resolve(repoRoot, option('out', path.join('work', `bixbench-ab-${stamp}`)));
 
@@ -113,13 +114,18 @@ async function loadGatewayConfig() {
 
   let containerUrl = rawUrl;
   let gatewayMode = 'remote';
+  let extraAddHosts = ['--add-host=host.docker.internal:host-gateway'];
   const parsed = new URL(rawUrl);
   if (['127.0.0.1', 'localhost', '::1', '0.0.0.0'].includes(parsed.hostname)) {
     parsed.hostname = 'host.docker.internal';
     containerUrl = parsed.toString().replace(/\/$/, '');
     gatewayMode = 'host-loopback-via-host.docker.internal';
+  } else if (!/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+    const resolved = await dns.lookup(parsed.hostname, { family: 4 });
+    extraAddHosts.push(`--add-host=${parsed.hostname}:${resolved.address}`);
+    gatewayMode = 'remote-pinned-host-entry-dns-blackholed';
   }
-  return { containerUrl, token: rawToken, modelCaps, gatewayMode };
+  return { containerUrl, token: rawToken, modelCaps, gatewayMode, extraAddHosts };
 }
 
 function runDocker(dockerArgs, extraEnv = {}) {
@@ -178,7 +184,8 @@ async function runOne(cap, arm, runNumber, gateway, imageMeta) {
     '--cpus', String(cpus),
     '--memory', String(memory),
     '--pids-limit', String(pids),
-    '--add-host=host.docker.internal:host-gateway',
+    '--dns', '127.0.0.1',
+    ...gateway.extraAddHosts,
     '--entrypoint', 'node',
     '-v', `${cap.projectDir}:/input/project:ro`,
     '-v', `${runDir}:/out`,

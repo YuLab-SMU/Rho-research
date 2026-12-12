@@ -18,6 +18,7 @@
 //     [--out work/bench-airquality-pilot]
 
 import fs from 'node:fs/promises';
+import dns from 'node:dns/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
@@ -46,7 +47,7 @@ Options:
   --memory SIZE                Docker RAM budget per container (default: 4g)
   --pids N                     Docker PID limit per container (default: 256)
   --concurrency N              Max concurrent containers (default: 1)
-  --image TAG                  Docker image tag (default: rho-bench:0.5.12)
+  --image TAG                  Docker image tag (default: rho-bench:0.5.14)
   --out DIR                    Output benchmark directory (default: work/bench-<task>-<timestamp>)`);
   process.exit(0);
 }
@@ -72,7 +73,7 @@ const cpus = option('cpus', '2');
 const memory = option('memory', '4g');
 const pids = option('pids', '256');
 const concurrency = Math.max(1, Number(option('concurrency', '1')));
-const imageTag = option('image', 'rho-bench:0.5.12');
+const imageTag = option('image', 'rho-bench:0.5.14');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = path.resolve(repoRoot, option('out', path.join('work', `bench-${task.id}-${stamp}`)));
 
@@ -121,18 +122,23 @@ async function loadGatewayConfig() {
 
   let containerUrl = rawUrl;
   let gatewayMode = 'remote';
+  let extraAddHosts = ['--add-host=host.docker.internal:host-gateway'];
   try {
     const parsed = new URL(rawUrl);
     if (['127.0.0.1', 'localhost', '::1', '0.0.0.0'].includes(parsed.hostname)) {
       parsed.hostname = 'host.docker.internal';
       containerUrl = parsed.toString().replace(/\/$/, '');
       gatewayMode = 'host-loopback-via-host.docker.internal';
+    } else if (!/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+      const resolved = await dns.lookup(parsed.hostname, { family: 4 });
+      extraAddHosts.push(`--add-host=${parsed.hostname}:${resolved.address}`);
+      gatewayMode = 'remote-pinned-host-entry-dns-blackholed';
     }
   } catch {
-    throw new Error('ANTHROPIC_BASE_URL is not a valid URL.');
+    throw new Error('ANTHROPIC_BASE_URL is not a valid or resolvable URL.');
   }
 
-  return { containerUrl, token: rawToken, modelCaps, gatewayMode };
+  return { containerUrl, token: rawToken, modelCaps, gatewayMode, extraAddHosts };
 }
 
 function inspectImage(tag) {
@@ -180,7 +186,8 @@ async function runSingleContainer(condition, runNumber, gateway, imageMeta) {
     '--cpus', String(cpus),
     '--memory', String(memory),
     '--pids-limit', String(pids),
-    '--add-host=host.docker.internal:host-gateway',
+    '--dns', '127.0.0.1',
+    ...gateway.extraAddHosts,
     '-v', `${path.join(taskDir, 'task.json')}:/input/task.json:ro`,
     '-v', `${commonDir}:/input/common:ro`,
     ...(hasFullOnly ? ['-v', `${fullOnlyDir}:/input/full-only:ro`] : []),

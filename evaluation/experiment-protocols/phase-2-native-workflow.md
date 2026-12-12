@@ -1,44 +1,33 @@
-# Phase 2 native workflow comparison
+# 第二阶段 · 独立研究者与 Agent 双向交接
 
-## Identity
+- `protocol_id`　`rho-native-revisability-v2`
+- `claim_ids`　`rho-candidate-007`、`rho-candidate-008`。分层判读沿用 `rho-candidate-004`、`rho-candidate-005`。
+- 状态　设计草案，尚无本协议下的独立研究者验证记录。满足 [M5 转段规则](../../docs/M5-RESEARCH-PLAN.md)后方可进入预测试。旧版 `rho-native-workflow-v1` 见[原协议](v1/phase-2-native-workflow.md)。
 
-- `protocol_id`: rho-native-workflow-v1
-- `claim_ids`: `rho-candidate-001`, `rho-candidate-003`, `rho-candidate-004`
-- `status`: pilot-ready after the phase-1 task review
+## 待检验主张
 
-## Claim and mechanism
+在等价的最新信息与操作权限下，Rho 能否帮助未参与系统开发的研究者及其协作 Agent 更准确地落实改变的科学决定？内部消融考察版本绑定，真人对照估计实际工作流的整体差异。
 
-- `claim`: Rho helps a researcher who did not build it understand and continue a long-running research task compared with the native workflow used for the same task.
-- `mechanism`: Explicit work-state and provenance records reduce the effort required to reconstruct purpose, current version, changed resources, results and next actions.
+## 人群、任务和比较条件
 
-## Unit and population
+招募具备相应分析技能的外部研究者，记录领域、编程、Notebook、Agent 和 Rho 使用经验。按所在地要求处理研究伦理、知情同意和记录范围。研究者身份映射与评分资料分开保管。原计划 3 人用于预测试，6–8 人可用于流程可行性观察。这些人数不决定确认性试验的样本量。
 
-- `unit`: participant-task pair
-- `population`: researchers with the domain skills required by the selected analysis, recruited outside the Rho implementation team
-- `task`: one result-comparison task spanning code, table, figure and notes, and one declared failure-recovery task
-- `data_and_resources`: same input data, software versions, project snapshot, result checks and task goals in both conditions
+- **人改、Agent 接。** 研究者根据任务证据作出并记录决定，新会话中的助手接手修订。核对实际决定、交接记录和交付物，区分决定本身有误、记录失真和执行偏离。
+- **Agent 改、人接。** 助手在既定权限内修改分析并留下选择依据，研究者判断哪些结论仍受支持，接着修改并交付下一步结果。研究者可以否决理由不足的选择，须记录替代依据及对应版本。
 
-## Conditions and comparison
+两种方向都包含口径变化和中断恢复。每人交叉使用熟悉的终端、编辑器或 Notebook 与 Rho。两边提供完整历史、最新交接说明、版本标识、相同数据、可比工具、相同编辑权与模型预算。保留参与者常用的版本控制和依赖工具。记录配置、训练时长和使用限制。
 
-- `Rho`: the declared Rho composition and the same Agent/model permissions
-- `Native`: the participant's ordinary terminal, editor or Notebook workflow with equivalent files and data
-- `design`: within-participant, counterbalanced condition order using matched tasks
-- `carryover_controls`: fresh project state, record prior exposure and keep task order balanced
+按项目难度配对、随机安排并平衡条件、任务和交接方向。每位参与者使用不同来源的匹配任务，不在另一条件下复做同一题。跨参与者轮换项目与条件，避免工具和任务固定绑定。隔日接手子集间隔至少 24 小时，平衡分配并记录实际间隔。
 
-## Measures and analysis
+## 评价、盲法和统计
 
-- `primary`: completion, current-state explanation, change-rationale accuracy, correct continuation action, recovery success and provenance completeness
-- `secondary`: time, interaction count, assistance, mistaken beliefs, participant explanation, perceived workload and domain-owned result checks
-- `evaluators`: system record, observer coding, independent rubric scorer and domain owner remain separate sources
-- `analysis`: participant and task denominators, paired condition differences, missing/abandoned runs, order effects and uncertainty. Select the paired non-parametric or permutation analysis after the pilot.
+1. **主终点。** 对预先指定的可判定修订任务，使用[统一领域评分](../../docs/REVISABILITY-BENCHMARK.md)。按分配给团队的科学问题判分，另评行动是否忠实于发起者的真实选择。若发起者作出错误决定，忠实执行不能获得科学正确分。
+2. **人的理解。** 研究者说明变更理由、版本、需复核的对象和证据位置。对错误、正确、证据不足的主张分别记录支持、否决、无法判断与未答。独立评分者核对回答，观察者另记求助和停顿。直接测量判读和交付时长，保留超时，单列体验自评。
+3. **盲法。** 参与者知道工具，评分者只接触去标识、去界面线索的材料。保留版本与证据引用。两名评分者独立判读，报告一致性与分歧，按冻结规则复核。研究团队不得在任务中补充线索。
+4. **分析。** 一次参与者与项目的完整交接为观察单位。报告研究者数、项目数、分配数和各方向结果。估计 Rho 减原生工作流的修订正确率差和区间。用预测试评估项目和参与者的交叉相关，预先选择相应模型或符合分配方式的随机化分析，处理顺序、练习、缺失和延迟。不得把同人多次判断当成独立参与者。
 
-## Failure and recovery
+## 停止与主张边界
 
-Use a failure that both conditions can expose and classify. Preserve the last valid state, every recovery action, the final state, partial output and the participant's explanation of what happened.
+每个任务在交付、退出或达到预定上限时停止。中断保留最后确认状态和全部已知证据，禁止隐性重跑。五类终点分列。按原分配报告缺失及未交付，另做缺失敏感性分析。预测试结束后，按最小有意义差异、反向指标容忍界限、变异和目标功效冻结正式设计与停止规则，另用未暴露项目及参与者验证。
 
-## Completion
-
-- `stopping_rule`: pilot ends after every participant completes or abandons both matched tasks and the research team confirms that the native condition is feasible and fair
-- `evidence_threshold`: update researcher-use claims only from direct participant observations; update scientific-quality claims only after independent domain checks
-- `limitations`: the participant group, task domain, model route and local workflow define the scope of the result
-- `source_locators`: `docs/ROADMAP.md`, `docs/DEVELOPMENT.md`, `paper-matrix.csv`, `evaluation-map.md`
+若可靠改善限于某个方向，只报告相应方向。若减少误收同时增加误拒或大量暂缓，报告权衡。只有独立研究者直接表现和独立领域评分都支持相应主张时，才可分别更新研究者和科学工作质量证据。此试验不能证明更普遍的生物学发现能力。

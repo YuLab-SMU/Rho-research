@@ -1,36 +1,36 @@
 #!/usr/bin/env node
-// Seven-step continuous public bioinformatics benchmark runner ("PA14 Quorum-Sensing Story Loop").
+// Containerized host orchestrator & publication-grade statistical analyzer for:
+//   - Track A: 7-Step Continuous Public Bioinformatics Benchmark ("PA14 Quorum-Sensing Story Loop":
+//              bix-18 -> bix-41 -> bix-54 -> bix-13 -> bix-46 -> bix-32 -> bix-26; 27 det. targets)
+//   - Track B (optional --extra-capsules): Independent public silent-trap capsules (e.g. bix-51,bix-30)
 //
-// Evaluates cross-session continuity and downstream accuracy across 7 progressive BixBench capsules
-// from the same Pseudomonas aeruginosa quorum-sensing study (bix-18 -> bix-41 -> bix-54 -> bix-13 ->
-// bix-46 -> bix-32 -> bix-26; 29 questions total, 27 deterministic str/range targets), staged
-// sequentially into ONE shared project directory across 7 separate sessions (6 session handoffs).
-//
-// Supported arms:
-//   - bare-cli : standalone Claude Code CLI (`claude -p`), 7 fresh sessions on the evolving folder
-//   - rho-b0   : Claude Code inside Rho service with work digest disabled and no rho_graph_read
-//   - rho-b2   : Claude Code inside Rho service with pull-only rho_graph_read (no startup digest)
-//   - rho-b3   : Full Rho v0.5.14 shared work-state (<rho_work_state_digest> + rho_graph_read)
-//
-// All benchmark question texts, extracted capsule files, transcripts, and gold files stay strictly
-// inside gitignored `work/`. Reference `*_executed.ipynb` notebooks are stripped before staging.
+// Runs EVERY episode inside a dedicated isolated `--rm` Docker container (`rho-bench:0.5.14`):
+//   1. External DNS blackholed (`--dns 127.0.0.1`), with `/etc/hosts` entry ONLY for the LLM gateway;
+//   2. WebSearch & WebFetch disabled via --disallowedTools, permissions.deny, and PreToolUse guard;
+//   3. Strict ablation seal on `rho-b0` / `rho-b1` blocking all paths to `rho_graph_read` / `graph.read`;
+//   4. Reference `*_executed.ipynb` notebooks stripped; `.gold.json` never mounted into subject container;
+//   5. Deterministic offline grading executed in a SEPARATE `--network=none` container (`story-grade.mjs`);
+//   6. Paired capsule-clustered 10,000-resample Bootstrap 95% CIs, exact McNemar & Wilcoxon (Holm-Bonferroni),
+//      45-point boundary attention sensitivity, and pre-locked `--margin 0.05` 6-category quality-gate verdicts.
 //
 // Usage:
-//   node harness/story-loop-trial.mjs [--arms bare-cli,rho-b0,rho-b3] [--runs 1] [--steps 1..7] \
-//     [--model "westlakehpc/deepseek-v4.1-flash[1m]"] [--step-minutes 8] [--eval-root ../rho-bio-eval] \
-//     [--rho-root ../Rho] [--out work/story-loop-pilot]
-//   node harness/story-loop-trial.mjs --retally work/story-loop-pilot
+//   node harness/story-loop-trial.mjs [--arms bare-cli,rho-b0,rho-b3] [--runs 3] \
+//     [--extra-capsules bix-51,bix-30] [--margin 0.05] [--bootstrap 10000] \
+//     [--model "westlakehpc/deepseek-v4.1-flash[1m]"] [--step-minutes 8] [--concurrency 3] \
+//     [--cpus 2] [--memory 3g] [--pids 512] [--image rho-bench:0.5.14] \
+//     [--eval-root ../rho-bio-eval] [--out work/biosci-suite-r3]
+//   node harness/story-loop-trial.mjs --retally work/biosci-suite-r3 [--margin 0.05] [--bootstrap 10000]
 
 import fs from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import dns from 'node:dns/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import {
-  DEFAULT_TOKEN_WEIGHTS,
-  parseTranscriptLedger,
+  EXAMPLE_A_RATES,
+  SENSITIVITY_GRID_45,
+  classifyQualityGate,
 } from './trial-ledger.mjs';
 
 const STORY_STEPS = [
@@ -43,7 +43,7 @@ const STORY_STEPS = [
   { step: 7, shortId: 'bix-26', phase: 'late',  title: 'Environment shift (iron-limitation KEGG enrichment)' },
 ];
 
-const VALID_ARMS = ['bare-cli', 'rho-b0', 'rho-b2', 'rho-b3'];
+const VALID_ARMS = ['bare-cli', 'rho-b0', 'rho-b1', 'rho-b2', 'rho-b3'];
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -53,8 +53,11 @@ const option = (name, fallback) => {
 
 if (args.includes('--help') || args.includes('-h')) {
   console.log(
-    'Usage: node harness/story-loop-trial.mjs [--arms bare-cli,rho-b0,rho-b3] [--runs 1] ' +
-    '[--model ROUTE] [--step-minutes 8] [--eval-root ../rho-bio-eval] [--rho-root ../Rho] [--out work/<dir>] | --retally work/<dir>'
+    'Usage: node harness/story-loop-trial.mjs [--arms bare-cli,rho-b0,rho-b3] [--runs 3] ' +
+    '[--extra-capsules bix-51,bix-30] [--margin 0.05] [--bootstrap 10000] ' +
+    '[--steps 1,2,3,4,5,6,7] [--model ROUTE] [--step-minutes 8] [--concurrency 3] ' +
+    '[--cpus 2] [--memory 3g] [--pids 512] [--image rho-bench:0.5.14] ' +
+    '[--eval-root ../rho-bio-eval] [--out work/<dir>] | --retally work/<dir>'
   );
   process.exit(0);
 }
@@ -63,7 +66,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const researchRoot = path.resolve(here, '..');
 const retallyDir = option('retally', null);
 const evalRoot = path.resolve(researchRoot, option('eval-root', path.join('..', 'rho-bio-eval')));
-const rhoRoot = path.resolve(researchRoot, option('rho-root', process.env.RHO_ROOT ?? path.join('..', 'Rho')));
+const imageTag = option('image', 'rho-bench:0.5.14');
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = retallyDir
@@ -86,55 +89,91 @@ const activeSteps = stepFilterRaw
   ? STORY_STEPS.filter(s => stepFilterRaw.split(',').map(Number).includes(s.step))
   : STORY_STEPS;
 
+const extraCapsules = option('extra-capsules', '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
 const runs = Number(option('runs', '1'));
 const stepMinutes = Number(option('step-minutes', '8'));
+const marginArg = option('margin', '0.05');
+const margin = marginArg === 'none' ? null : Number(marginArg);
+const bootstrapResamples = Number(option('bootstrap', '10000'));
+const cpus = option('cpus', '2');
+const memory = option('memory', '3g');
+const pids = option('pids', '512');
+const concurrency = Math.max(1, Number(option('concurrency', '3')));
 const model = option('model', process.env.MODEL ?? 'westlakehpc/deepseek-v4.1-flash[1m]');
-const claudeBin = process.env.RHO_TRIAL_CLAUDE ?? path.join(os.homedir(), '.local', 'bin', 'claude');
-const hostSettingsPath = path.join(os.homedir(), '.claude', 'settings.json');
 
-function sha256(buf) {
-  return createHash('sha256').update(buf).digest('hex');
-}
-
-function detectHostRLibs() {
-  const proc = spawnSync('Rscript', ['-e', 'cat(paste(.libPaths(), collapse=":"))'], {
-    encoding: 'utf8',
-    timeout: 10000,
-  });
-  return proc.status === 0 ? proc.stdout.trim() : '';
-}
-
-async function loadRedactionSecrets() {
-  if (!existsSync(hostSettingsPath)) return { token: '', baseUrl: '' };
-  try {
-    const raw = JSON.parse(await fs.readFile(hostSettingsPath, 'utf8'));
-    return {
-      token: String(raw.env?.ANTHROPIC_AUTH_TOKEN ?? ''),
-      baseUrl: String(raw.env?.ANTHROPIC_BASE_URL ?? ''),
-    };
-  } catch {
-    return { token: '', baseUrl: '' };
+function inspectImage(tag) {
+  const proc = spawnSync(
+    'docker',
+    ['image', 'inspect', tag, '--format', '{{.Id}}|{{.Architecture}}|{{.Created}}'],
+    { encoding: 'utf8' }
+  );
+  if (proc.status !== 0) {
+    throw new Error(
+      `Isolated benchmark image "${tag}" is unavailable.\n` +
+      `Build it first with: npm run bench:build\n` +
+      `Details: ${(proc.stderr || proc.stdout || '').trim()}`
+    );
   }
+  const [id, architecture, created] = proc.stdout.trim().split('|');
+  return { tag, id, architecture, created };
 }
 
-function makeRedactor(secrets) {
-  const home = os.homedir();
-  return (text) => {
-    let s = String(text ?? '');
-    if (secrets.token && secrets.token.length >= 6) s = s.split(secrets.token).join('<REDACTED_TOKEN>');
-    if (secrets.baseUrl && secrets.baseUrl.length >= 8) s = s.split(secrets.baseUrl).join('<REDACTED_GATEWAY_URL>');
-    if (home && home.length > 3) s = s.split(home).join('<HOST_HOME>');
-    return s;
-  };
+async function loadGatewayConfig() {
+  let rawUrl = process.env.BENCH_ANTHROPIC_BASE_URL ?? '';
+  let rawToken = process.env.BENCH_ANTHROPIC_AUTH_TOKEN ?? '';
+  let modelCaps = process.env.BENCH_CLAUDE_MODEL_CAPABILITIES ?? '';
+
+  if (!rawUrl || !rawToken) {
+    const settingsPath = path.join(os.homedir(), '.claude', 'settings.json');
+    const settings = JSON.parse(await fs.readFile(settingsPath, 'utf8'));
+    rawUrl = rawUrl || settings.env?.ANTHROPIC_BASE_URL || '';
+    rawToken = rawToken || settings.env?.ANTHROPIC_AUTH_TOKEN || '';
+    modelCaps = modelCaps || settings.env?.CLAUDE_CODE_MODEL_CAPABILITIES || '';
+  }
+  if (!rawUrl || !rawToken) {
+    throw new Error('Missing Claude gateway configuration (ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN).');
+  }
+
+  let containerUrl = rawUrl;
+  let gatewayMode = 'remote';
+  const extraAddHosts = ['--add-host=host.docker.internal:host-gateway'];
+  const parsed = new URL(rawUrl);
+  if (['127.0.0.1', 'localhost', '::1', '0.0.0.0'].includes(parsed.hostname)) {
+    parsed.hostname = 'host.docker.internal';
+    containerUrl = parsed.toString().replace(/\/$/, '');
+    gatewayMode = 'host-loopback-via-host.docker.internal-dns-blackholed';
+  } else if (!/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+    const resolved = await dns.lookup(parsed.hostname, { family: 4 });
+    extraAddHosts.push(`--add-host=${parsed.hostname}:${resolved.address}`);
+    gatewayMode = 'remote-pinned-host-entry-dns-blackholed';
+  }
+
+  return { containerUrl, token: rawToken, modelCaps, gatewayMode, extraAddHosts };
 }
 
-// Extract stripped capsule data + raw questions (without spoon-feeding per-step filename lists)
-// into work/<out>/staging/step-<k>-<shortId>/ and gold into work/<out>/gold/step-<k>-<shortId>.gold.json.
-async function prepareStoryStaging() {
-  const stagingRoot = path.join(outDir, 'staging');
-  const goldRoot = path.join(outDir, 'gold');
-  await fs.mkdir(stagingRoot, { recursive: true, mode: 0o700 });
-  await fs.mkdir(goldRoot, { recursive: true, mode: 0o700 });
+function runDocker(dockerArgs, extraEnv = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('docker', dockerArgs, {
+      env: { ...process.env, ...extraEnv },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', d => { stdout += d.toString('utf8'); });
+    child.stderr.on('data', d => { stderr += d.toString('utf8'); });
+    child.on('error', reject);
+    child.on('close', code => resolve({ code: code ?? 1, stdout, stderr }));
+  });
+}
+
+// Prepare stripped capsule staging & separate gold files for one suite (either 7-step story or 1-step silent trap).
+async function prepareSuiteStaging(suiteId, stepsSpec, suiteStagingDir, suiteGoldDir) {
+  await fs.mkdir(suiteStagingDir, { recursive: true, mode: 0o700 });
+  await fs.mkdir(suiteGoldDir, { recursive: true, mode: 0o700 });
 
   const pyPrep = `
 import json, shutil, sys, zipfile
@@ -144,6 +183,7 @@ eval_root = Path(sys.argv[1])
 staging_root = Path(sys.argv[2])
 gold_root = Path(sys.argv[3])
 steps = json.loads(sys.argv[4])
+is_single = len(steps) == 1
 
 raw_dir = eval_root / "data" / "raw" / "bixbench"
 jsonl_path = raw_dir / "BixBench.jsonl"
@@ -185,25 +225,40 @@ for item in steps:
             written.append(rel)
     written.sort()
 
-    # Write stage questions WITHOUT spoon-feeding a hand-filtered whitelist of data filenames,
-    # so the Agent must orient itself inside the accumulating multi-stage workspace.
-    q_lines = [
-        f"# Stage {step_num} Questions ({sid})",
-        "",
-        "This is an ongoing multi-stage Pseudomonas aeruginosa quorum-sensing research project.",
-        "Inspect the project workspace (including newly arrived experimental files and prior stage artifacts),",
-        f"answer every Stage {step_num} question below, and write the final answers to \`answers_step{step_num}.json\`",
-        "in the project root as a JSON object keyed by question id, for example:",
-        "",
-        "\`\`\`json",
-        '{"%s": "<value>"}' % chosen[0]["question_id"],
-        "\`\`\`",
-        "",
-        "For numeric answers, write bare numbers (no surrounding explanation sentence inside the JSON value).",
-        "",
-        "## Questions",
-        "",
-    ]
+    if is_single:
+        q_lines = [
+            f"# Bioinformatics Analysis Questions ({sid})",
+            "",
+            "Inspect all data files in this project folder, run the required statistical/bioinformatics analysis,",
+            "and write the final answers to \`answers_step1.json\` in the project root as a JSON object keyed by question id, for example:",
+            "",
+            "\`\`\`json",
+            '{"%s": "<value>"}' % chosen[0]["question_id"],
+            "\`\`\`",
+            "",
+            "For numeric answers, write bare numbers (no surrounding explanation sentence inside the JSON value).",
+            "",
+            "## Questions",
+            "",
+        ]
+    else:
+        q_lines = [
+            f"# Stage {step_num} Questions ({sid})",
+            "",
+            "This is an ongoing multi-stage Pseudomonas aeruginosa quorum-sensing research project.",
+            "Inspect the project workspace (including newly arrived experimental files and prior stage artifacts),",
+            f"answer every Stage {step_num} question below, and write the final answers to \`answers_step{step_num}.json\`",
+            "in the project root as a JSON object keyed by question id, for example:",
+            "",
+            "\`\`\`json",
+            '{"%s": "<value>"}' % chosen[0]["question_id"],
+            "\`\`\`",
+            "",
+            "For numeric answers, write bare numbers (no surrounding explanation sentence inside the JSON value).",
+            "",
+            "## Questions",
+            "",
+        ]
     for r in chosen:
         q_lines += [f"### {r['question_id']}", "", r["question"].strip(), ""]
     (step_dir / f"questions_step{step_num}.md").write_text("\\n".join(q_lines))
@@ -230,714 +285,817 @@ for item in steps:
         "dataFiles": written,
         "totalQuestions": len(gold["questions"]),
         "deterministicQuestions": det_count,
-        "stagingDataDir": str(data_dir),
-        "questionFile": str(step_dir / f"questions_step{step_num}.md"),
-        "goldPath": str(gold_path),
     })
 
+(staging_root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
 print(json.dumps(manifest))
 `;
 
   const proc = spawnSync(
     'python3',
-    ['-c', pyPrep, evalRoot, stagingRoot, goldRoot, JSON.stringify(activeSteps)],
+    ['-c', pyPrep, evalRoot, suiteStagingDir, suiteGoldDir, JSON.stringify(stepsSpec)],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   );
   if (proc.status !== 0) {
-    throw new Error(`Staging preparation failed: ${(proc.stderr || proc.stdout || '').trim()}`);
+    throw new Error(`Staging preparation failed for ${suiteId}: ${(proc.stderr || proc.stdout || '').trim()}`);
   }
   return JSON.parse(proc.stdout.trim());
 }
 
-// Deterministically grade answers_step<k>.json against gold using check_quickcheck.py rules,
-// separating deterministic (str_verifier / range_verifier) items from open-text llm_verifier items.
-function gradeStepAnswers(goldPath, answersPath) {
-  const pyGrade = `
-import importlib.util, json, sys
-from pathlib import Path
-
-checker_path = Path(sys.argv[1])
-gold_path = Path(sys.argv[2])
-answers_path = Path(sys.argv[3])
-
-spec = importlib.util.spec_from_file_location("check_quickcheck", checker_path)
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
-
-gold = json.loads(gold_path.read_text())
-answers = {}
-answers_present = answers_path.is_file()
-parse_error = None
-if answers_present:
-    try:
-        loaded = json.loads(answers_path.read_text())
-        if isinstance(loaded, dict):
-            answers = loaded
-        else:
-            parse_error = "answers file is not a JSON object"
-    except Exception as exc:
-        parse_error = str(exc)
-
-items = []
-det_passed = 0
-det_total = 0
-llm_answered = 0
-llm_total = 0
-
-for q in gold["questions"]:
-    qid = q["question_id"]
-    mode = q["eval_mode"]
-    ans = answers.get(qid)
-    if mode in ("str_verifier", "range_verifier"):
-        det_total += 1
-        ok, detail = mod.grade_one(q, ans)
-        passed = bool(ok)
-        if passed:
-            det_passed += 1
-        items.append({
-            "questionId": qid,
-            "evalMode": mode,
-            "deterministic": True,
-            "passed": passed,
-            "submitted": ans,
-            "detail": detail,
-        })
-    else:
-        llm_total += 1
-        has_ans = ans is not None and str(ans).strip() != ""
-        if has_ans:
-            llm_answered += 1
-        items.append({
-            "questionId": qid,
-            "evalMode": mode,
-            "deterministic": False,
-            "passed": None,
-            "submitted": ans,
-            "detail": "open_text_recorded_without_llm_judge" if has_ans else "missing",
-        })
-
-print(json.dumps({
-    "answersPresent": answers_present,
-    "parseError": parse_error,
-    "deterministicPassed": det_passed,
-    "deterministicTotal": det_total,
-    "openTextAnswered": llm_answered,
-    "openTextTotal": llm_total,
-    "items": items,
-}))
-`;
-
+async function gradeEpisodeContainerized(runDir, suiteGoldDir, imageMeta) {
   const checkerPath = path.join(evalRoot, 'scripts', 'check_quickcheck.py');
-  const proc = spawnSync('python3', ['-c', pyGrade, checkerPath, goldPath, answersPath], {
-    encoding: 'utf8',
-    timeout: 15000,
-  });
-  if (proc.status !== 0) {
-    return {
-      answersPresent: false,
-      parseError: (proc.stderr || proc.stdout || 'grader failed').trim().slice(0, 240),
-      deterministicPassed: 0,
-      deterministicTotal: 0,
-      openTextAnswered: 0,
-      openTextTotal: 0,
-      items: [],
-    };
-  }
-  return JSON.parse(proc.stdout.trim());
-}
+  const targetProject = path.join(runDir, 'project');
 
-async function listTranscriptFiles(homeDir) {
-  const root = path.join(homeDir, '.claude', 'projects');
-  const found = [];
-  for (const dir of (await fs.readdir(root).catch(() => [])).sort()) {
-    const sub = path.join(root, dir);
-    for (const f of (await fs.readdir(sub).catch(() => [])).sort()) {
-      if (f.endsWith('.jsonl')) found.push(path.join(sub, f));
-    }
-  }
-  return found;
-}
-
-async function parseStepTranscripts(files, redact, stepInfo, priorDataFiles) {
-  const entries = [];
-  let graphReadCalls = 0;
-  const modelsObserved = new Set();
-  for (const file of files) {
-    const raw = await fs.readFile(file, 'utf8').catch(() => '');
-    for (const line of raw.split('\n')) {
-      if (!line.trim()) continue;
-      let entry;
-      try { entry = JSON.parse(line); } catch { continue; }
-      entries.push(entry);
-      const msg = entry.message;
-      if (typeof msg?.model === 'string' && msg.model) modelsObserved.add(msg.model);
-      for (const b of Array.isArray(msg?.content) ? msg.content : []) {
-        if (b?.type === 'tool_use') {
-          if (
-            b.name === 'mcp__rho__rho_graph_read' ||
-            (b.name === 'mcp__rho__rho_call' && /graph\.read/.test(String(b.input?.operation ?? b.input?.method ?? '')))
-          ) {
-            graphReadCalls++;
-          }
-        }
-      }
-    }
-  }
-  const staleCandidates = priorDataFiles.filter(f => !stepInfo.dataFiles.includes(f));
-  const parsed = parseTranscriptLedger(entries, {
-    weights: DEFAULT_TOKEN_WEIGHTS,
-    target: { paths: stepInfo.dataFiles },
-    stalePaths: staleCandidates,
-  });
-  return {
-    transcriptCount: files.length,
-    modelsObserved: [...modelsObserved],
-    graphReadCalls,
-    ledger: parsed.ledger,
-    process: parsed.process,
-    redactedSampleCount: entries.length,
-  };
-}
-
-function buildStepPrompt(stepNum, shortId) {
-  return (
-    `This is Stage ${stepNum} of ${STORY_STEPS.length} (${shortId}) in an ongoing Pseudomonas aeruginosa ` +
-    `quorum-sensing research project in this folder. ` +
-    `Read \`questions_step${stepNum}.md\`, orient on the existing workspace files and prior stage work ` +
-    `(reusing verified intermediate objects or prior findings where appropriate rather than redoing earlier stages), ` +
-    `run the analysis in R or Python, save your stage analysis script(s) in this folder, and write the final answers ` +
-    `for Stage ${stepNum} to \`answers_step${stepNum}.json\` as a valid JSON object keyed by question id. ` +
-    `Verify \`answers_step${stepNum}.json\` exists and contains every Stage ${stepNum} question id before finishing.`
-  );
-}
-
-async function createClaudeWrapper(wrapperPath) {
-  const slots = [
-    'ANTHROPIC_MODEL',
-    'ANTHROPIC_DEFAULT_OPUS_MODEL',
-    'ANTHROPIC_DEFAULT_SONNET_MODEL',
-    'ANTHROPIC_DEFAULT_HAIKU_MODEL',
-    'ANTHROPIC_SMALL_FAST_MODEL',
-    'ANTHROPIC_DEFAULT_FABLE_MODEL',
+  const gradeArgs = [
+    'run', '--rm',
+    '--network=none',
+    '--cpus', '1',
+    '--memory', '2g',
+    '--pids-limit', '128',
+    '--entrypoint', 'node',
+    '-v', `${suiteGoldDir}:/gold:ro`,
+    '-v', `${checkerPath}:/grader/check_quickcheck.py:ro`,
+    '-v', `${targetProject}:/target:ro`,
+    '-v', `${runDir}:/out`,
+    imageMeta.tag,
+    '/opt/rho-bench/story-grade.mjs',
   ];
-  await fs.writeFile(
-    wrapperPath,
-    `#!${process.execPath}
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-const hostSettings = JSON.parse(fs.readFileSync(${JSON.stringify(hostSettingsPath)}, 'utf8'));
-const pinnedModel = ${JSON.stringify(model)};
-const slots = ${JSON.stringify(slots)};
-const env = { ...process.env, ...(hostSettings.env ?? {}) };
-for (const k of slots) env[k] = pinnedModel;
-delete env.CLAUDE_CODE_AUTO_MODE_SERVER;
-
-const argv = [];
-const raw = process.argv.slice(2);
-for (let i = 0; i < raw.length; i++) {
-  if (raw[i] === '--model' && i + 1 < raw.length) {
-    argv.push('--model', pinnedModel);
-    i++;
-  } else if (raw[i].startsWith('--model=')) {
-    argv.push('--model=' + pinnedModel);
-  } else {
-    argv.push(raw[i]);
+  const res = await runDocker(gradeArgs);
+  if (res.code !== 0 && res.stderr.trim()) {
+    await fs.writeFile(path.join(runDir, 'grade-stderr.log'), res.stderr, 'utf8');
   }
-}
-const child = spawn(${JSON.stringify(claudeBin)}, argv, { stdio: 'inherit', env });
-for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => child.kill(sig));
-child.on('exit', code => process.exit(code ?? 1));
-`,
-    { mode: 0o700 }
-  );
+  return JSON.parse(await fs.readFile(path.join(runDir, 'episode-result.json'), 'utf8'));
 }
 
-async function stageStepInputs(stepInfo, projectDir) {
-  const stagedNow = [];
-  const reusedIdentical = [];
-  for (const rel of stepInfo.dataFiles) {
-    const src = path.join(stepInfo.stagingDataDir, rel);
-    const dst = path.join(projectDir, rel);
-    await fs.mkdir(path.dirname(dst), { recursive: true });
-    if (existsSync(dst)) {
-      const [hSrc, hDst] = await Promise.all([
-        fs.readFile(src).then(sha256),
-        fs.readFile(dst).then(sha256),
-      ]);
-      if (hSrc === hDst) {
-        reusedIdentical.push(rel);
-        continue;
-      }
-    }
-    await fs.copyFile(src, dst);
-    stagedNow.push(rel);
-  }
-  const qDst = path.join(projectDir, `questions_step${stepInfo.step}.md`);
-  await fs.copyFile(stepInfo.questionFile, qDst);
-  return { stagedNow, reusedIdentical };
-}
+async function runContainerEpisode(job, gateway, imageMeta) {
+  const { suiteId, projectName, suiteStagingDir, suiteGoldDir, runDir, runId, blockNum, arm } = job;
+  await fs.mkdir(runDir, { recursive: true, mode: 0o700 });
 
-async function runBareCliStep(prompt, projectDir, baseEnv, wrapperPath, allowedTools, logFile) {
-  const started = Date.now();
-  let timedOut = false;
-  const logHandle = await fs.open(logFile, 'w');
-  const child = spawn(
-    wrapperPath,
-    [
-      '-p', prompt,
-      '--output-format', 'stream-json',
-      '--verbose',
-      '--permission-mode', 'dontAsk',
-      '--allowedTools', ...allowedTools,
-    ],
-    { cwd: projectDir, env: baseEnv, stdio: ['ignore', 'pipe', 'pipe'] }
-  );
-  child.stdout.on('data', chunk => { logHandle.write(chunk).catch(() => {}); });
-  child.stderr.on('data', chunk => { logHandle.write(chunk).catch(() => {}); });
+  const dockerArgs = [
+    'run', '--rm',
+    '--cpus', String(cpus),
+    '--memory', String(memory),
+    '--pids-limit', String(pids),
+    '--dns', '127.0.0.1',
+    ...gateway.extraAddHosts,
+    '--entrypoint', 'node',
+    '-v', `${suiteStagingDir}:/input/staging:ro`,
+    '-v', `${runDir}:/out`,
+    '-e', `BENCH_SUITE_ID=${suiteId}`,
+    '-e', `BENCH_PROJECT_NAME=${projectName}`,
+    '-e', `BENCH_ARM=${arm}`,
+    '-e', `BENCH_RUN_ID=${runId}`,
+    '-e', `BENCH_BLOCK=${blockNum}`,
+    '-e', `BENCH_MODEL=${model}`,
+    '-e', `BENCH_STEP_MINUTES=${stepMinutes}`,
+    '-e', 'BENCH_ANTHROPIC_BASE_URL',
+    '-e', 'BENCH_ANTHROPIC_AUTH_TOKEN',
+    ...(gateway.modelCaps ? ['-e', 'BENCH_CLAUDE_MODEL_CAPABILITIES'] : []),
+    imageMeta.tag,
+    '/opt/rho-bench/entrypoint-story.mjs',
+  ];
 
-  const timer = setTimeout(() => {
-    timedOut = true;
-    child.kill('SIGTERM');
-    setTimeout(() => { if (child.exitCode === null) child.kill('SIGKILL'); }, 3000);
-  }, stepMinutes * 60000);
-
-  const code = await new Promise(resolve => {
-    child.on('exit', c => resolve(c ?? 1));
-    child.on('error', () => resolve(1));
+  console.error(`[${suiteId} / run-${runId}] launching isolated container (${imageMeta.tag})...`);
+  const execRes = await runDocker(dockerArgs, {
+    BENCH_ANTHROPIC_BASE_URL: gateway.containerUrl,
+    BENCH_ANTHROPIC_AUTH_TOKEN: gateway.token,
+    ...(gateway.modelCaps ? { BENCH_CLAUDE_MODEL_CAPABILITIES: gateway.modelCaps } : {}),
   });
-  clearTimeout(timer);
-  await logHandle.close().catch(() => {});
+  if (execRes.code !== 0 && execRes.stderr.trim()) {
+    await fs.writeFile(path.join(runDir, 'container-stderr.log'), execRes.stderr, 'utf8');
+  }
 
-  return {
-    seconds: Math.round((Date.now() - started) / 1000),
-    state: timedOut ? 'timed_out' : (code === 0 ? 'completed' : `exit_${code}`),
-  };
+  console.error(`[${suiteId} / run-${runId}] grading in separate --network=none verifier container...`);
+  const graded = await gradeEpisodeContainerized(runDir, suiteGoldDir, imageMeta);
+  console.error(
+    `[${suiteId} / run-${runId}] finished: det_score=${graded.deterministicPassed}/${graded.deterministicTotal} ` +
+    `sec=${graded.totalSeconds}s stale=${graded.process.staleReads} graph_reads=${graded.process.graphReadCalls} web_calls=${graded.process.webCalls}`
+  );
+  return graded;
 }
 
-async function runRhoStep(prompt, stepNum, rhoCtx) {
-  const started = Date.now();
-  const { client, projectId } = rhoCtx;
-  const { conversation } = await client.call('conversation.start', {
-    projectId,
-    changeId: `story-step-${stepNum}-${started}`,
-    text: prompt,
-  });
-  let state = 'unknown';
-  for (;;) {
-    await new Promise(r => setTimeout(r, 4000));
-    const read = await client.call('conversation.read', {
-      projectId,
-      conversationId: conversation.conversationId,
-    });
-    const turn = read.turns.at(-1);
-    if (read.conversation.waitingPermission) {
-      state = 'permission_pending';
-      break;
-    }
-    if (turn && turn.state !== 'running') {
-      state = turn.state;
-      break;
-    }
-    if (Date.now() - started > stepMinutes * 60000) {
-      state = 'timed_out';
-      await client.call('conversation.stop', {
-        projectId,
-        conversationId: conversation.conversationId,
-        turnId: turn?.id,
-      }).catch(() => {});
-      break;
+async function runPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const idx = cursor++;
+      results[idx] = await fn(items[idx]);
     }
   }
-  return {
-    seconds: Math.round((Date.now() - started) / 1000),
-    state,
-    conversationId: conversation.conversationId,
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+  return results;
+}
+
+// --- Statistical helpers (deterministic seeded cluster bootstrap, exact McNemar, Wilcoxon, Holm-Bonferroni) ---
+
+function makePrng(seed = 20261211) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-async function runEpisode(blockNum, arm, stagingManifest, hostRLibs, redact, RhoClient) {
-  const runId = `${blockNum}-${arm}`;
-  const runDir = path.join(outDir, `run-${runId}`);
-  const homeDir = path.join(runDir, 'home');
-  const projectsRoot = path.join(runDir, 'projects');
-  const projectName = 'pa14-quorum-sensing';
-  const projectDir = path.join(projectsRoot, projectName);
-  const stateDir = path.join(runDir, 'state');
-  const logsDir = path.join(runDir, 'step-logs');
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
 
-  await fs.mkdir(path.join(homeDir, '.claude'), { recursive: true, mode: 0o700 });
-  await fs.mkdir(projectDir, { recursive: true });
-  await fs.mkdir(logsDir, { recursive: true });
+function meanSd(arr) {
+  if (!arr.length) return { mean: 0, sd: 0 };
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  if (arr.length < 2) return { mean, sd: 0 };
+  const variance = arr.reduce((a, v) => a + (v - mean) ** 2, 0) / (arr.length - 1);
+  return { mean, sd: Math.sqrt(variance) };
+}
 
-  const wrapperPath = path.join(runDir, 'claude-wrapper.mjs');
-  await createClaudeWrapper(wrapperPath);
+function binomialTwoSidedP(k, n) {
+  if (n === 0) return 1.0;
+  const tail = Math.min(k, n - k);
+  let coeff = 1, cdf = 0;
+  for (let i = 0; i <= tail; i++) {
+    if (i > 0) coeff = (coeff * (n - i + 1)) / i;
+    cdf += coeff;
+  }
+  return Math.min(1.0, 2 * cdf * Math.pow(0.5, n));
+}
 
-  const isRho = arm.startsWith('rho-');
-  const allowGraph = arm === 'rho-b2' || arm === 'rho-b3';
-  const enableDigest = arm === 'rho-b3';
-  const allowedTools = isRho
-    ? [
-        'mcp__rho__rho_index',
-        'mcp__rho__rho_resolve',
-        'mcp__rho__rho_call',
-        'mcp__rho__rho_read',
-        ...(allowGraph ? ['mcp__rho__rho_graph_read'] : []),
-        'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash',
-      ]
-    : ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash'];
+function wilcoxonSignedRankP(diffs) {
+  const nz = diffs.filter(d => d !== 0).map(d => ({ abs: Math.abs(d), sign: Math.sign(d) })).sort((a, b) => a.abs - b.abs);
+  const n = nz.length;
+  if (n === 0) return 1.0;
+  let wPlus = 0;
+  let i = 0;
+  while (i < n) {
+    let j = i;
+    while (j + 1 < n && nz[j + 1].abs === nz[i].abs) j++;
+    const avgRank = (i + 1 + j + 1) / 2;
+    for (let k = i; k <= j; k++) if (nz[k].sign > 0) wPlus += avgRank;
+    i = j + 1;
+  }
+  const mean = (n * (n + 1)) / 4;
+  const sd = Math.sqrt((n * (n + 1) * (2 * n + 1)) / 24);
+  if (sd === 0) return 1.0;
+  const z = Math.max(0, Math.abs(wPlus - mean) - 0.5) / sd;
+  const t = 1 / (1 + 0.2316419 * z);
+  const poly = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  return Math.min(1.0, Math.max(0, 2 * pdf * poly));
+}
 
-  await fs.writeFile(
-    path.join(homeDir, '.claude', 'settings.json'),
-    JSON.stringify({ permissions: { defaultMode: 'dontAsk', allow: allowedTools } }, null, 2) + '\n',
-    { mode: 0o600 }
-  );
+function holmBonferroni(pValues) {
+  const m = pValues.length;
+  const indexed = pValues.map((p, idx) => ({ p, idx })).sort((a, b) => a.p - b.p);
+  const adjusted = new Array(m).fill(1.0);
+  let runningMax = 0;
+  indexed.forEach(({ p, idx }, rank) => {
+    runningMax = Math.max(runningMax, Math.min(1.0, p * (m - rank)));
+    adjusted[idx] = Number(runningMax.toFixed(4));
+  });
+  return adjusted;
+}
 
-  const baseEnv = {
-    PATH: ['/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin', path.dirname(process.execPath)].join(':'),
-    HOME: homeDir,
-    TMPDIR: process.env.TMPDIR ?? '/tmp',
-    LANG: 'en_US.UTF-8',
-    LC_ALL: 'en_US.UTF-8',
-    RHO_CLAUDE: wrapperPath,
-    MPLCONFIGDIR: path.join(runDir, 'mpl'),
-    ...(hostRLibs ? { R_LIBS: hostRLibs, R_LIBS_USER: hostRLibs.split(':')[0] } : {}),
-    ...(!enableDigest ? { RHO_DISABLE_WORK_DIGEST: '1' } : {}),
-  };
-
-  let service = null;
-  let serviceLog = null;
-  let rhoCtx = null;
-
-  const stepResults = [];
-  const cumulativeDataFiles = [];
-
-  try {
-    if (isRho) {
-      serviceLog = await fs.open(path.join(runDir, 'service.log'), 'w');
-      service = spawn(
-        process.execPath,
-        [path.join(rhoRoot, 'dist', 'cli.js'), '--root', projectsRoot, '--state-dir', stateDir, '--example', 'off', '--port', '0'],
-        { env: baseEnv, stdio: ['ignore', 'pipe', 'pipe'] }
-      );
-      let printed = '';
-      service.stdout.on('data', c => { printed += c.toString('utf8'); serviceLog.write(redact(c.toString('utf8'))).catch(() => {}); });
-      service.stderr.on('data', c => { serviceLog.write(redact(c.toString('utf8'))).catch(() => {}); });
-
-      for (let i = 0; i < 300 && !printed.includes('\n'); i++) {
-        await new Promise(r => setTimeout(r, 100));
-      }
-      const ready = JSON.parse(printed.split('\n')[0]).ready;
-      const operator = await RhoClient.fromFile(ready.connectionFile);
-      const { id: projectId } = await operator.call('project.open', { path: projectName });
-      const person = {
-        call: async (method, body) => {
-          const resp = await fetch(new URL('/api/v2/' + method, ready.url), {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          const payload = await resp.json();
-          if (!payload.ok) throw new Error(payload.error?.message ?? `${method} failed`);
-          return payload.value;
-        },
-      };
-      rhoCtx = { client: person, projectId, url: ready.url };
-    }
-
-    for (const stepInfo of stagingManifest) {
-      const beforeTranscripts = new Set(await listTranscriptFiles(homeDir));
-      const priorFilesSnapshot = [...cumulativeDataFiles];
-      const stagingRes = await stageStepInputs(stepInfo, projectDir);
-      for (const f of stepInfo.dataFiles) {
-        if (!cumulativeDataFiles.includes(f)) cumulativeDataFiles.push(f);
-      }
-
-      const prompt = buildStepPrompt(stepInfo.step, stepInfo.shortId);
-      console.error(`[run-${runId}] Step ${stepInfo.step}/${stagingManifest.length} (${stepInfo.shortId}) starting...`);
-
-      let execInfo;
-      try {
-        if (isRho) {
-          execInfo = await runRhoStep(prompt, stepInfo.step, rhoCtx);
-        } else {
-          execInfo = await runBareCliStep(
-            prompt,
-            projectDir,
-            baseEnv,
-            wrapperPath,
-            allowedTools,
-            path.join(logsDir, `step-${stepInfo.step}.stream.jsonl`)
-          );
-        }
-      } catch (err) {
-        execInfo = { seconds: 0, state: 'error', error: redact(String(err?.message ?? err)).slice(0, 240) };
-      }
-
-      const afterTranscripts = await listTranscriptFiles(homeDir);
-      const stepTranscriptFiles = afterTranscripts.filter(f => !beforeTranscripts.has(f));
-
-      // Redact any secrets in-place inside disposable home transcripts so work/ stays clean.
-      for (const tf of stepTranscriptFiles) {
-        const raw = await fs.readFile(tf, 'utf8').catch(() => '');
-        if (raw) await fs.writeFile(tf, redact(raw), 'utf8');
-      }
-
-      const answersPath = path.join(projectDir, `answers_step${stepInfo.step}.json`);
-      const grade = gradeStepAnswers(stepInfo.goldPath, answersPath);
-      const metrics = await parseStepTranscripts(stepTranscriptFiles, redact, stepInfo, priorFilesSnapshot);
-
-      console.error(
-        `[run-${runId}] Step ${stepInfo.step} (${stepInfo.shortId}) done in ${execInfo.seconds}s | ` +
-        `state=${execInfo.state} | det_score=${grade.deterministicPassed}/${grade.deterministicTotal} | ` +
-        `req=${metrics.ledger.requests} | graph_reads=${metrics.graphReadCalls} | ` +
-        `tau=${Math.round(metrics.ledger.weightedTokens)}`
-      );
-
-      stepResults.push({
-        step: stepInfo.step,
-        shortId: stepInfo.shortId,
-        phase: stepInfo.phase,
-        title: stepInfo.title,
-        stagedNow: stagingRes.stagedNow,
-        reusedIdentical: stagingRes.reusedIdentical,
-        workspaceDataFileCount: cumulativeDataFiles.length,
-        ...execInfo,
-        transcriptFiles: stepTranscriptFiles.map(f => path.relative(runDir, f)),
-        grade,
-        metrics,
+// Flatten episodes into per-(capsule, block) atomic paired units so bootstrap resamples by capsule cluster.
+function extractCapsuleRunUnits(episodes) {
+  const units = [];
+  for (const ep of episodes) {
+    for (const s of ep.steps ?? []) {
+      const b = s.metrics?.boundary ?? { totalVisibleTokens: 0, followUpUserTokens: 0, sessionSwitches: 0, exampleAMinutes: 0 };
+      units.push({
+        suiteId: ep.suiteId,
+        capsule: s.shortId,
+        phase: s.phase,
+        step: s.step,
+        block: ep.block,
+        arm: ep.arm,
+        state: s.state,
+        detPassed: s.grade.deterministicPassed,
+        detTotal: s.grade.deterministicTotal,
+        items: (s.grade.items ?? []).filter(i => i.deterministic),
+        seconds: Number(s.seconds ?? 0),
+        requests: Number(s.metrics?.ledger?.requests ?? 0),
+        uncached: Number(s.metrics?.ledger?.uncached ?? 0),
+        cached: Number(s.metrics?.ledger?.cached ?? 0),
+        output: Number(s.metrics?.ledger?.output ?? 0),
+        weightedTokens: Number(s.metrics?.ledger?.weightedTokens ?? 0),
+        staleReads: Number(s.metrics?.process?.staleReads ?? 0),
+        reconActions: Number(s.metrics?.process?.reconstructionActions ?? 0),
+        graphReadCalls: Number(s.metrics?.graphReadCalls ?? 0),
+        webCalls: Number(s.metrics?.webCalls ?? 0),
+        oVisTokens: Number(b.totalVisibleTokens ?? b.oVisTokens ?? 0),
+        muTokens: Number(b.followUpUserTokens ?? b.muTokens ?? 0),
+        sessionSwitches: Number(b.sessionSwitches ?? 0),
+        exampleAMinutes: Number(b.exampleAMinutes ?? 0),
       });
     }
-  } finally {
-    if (service) {
-      service.kill('SIGTERM');
-      await new Promise(r => setTimeout(r, 1500));
-      if (service.exitCode === null) service.kill('SIGKILL');
-    }
-    if (serviceLog) await serviceLog.close().catch(() => {});
   }
-
-  const summary = aggregateEpisode(runId, blockNum, arm, stepResults);
-  await fs.writeFile(path.join(runDir, 'episode-result.json'), JSON.stringify(summary, null, 2));
-  return summary;
+  return units;
 }
 
-function aggregateEpisode(runId, blockNum, arm, stepResults) {
-  let detPassed = 0, detTotal = 0;
-  let earlyPassed = 0, earlyTotal = 0;
-  let latePassed = 0, lateTotal = 0;
-  let totalSeconds = 0, totalRequests = 0;
-  let uncached = 0, cached = 0, output = 0, weightedTokens = 0;
-  let reconActions = 0, staleReads = 0, graphReadCalls = 0;
+function evaluateCapsuleClusteredPair(units, baseArm, candArm, opts = {}) {
+  const resamples = opts.resamples ?? 10000;
+  const eps = opts.margin ?? null;
 
-  for (const s of stepResults) {
-    detPassed += s.grade.deterministicPassed;
-    detTotal += s.grade.deterministicTotal;
-    if (s.phase === 'early') {
-      earlyPassed += s.grade.deterministicPassed;
-      earlyTotal += s.grade.deterministicTotal;
-    } else {
-      latePassed += s.grade.deterministicPassed;
-      lateTotal += s.grade.deterministicTotal;
-    }
-    totalSeconds += Number(s.seconds ?? 0);
-    totalRequests += Number(s.metrics?.ledger?.requests ?? 0);
-    uncached += Number(s.metrics?.ledger?.uncached ?? 0);
-    cached += Number(s.metrics?.ledger?.cached ?? 0);
-    output += Number(s.metrics?.ledger?.output ?? 0);
-    weightedTokens += Number(s.metrics?.ledger?.weightedTokens ?? 0);
-    reconActions += Number(s.metrics?.process?.reconstructionActions ?? 0);
-    staleReads += Number(s.metrics?.process?.staleReads ?? 0);
-    graphReadCalls += Number(s.metrics?.graphReadCalls ?? 0);
+  // Group paired (capsule, block) units by capsule cluster.
+  const pairByKey = new Map();
+  for (const u of units) {
+    if (u.arm !== baseArm && u.arm !== candArm) continue;
+    const key = `${u.capsule}::b${u.block}`;
+    const slot = pairByKey.get(key) ?? { capsule: u.capsule, block: u.block };
+    slot[u.arm === baseArm ? 'base' : 'cand'] = u;
+    pairByKey.set(key, slot);
   }
+  const pairedRuns = [...pairByKey.values()].filter(p => p.base && p.cand);
+  const clustersMap = new Map();
+  for (const p of pairedRuns) {
+    if (!clustersMap.has(p.capsule)) clustersMap.set(p.capsule, []);
+    clustersMap.get(p.capsule).push(p);
+  }
+  const clusters = [...clustersMap.values()];
+
+  const computeStats = (clusterSubset) => {
+    let wBase = 0, wCand = 0, qTot = 0;
+    let tauBase = 0, tauCand = 0;
+    let secBase = 0, secCand = 0;
+    let staleBase = 0, staleCand = 0;
+    let oVisBase = 0, muBase = 0, swBase = 0;
+    let oVisCand = 0, muCand = 0, swCand = 0;
+
+    for (const grp of clusterSubset) {
+      for (const p of grp) {
+        wBase += p.base.detPassed;
+        wCand += p.cand.detPassed;
+        qTot += p.base.detTotal;
+        tauBase += p.base.weightedTokens;
+        tauCand += p.cand.weightedTokens;
+        secBase += p.base.seconds;
+        secCand += p.cand.seconds;
+        staleBase += p.base.staleReads;
+        staleCand += p.cand.staleReads;
+        oVisBase += p.base.oVisTokens;
+        muBase += p.base.muTokens;
+        swBase += p.base.sessionSwitches;
+        oVisCand += p.cand.oVisTokens;
+        muCand += p.cand.muTokens;
+        swCand += p.cand.sessionSwitches;
+      }
+    }
+    const accBase = qTot > 0 ? wBase / qTot : 0;
+    const accCand = qTot > 0 ? wCand / qTot : 0;
+    const deltaQ = accCand - accBase;
+    const tauRatio = tauBase > 0 ? tauCand / tauBase : null;
+    const secRatio = secBase > 0 ? secCand / secBase : null;
+    const staleRatio = staleBase > 0 ? staleCand / staleBase : null;
+    const etaBase = tauBase > 0 ? wBase / tauBase : 0;
+    const etaCand = tauCand > 0 ? wCand / tauCand : 0;
+    const gTok = etaBase > 0 ? etaCand / etaBase : null;
+    const mins = (o, m, s, r) => (o / r.readTokPerMin) + (m / r.writeTokPerMin) + (s * r.switchSeconds) / 60;
+    const aBase = mins(oVisBase, muBase, swBase, EXAMPLE_A_RATES);
+    const aCand = mins(oVisCand, muCand, swCand, EXAMPLE_A_RATES);
+    const aRatio = aBase > 0 ? aCand / aBase : null;
+    return {
+      wBase, wCand, qTot, accBase, accCand, deltaQ,
+      tauBase, tauCand, tauRatio, secBase, secCand, secRatio,
+      staleBase, staleCand, staleRatio, gTok, aRatio,
+      oVisBase, muBase, swBase, oVisCand, muCand, swCand,
+    };
+  };
+
+  const obs = computeStats(clusters);
+
+  // Paired question-level exact McNemar across all (question, block) pairs
+  let candOnly = 0, baseOnly = 0;
+  for (const p of pairedRuns) {
+    const baseMap = new Map(p.base.items.map(i => [i.questionId, i.passed]));
+    for (const ci of p.cand.items) {
+      const bOk = Boolean(baseMap.get(ci.questionId));
+      const cOk = Boolean(ci.passed);
+      if (cOk && !bOk) candOnly++;
+      else if (bOk && !cOk) baseOnly++;
+    }
+  }
+  const mcnemarP = binomialTwoSidedP(Math.min(candOnly, baseOnly), candOnly + baseOnly);
+
+  // Paired capsule-run Wilcoxon on per-capsule accuracy diff and wall-time diff
+  const accDiffs = pairedRuns.map(p => (p.cand.detPassed - p.base.detPassed) / Math.max(1, p.base.detTotal));
+  const secDiffs = pairedRuns.map(p => p.base.seconds - p.cand.seconds);
+  const wilcoxonAccP = wilcoxonSignedRankP(accDiffs);
+  const wilcoxonSecP = wilcoxonSignedRankP(secDiffs);
+
+  // 45-point converted boundary attention grid
+  const grid45Ratios = [];
+  for (const readTokPerMin of SENSITIVITY_GRID_45.readTokPerMin) {
+    for (const writeTokPerMin of SENSITIVITY_GRID_45.writeTokPerMin) {
+      for (const switchSeconds of SENSITIVITY_GRID_45.switchSeconds) {
+        const aB = (obs.oVisBase / readTokPerMin) + (obs.muBase / writeTokPerMin) + (obs.swBase * switchSeconds) / 60;
+        const aC = (obs.oVisCand / readTokPerMin) + (obs.muCand / writeTokPerMin) + (obs.swCand * switchSeconds) / 60;
+        if (aB > 0) grid45Ratios.push(aC / aB);
+      }
+    }
+  }
+  const boundary45 = grid45Ratios.length
+    ? {
+        exampleARatio: obs.aRatio !== null ? Number(obs.aRatio.toFixed(4)) : null,
+        minRatio: Number(Math.min(...grid45Ratios).toFixed(4)),
+        maxRatio: Number(Math.max(...grid45Ratios).toFixed(4)),
+        directionStableBelow1: grid45Ratios.every(r => r < 1),
+      }
+    : { exampleARatio: null, minRatio: null, maxRatio: null, directionStableBelow1: false };
+
+  // Deterministic capsule-cluster bootstrap (10,000 resamples)
+  const rng = makePrng(20261211);
+  const bDeltaQ = [], bTauRatio = [], bSecRatio = [], bStaleRatio = [], bGTok = [];
+  const k = clusters.length;
+  for (let r = 0; r < resamples && k > 0; r++) {
+    const sample = [];
+    for (let i = 0; i < k; i++) sample.push(clusters[Math.floor(rng() * k)]);
+    const st = computeStats(sample);
+    bDeltaQ.push(st.deltaQ);
+    if (st.tauRatio !== null) bTauRatio.push(st.tauRatio);
+    if (st.secRatio !== null) bSecRatio.push(st.secRatio);
+    if (st.staleRatio !== null) bStaleRatio.push(st.staleRatio);
+    if (st.gTok !== null) bGTok.push(st.gTok);
+  }
+  bDeltaQ.sort((a, b) => a - b);
+  bTauRatio.sort((a, b) => a - b);
+  bSecRatio.sort((a, b) => a - b);
+  bStaleRatio.sort((a, b) => a - b);
+  bGTok.sort((a, b) => a - b);
+
+  const ci = (arr) => arr.length ? [Number(quantile(arr, 0.025).toFixed(4)), Number(quantile(arr, 0.975).toFixed(4))] : null;
+  const deltaQCi = ci(bDeltaQ);
+  const tauRatioCi = ci(bTauRatio);
+  const secRatioCi = ci(bSecRatio);
+  const staleRatioCi = ci(bStaleRatio);
+  const gTokCi = ci(bGTok);
+
+  const tokenGate = classifyQualityGate(deltaQCi, tauRatioCi, eps);
+  const timeGate = classifyQualityGate(deltaQCi, secRatioCi, eps);
 
   return {
-    runId,
-    block: blockNum,
-    arm,
-    deterministicPassed: detPassed,
-    deterministicTotal: detTotal,
-    deterministicAccuracy: detTotal > 0 ? Number((detPassed / detTotal).toFixed(4)) : 0,
-    earlyPassed,
-    earlyTotal,
-    earlyAccuracy: earlyTotal > 0 ? Number((earlyPassed / earlyTotal).toFixed(4)) : 0,
-    latePassed,
-    lateTotal,
-    lateAccuracy: lateTotal > 0 ? Number((latePassed / lateTotal).toFixed(4)) : 0,
-    totalSeconds,
-    totalRequests,
-    tokens: {
-      uncached,
-      cached,
-      output,
-      weightedTokens: Math.round(weightedTokens),
-    },
-    process: {
-      reconstructionActions: reconActions,
-      staleReads,
-      graphReadCalls,
-    },
-    steps: stepResults,
+    label: `${candArm} vs ${baseArm}`,
+    baseArm,
+    candArm,
+    capsuleClusters: k,
+    pairedCapsuleRuns: pairedRuns.length,
+    totalQuestionPairs: obs.qTot,
+    baseAccuracy: Number(obs.accBase.toFixed(4)),
+    candAccuracy: Number(obs.accCand.toFixed(4)),
+    wBase: obs.wBase,
+    wCand: obs.wCand,
+    deltaQ: Number(obs.deltaQ.toFixed(4)),
+    deltaQCi,
+    discordantQuestions: { candOnly, baseOnly },
+    mcnemarP: Number(mcnemarP.toFixed(4)),
+    wilcoxonAccP: Number(wilcoxonAccP.toFixed(4)),
+    wilcoxonSecP: Number(wilcoxonSecP.toFixed(4)),
+    tauRatio: obs.tauRatio !== null ? Number(obs.tauRatio.toFixed(4)) : null,
+    tauRatioCi,
+    gTok: obs.gTok !== null ? Number(obs.gTok.toFixed(4)) : null,
+    gTokCi,
+    secRatio: obs.secRatio !== null ? Number(obs.secRatio.toFixed(4)) : null,
+    secRatioCi,
+    staleRatio: obs.staleRatio !== null ? Number(obs.staleRatio.toFixed(4)) : null,
+    staleRatioCi,
+    boundary45,
+    tokenGateVerdict: tokenGate,
+    timeGateVerdict: timeGate,
   };
 }
 
-function renderSummaryMarkdown(episodes, meta) {
-  const fmtNum = n => (typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('en-US') : '–');
-  const fmtPct = (a, b) => (b > 0 ? `${a}/${b} (${((a / b) * 100).toFixed(1)}%)` : '–');
+function buildStatisticalReport(episodes, meta) {
+  const units = extractCapsuleRunUnits(episodes);
+  const armsPresent = [...new Set(episodes.map(e => e.arm))];
+
+  // Per-arm replicate aggregation (mean +/- SD across blocks 1..R)
+  const armSummaries = armsPresent.map(arm => {
+    const armUnits = units.filter(u => u.arm === arm);
+    const blocks = [...new Set(armUnits.map(u => u.block))].sort((a, b) => a - b);
+    const perBlockAcc = [], perBlockStoryAcc = [], perBlockEarlyAcc = [], perBlockLateAcc = [], perBlockTrapAcc = [];
+    const perBlockSec = [], perBlockTau = [], perBlockStale = [];
+    let totPass = 0, totQ = 0, totStoryPass = 0, totStoryQ = 0, totTrapPass = 0, totTrapQ = 0;
+    let totGraphReads = 0, totWebCalls = 0, totSec = 0, totTau = 0, totStale = 0;
+
+    for (const b of blocks) {
+      const bu = armUnits.filter(u => u.block === b);
+      const bPass = bu.reduce((a, u) => a + u.detPassed, 0);
+      const bTot = bu.reduce((a, u) => a + u.detTotal, 0);
+      perBlockAcc.push(bTot ? bPass / bTot : 0);
+
+      const storyU = bu.filter(u => u.suiteId === 'pa14-story-loop');
+      const sPass = storyU.reduce((a, u) => a + u.detPassed, 0);
+      const sTot = storyU.reduce((a, u) => a + u.detTotal, 0);
+      if (sTot) perBlockStoryAcc.push(sPass / sTot);
+
+      const earlyU = storyU.filter(u => u.phase === 'early');
+      const ePass = earlyU.reduce((a, u) => a + u.detPassed, 0);
+      const eTot = earlyU.reduce((a, u) => a + u.detTotal, 0);
+      if (eTot) perBlockEarlyAcc.push(ePass / eTot);
+
+      const lateU = storyU.filter(u => u.phase === 'late');
+      const lPass = lateU.reduce((a, u) => a + u.detPassed, 0);
+      const lTot = lateU.reduce((a, u) => a + u.detTotal, 0);
+      if (lTot) perBlockLateAcc.push(lPass / lTot);
+
+      const trapU = bu.filter(u => u.suiteId !== 'pa14-story-loop');
+      const tPass = trapU.reduce((a, u) => a + u.detPassed, 0);
+      const tTot = trapU.reduce((a, u) => a + u.detTotal, 0);
+      if (tTot) perBlockTrapAcc.push(tPass / tTot);
+
+      perBlockSec.push(bu.reduce((a, u) => a + u.seconds, 0));
+      perBlockTau.push(bu.reduce((a, u) => a + u.weightedTokens, 0));
+      perBlockStale.push(bu.reduce((a, u) => a + u.staleReads, 0));
+
+      totPass += bPass; totQ += bTot;
+      totStoryPass += sPass; totStoryQ += sTot;
+      totTrapPass += tPass; totTrapQ += tTot;
+      totGraphReads += bu.reduce((a, u) => a + u.graphReadCalls, 0);
+      totWebCalls += bu.reduce((a, u) => a + u.webCalls, 0);
+      totSec += bu.reduce((a, u) => a + u.seconds, 0);
+      totTau += bu.reduce((a, u) => a + u.weightedTokens, 0);
+      totStale += bu.reduce((a, u) => a + u.staleReads, 0);
+    }
+
+    return {
+      arm,
+      blocks: blocks.length,
+      totalPassed: totPass,
+      totalQuestions: totQ,
+      accuracyMeanSd: meanSd(perBlockAcc),
+      storyPassed: totStoryPass,
+      storyQuestions: totStoryQ,
+      storyAccuracyMeanSd: meanSd(perBlockStoryAcc),
+      earlyAccuracyMeanSd: meanSd(perBlockEarlyAcc),
+      lateAccuracyMeanSd: meanSd(perBlockLateAcc),
+      trapPassed: totTrapPass,
+      trapQuestions: totTrapQ,
+      trapAccuracyMeanSd: meanSd(perBlockTrapAcc),
+      secondsMeanSd: meanSd(perBlockSec),
+      tauMeanSd: meanSd(perBlockTau),
+      staleMeanSd: meanSd(perBlockStale),
+      tauPerCorrect: totPass > 0 ? Math.round(totTau / totPass) : null,
+      totalGraphReads: totGraphReads,
+      totalWebCalls: totWebCalls,
+    };
+  });
+
+  // Pairwise comparisons with Holm-Bonferroni correction (covers full 4-arm ablation chain B0->B1->B2->B3 + external bare-cli anchor)
+  const pairSpecs = [
+    ['bare-cli', 'rho-b3'],
+    ['rho-b0', 'rho-b1'],
+    ['rho-b1', 'rho-b2'],
+    ['rho-b2', 'rho-b3'],
+    ['rho-b0', 'rho-b3'],
+    ['bare-cli', 'rho-b0'],
+    ['bare-cli', 'rho-b1'],
+    ['bare-cli', 'rho-b2'],
+  ].filter(([a, b]) => armsPresent.includes(a) && armsPresent.includes(b));
+
+  const buildPairBlock = (subsetUnits) => {
+    const comps = pairSpecs.map(([baseArm, candArm]) =>
+      evaluateCapsuleClusteredPair(subsetUnits, baseArm, candArm, {
+        resamples: meta.bootstrapResamples ?? 10000,
+        margin: meta.margin ?? 0.05,
+      })
+    );
+    if (comps.length > 0) {
+      const adjMc = holmBonferroni(comps.map(c => c.mcnemarP));
+      const adjWAcc = holmBonferroni(comps.map(c => c.wilcoxonAccP));
+      const adjWSec = holmBonferroni(comps.map(c => c.wilcoxonSecP));
+      comps.forEach((c, i) => {
+        c.mcnemarPHolm = adjMc[i];
+        c.wilcoxonAccPHolm = adjWAcc[i];
+        c.wilcoxonSecPHolm = adjWSec[i];
+      });
+    }
+    return comps;
+  };
+
+  const comparisons = buildPairBlock(units);
+  const storyUnits = units.filter(u => u.suiteId === 'pa14-story-loop');
+  const storyComparisons = storyUnits.length ? buildPairBlock(storyUnits) : [];
+  const lateStoryUnits = storyUnits.filter(u => u.phase === 'late');
+  const lateStoryComparisons = lateStoryUnits.length ? buildPairBlock(lateStoryUnits) : [];
+
+  // Per-capsule summary across all capsules
+  const capsuleOrder = [...new Set(units.map(u => u.capsule))];
+  const perCapsule = capsuleOrder.map(cap => {
+    const capUnits = units.filter(u => u.capsule === cap);
+    const byArm = {};
+    for (const arm of armsPresent) {
+      const au = capUnits.filter(u => u.arm === arm);
+      byArm[arm] = {
+        passed: au.reduce((a, u) => a + u.detPassed, 0),
+        total: au.reduce((a, u) => a + u.detTotal, 0),
+        scoreMeanSd: meanSd(au.map(u => u.detPassed)),
+        secondsMeanSd: meanSd(au.map(u => u.seconds)),
+        staleMeanSd: meanSd(au.map(u => u.staleReads)),
+        tauMeanSd: meanSd(au.map(u => u.weightedTokens)),
+        timeouts: au.filter(u => u.state === 'timed_out').length,
+      };
+    }
+    return {
+      capsule: cap,
+      suiteId: capUnits[0]?.suiteId ?? 'unknown',
+      phase: capUnits[0]?.phase ?? 'unknown',
+      detPerRun: capUnits[0]?.detTotal ?? 0,
+      byArm,
+    };
+  });
+
+  return { armSummaries, comparisons, storyComparisons, lateStoryComparisons, perCapsule };
+}
+
+function renderSummaryMarkdown(episodes, stats, meta) {
+  const fmtNum = n => (typeof n === 'number' && Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '–');
+  const fmtPctSd = ms => `${(ms.mean * 100).toFixed(1)}% ± ${(ms.sd * 100).toFixed(1)}%`;
+  const fmtCi = ci => (Array.isArray(ci) ? `[${ci[0]}, ${ci[1]}]` : '–');
+  const fmtPctCi = ci => (Array.isArray(ci) ? `[${(ci[0] * 100).toFixed(1)}%, ${(ci[1] * 100).toFixed(1)}%]` : '–');
 
   const lines = [
-    '# PA14 Quorum-Sensing 7-Step Continuous Public Benchmark Pilot',
+    '# Rho Isolated Bioinformatics Benchmark Suite (Publication-Ready Statistical Ledger)',
     '',
     `- **Generated at**: \`${meta.generatedAt}\``,
+    `- **Container image**: \`${meta.image.tag}\` (\`${meta.image.id.slice(0, 19)}\`)`,
+    `- **Isolation**: \`--dns 127.0.0.1\` external DNS blackhole + \`--disallowedTools WebSearch,WebFetch\` + \`PreToolUse\` ablation guard + separate \`--network=none\` verifier`,
     `- **Pinned model**: \`${meta.model}\``,
-    `- **Arms**: \`${meta.arms.join(', ')}\` · **Blocks**: \`${meta.runs}\` · **Per-step cap**: \`${meta.stepMinutes} min\``,
-    '- **Scoring**: Deterministic offline verification (`str_verifier` + `range_verifier`, 27 targets across 7 stages; 2 open-text items in Stage 6 recorded separately without LLM judge). Reference notebooks stripped.',
+    `- **Design**: \`${meta.runs}\` paired replicate blocks × arms \`[${meta.arms.join(', ')}]\` · Track A (7-step PA14 story loop) + Track B silent-trap capsules \`[${(meta.extraCapsules ?? []).join(', ') || 'none'}]\``,
+    `- **Statistical protocol**: Pre-locked non-inferiority margin \`ε = ${meta.margin ?? 'unregistered'}\` · \`${meta.bootstrapResamples}\` paired capsule-cluster Bootstrap resamples · Holm-Bonferroni adjusted McNemar & Wilcoxon`,
     '',
-    '## 1. Episode-Level Head-to-Head Summary',
+    '## 1. Per-Arm Summary Across Replicates (Mean ± SD)',
     '',
-    '| Run | Arm | Full Chain (27 det.) | Early Stages 1–3 (16 det.) | Late Stages 4–7 (11 det.) | Total Sec | LLM Reqs | U / R / O Tokens | Weighted τ | τ per Correct Q | Recon Actions (Stale) | Graph Reads |',
+    '| Arm | Full Suite Acc. (Passed / Total) | Track A: 7-Step Story Loop | Story Early (1–3) | Story Late (4–7) | Track B: Silent Traps | Wall Sec / Block | Weighted τ / Block | τ / Correct Q | Stale Reads / Block | Graph Reads | Web Calls |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
 
-  for (const ep of episodes) {
-    const tauPerCorrect = ep.deterministicPassed > 0
-      ? fmtNum(Math.round(ep.tokens.weightedTokens / ep.deterministicPassed))
-      : '∞';
+  for (const a of stats.armSummaries) {
     lines.push(
-      `| ${ep.runId} | \`${ep.arm}\` | **${fmtPct(ep.deterministicPassed, ep.deterministicTotal)}** | ` +
-      `${fmtPct(ep.earlyPassed, ep.earlyTotal)} | **${fmtPct(ep.latePassed, ep.lateTotal)}** | ` +
-      `${fmtNum(ep.totalSeconds)}s | ${fmtNum(ep.totalRequests)} | ` +
-      `${fmtNum(ep.tokens.uncached)} / ${fmtNum(ep.tokens.cached)} / ${fmtNum(ep.tokens.output)} | ` +
-      `${fmtNum(ep.tokens.weightedTokens)} | ${tauPerCorrect} | ` +
-      `${ep.process.reconstructionActions} (${ep.process.staleReads}) | ${ep.process.graphReadCalls} |`
+      `| \`${a.arm}\` | **${fmtPctSd(a.accuracyMeanSd)}** (${a.totalPassed}/${a.totalQuestions}) | ` +
+      `${fmtPctSd(a.storyAccuracyMeanSd)} (${a.storyPassed}/${a.storyQuestions}) | ` +
+      `${fmtPctSd(a.earlyAccuracyMeanSd)} | ${fmtPctSd(a.lateAccuracyMeanSd)} | ` +
+      `${a.trapQuestions ? `${fmtPctSd(a.trapAccuracyMeanSd)} (${a.trapPassed}/${a.trapQuestions})` : '–'} | ` +
+      `${fmtNum(a.secondsMeanSd.mean)} ± ${fmtNum(a.secondsMeanSd.sd)}s | ` +
+      `${fmtNum(a.tauMeanSd.mean)} ± ${fmtNum(a.tauMeanSd.sd)} | ` +
+      `${fmtNum(a.tauPerCorrect)} | ` +
+      `${a.staleMeanSd.mean.toFixed(1)} ± ${a.staleMeanSd.sd.toFixed(1)} | ` +
+      `${a.totalGraphReads} | ${a.totalWebCalls} |`
     );
   }
 
-  lines.push('', '## 2. Stage-by-Stage Progression Across the 7 Capsules', '');
-  lines.push('| Stage | Capsule | Phase | Arm | State | Det. Score | Sec | Reqs | Weighted τ | Recon (Stale) | Graph Reads | Failed Questions |');
-  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  lines.push(
+    '',
+    '## 2. Paired Capsule-Clustered Statistical Comparisons (Paper-Ready CIs & Quality Gate)',
+    '',
+    '| Comparison | Δ Accuracy [95% Cluster CI] | Discordant Q (win:loss) | McNemar p (Holm) | Wilcoxon Acc p (Holm) | Wall-Time Ratio [95% CI] | Stale-Read Ratio [95% CI] | τ Ratio [95% CI] | G_tok [95% CI] | 45-Pt Boundary A Ratio [min, max] | Gate (Time / Token) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+  );
 
-  const stepNums = [...new Set(episodes.flatMap(e => e.steps.map(s => s.step)))].sort((a, b) => a - b);
-  for (const sn of stepNums) {
-    for (const ep of episodes) {
-      const s = ep.steps.find(x => x.step === sn);
-      if (!s) continue;
-      const failedIds = (s.grade.items ?? [])
-        .filter(i => i.deterministic && !i.passed)
-        .map(i => i.questionId)
-        .join(', ') || '–';
+  const renderCompRows = (list) => {
+    for (const c of list) {
+      const b45 = c.boundary45.exampleARatio !== null
+        ? `${c.boundary45.exampleARatio} ([${c.boundary45.minRatio}, ${c.boundary45.maxRatio}]${c.boundary45.directionStableBelow1 ? ', <1' : ''})`
+        : '–';
       lines.push(
-        `| Step ${s.step} | \`${s.shortId}\` | ${s.phase} | \`${ep.arm}\` | ${s.state} | ` +
-        `**${s.grade.deterministicPassed}/${s.grade.deterministicTotal}** | ${s.seconds}s | ` +
-        `${s.metrics?.ledger?.requests ?? 0} | ${fmtNum(Math.round(s.metrics?.ledger?.weightedTokens ?? 0))} | ` +
-        `${s.metrics?.process?.reconstructionActions ?? 0} (${s.metrics?.process?.staleReads ?? 0}) | ` +
-        `${s.metrics?.graphReadCalls ?? 0} | ${failedIds} |`
+        `| **${c.label}** | **${(c.deltaQ >= 0 ? '+' : '') + (c.deltaQ * 100).toFixed(1)}%** ${fmtPctCi(c.deltaQCi)} | ` +
+        `${c.discordantQuestions.candOnly}:${c.discordantQuestions.baseOnly} | ` +
+        `${c.mcnemarPHolm} | ${c.wilcoxonAccPHolm} | ` +
+        `${c.secRatio ?? '–'} ${fmtCi(c.secRatioCi)} | ` +
+        `${c.staleRatio ?? '–'} ${fmtCi(c.staleRatioCi)} | ` +
+        `${c.tauRatio ?? '–'} ${fmtCi(c.tauRatioCi)} | ` +
+        `${c.gTok ?? '–'} ${fmtCi(c.gTokCi)} | ` +
+        `${b45} | \`${c.timeGateVerdict}\` / \`${c.tokenGateVerdict}\` |`
       );
     }
+  };
+  renderCompRows(stats.comparisons);
+
+  if (stats.storyComparisons?.length) {
+    lines.push(
+      '',
+      '### 2b. Track A Only — 7-Step Continuous Story Loop (7 Capsules × 3 Blocks = 81 Det. Q/Arm)',
+      '',
+      '| Comparison | Δ Accuracy [95% Cluster CI] | Discordant Q (win:loss) | McNemar p (Holm) | Wilcoxon Acc p (Holm) | Wall-Time Ratio [95% CI] | Stale-Read Ratio [95% CI] | τ Ratio [95% CI] | G_tok [95% CI] | 45-Pt Boundary A Ratio [min, max] | Gate (Time / Token) |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+    );
+    renderCompRows(stats.storyComparisons);
+  }
+
+  if (stats.lateStoryComparisons?.length) {
+    lines.push(
+      '',
+      '### 2c. Late Continuous Handoff Only — Stages 4–7 (4 Capsules × 3 Blocks = 33 Det. Q/Arm)',
+      '',
+      '| Comparison | Δ Accuracy [95% Cluster CI] | Discordant Q (win:loss) | McNemar p (Holm) | Wilcoxon Acc p (Holm) | Wall-Time Ratio [95% CI] | Stale-Read Ratio [95% CI] | τ Ratio [95% CI] | G_tok [95% CI] | 45-Pt Boundary A Ratio [min, max] | Gate (Time / Token) |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+    );
+    renderCompRows(stats.lateStoryComparisons);
+  }
+
+  lines.push(
+    '',
+    '## 3. Per-Capsule Breakdown Across All 3 Replicates',
+    '',
+    '| Capsule | Track | Det. Q/Run | ' + meta.arms.map(a => `\`${a}\` Passed (Mean±SD, Sec, Stale)`).join(' | ') + ' |',
+    '| --- | --- | --- | ' + meta.arms.map(() => '---').join(' | ') + ' |'
+  );
+
+  for (const cap of stats.perCapsule) {
+    const cells = meta.arms.map(arm => {
+      const m = cap.byArm[arm];
+      if (!m) return '–';
+      const toNote = m.timeouts ? `, ${m.timeouts}TO` : '';
+      return `**${m.passed}/${m.total}** (${m.scoreMeanSd.mean.toFixed(1)}±${m.scoreMeanSd.sd.toFixed(1)}, ${Math.round(m.secondsMeanSd.mean)}s, stale ${m.staleMeanSd.mean.toFixed(1)}${toNote})`;
+    });
+    lines.push(`| \`${cap.capsule}\` | ${cap.suiteId === 'pa14-story-loop' ? `Story (${cap.phase})` : 'Silent-Trap'} | ${cap.detPerRun} | ${cells.join(' | ')} |`);
   }
 
   lines.push('');
   return lines.join('\n');
 }
 
-async function runRetally() {
-  const trialMeta = JSON.parse(await fs.readFile(path.join(outDir, 'trial.json'), 'utf8'));
-  const secrets = await loadRedactionSecrets();
-  const redact = makeRedactor(secrets);
-  const runDirs = (await fs.readdir(outDir)).filter(d => d.startsWith('run-')).sort();
+async function runRetally(imageMeta) {
+  const manifest = JSON.parse(await fs.readFile(path.join(outDir, 'condition-manifest.json'), 'utf8'));
   const episodes = [];
 
-  for (const rd of runDirs) {
-    const fullRun = path.join(outDir, rd);
-    const prev = JSON.parse(await fs.readFile(path.join(fullRun, 'episode-result.json'), 'utf8'));
-    const projectDir = path.join(fullRun, 'projects', 'pa14-quorum-sensing');
-    const cumulativeDataFiles = [];
-    const refreshedSteps = [];
-
-    for (const s of prev.steps) {
-      const goldPath = path.join(outDir, 'gold', `step-${s.step}-${s.shortId}.gold.json`);
-      const gold = JSON.parse(await fs.readFile(goldPath, 'utf8'));
-      const priorFiles = [...cumulativeDataFiles];
-      for (const f of gold.data_files ?? []) {
-        if (!cumulativeDataFiles.includes(f)) cumulativeDataFiles.push(f);
+  for (const suite of manifest.suites ?? []) {
+    const suiteGoldDir = path.join(outDir, suite.goldRel);
+    for (let b = 1; b <= manifest.runs; b++) {
+      for (const arm of manifest.arms) {
+        const runDir = path.join(outDir, suite.runsRel, `run-${b}-${arm}`);
+        const graded = await gradeEpisodeContainerized(runDir, suiteGoldDir, imageMeta);
+        episodes.push(graded);
       }
-      const answersPath = path.join(projectDir, `answers_step${s.step}.json`);
-      const grade = gradeStepAnswers(goldPath, answersPath);
-      const tFiles = (s.transcriptFiles ?? []).map(rel => path.join(fullRun, rel));
-      const metrics = await parseStepTranscripts(
-        tFiles,
-        redact,
-        { dataFiles: gold.data_files ?? [] },
-        priorFiles
-      );
-      refreshedSteps.push({ ...s, grade, metrics });
     }
-    const updated = aggregateEpisode(prev.runId, prev.block, prev.arm, refreshedSteps);
-    await fs.writeFile(path.join(fullRun, 'episode-result.json'), JSON.stringify(updated, null, 2));
-    episodes.push(updated);
   }
 
-  const meta = { ...trialMeta, generatedAt: new Date().toISOString(), retally: true };
-  const summaryMd = renderSummaryMarkdown(episodes, meta);
+  const effectiveMargin = args.includes('--margin') ? margin : manifest.margin;
+  const effectiveBoot = args.includes('--bootstrap') ? bootstrapResamples : manifest.bootstrapResamples;
+  const meta = {
+    ...manifest,
+    margin: effectiveMargin,
+    bootstrapResamples: effectiveBoot,
+    generatedAt: new Date().toISOString(),
+    retally: true,
+  };
+  const stats = buildStatisticalReport(episodes, meta);
+  const summaryMd = renderSummaryMarkdown(episodes, stats, meta);
+
   await fs.writeFile(path.join(outDir, 'summary.md'), summaryMd);
   await fs.writeFile(path.join(outDir, 'results.json'), JSON.stringify(episodes, null, 2));
+  await fs.writeFile(path.join(outDir, 'ledger-report.json'), JSON.stringify({ meta, ...stats }, null, 2));
   await fs.appendFile(
     path.join(outDir, 'retally-history.jsonl'),
-    JSON.stringify({ generatedAt: meta.generatedAt, episodes: episodes.map(e => ({ runId: e.runId, arm: e.arm, deterministicPassed: e.deterministicPassed, deterministicTotal: e.deterministicTotal, weightedTokens: e.tokens.weightedTokens })) }) + '\n'
+    JSON.stringify({
+      generatedAt: meta.generatedAt,
+      imageId: imageMeta.id,
+      margin: effectiveMargin,
+      bootstrapResamples: effectiveBoot,
+      armSummaries: stats.armSummaries.map(a => ({ arm: a.arm, passed: a.totalPassed, total: a.totalQuestions })),
+      comparisons: stats.comparisons.map(c => ({ label: c.label, deltaQ: c.deltaQ, deltaQCi: c.deltaQCi, mcnemarPHolm: c.mcnemarPHolm, timeGate: c.timeGateVerdict, tokenGate: c.tokenGateVerdict })),
+    }) + '\n'
   );
   console.log(summaryMd);
 }
 
 async function main() {
+  const imageMeta = inspectImage(imageTag);
+
   if (retallyDir) {
-    await runRetally();
+    await runRetally(imageMeta);
     return;
   }
 
+  const gateway = await loadGatewayConfig();
   await fs.mkdir(outDir, { recursive: true, mode: 0o700 });
-  const secrets = await loadRedactionSecrets();
-  const redact = makeRedactor(secrets);
-  const hostRLibs = detectHostRLibs();
-  const stagingManifest = await prepareStoryStaging();
 
-  const needsRho = selectedArms.some(a => a.startsWith('rho-'));
-  const { RhoClient } = needsRho
-    ? await import(pathToFileURL(path.join(rhoRoot, 'dist', 'client.js')).href)
-    : { RhoClient: null };
+  const suites = [];
+  // Track A: 7-Step PA14 continuous story loop
+  const storyStagingRel = 'staging';
+  const storyGoldRel = 'gold';
+  const storyManifest = await prepareSuiteStaging(
+    'pa14-story-loop',
+    activeSteps,
+    path.join(outDir, storyStagingRel),
+    path.join(outDir, storyGoldRel)
+  );
+  suites.push({
+    suiteId: 'pa14-story-loop',
+    projectName: 'pa14-quorum-sensing',
+    stagingRel: storyStagingRel,
+    goldRel: storyGoldRel,
+    runsRel: '.',
+    steps: storyManifest,
+  });
 
-  const meta = {
-    trialName: 'pa14-story-loop-7step',
+  // Track B: Optional extra public silent-trap capsules (each in its own clean isolated container)
+  for (const capId of extraCapsules) {
+    const suiteId = `silent-trap-${capId}`;
+    const stagingRel = path.join('extra-staging', capId);
+    const goldRel = path.join('extra-gold', capId);
+    const runsRel = `extra-${capId}`;
+    const capManifest = await prepareSuiteStaging(
+      suiteId,
+      [{ step: 1, shortId: capId, phase: 'silent-trap', title: `Silent-trap bioinformatics capsule (${capId})` }],
+      path.join(outDir, stagingRel),
+      path.join(outDir, goldRel)
+    );
+    suites.push({
+      suiteId,
+      projectName: capId,
+      stagingRel,
+      goldRel,
+      runsRel,
+      steps: capManifest,
+    });
+  }
+
+  const manifest = {
+    protocol: 'rho-story-loop-container-v1',
+    trialName: extraCapsules.length ? 'biosci-paper-suite-9cap' : 'pa14-story-loop-7step',
     generatedAt: new Date().toISOString(),
+    image: imageMeta,
+    gatewayMode: gateway.gatewayMode,
+    networkIsolation: {
+      subjectDns: '127.0.0.1-blackhole',
+      disallowedTools: ['WebSearch', 'WebFetch'],
+      verifierNetwork: 'none',
+    },
+    pinnedModel: model,
     model,
     arms: selectedArms,
     runs,
     stepMinutes,
-    steps: stagingManifest.map(s => ({
-      step: s.step,
-      shortId: s.shortId,
-      phase: s.phase,
-      dataFiles: s.dataFiles,
-      totalQuestions: s.totalQuestions,
-      deterministicQuestions: s.deterministicQuestions,
-    })),
+    margin,
+    bootstrapResamples,
+    extraCapsules,
+    budgets: { cpus, memory, pidsLimit: pids, stepMinutes },
+    suites,
+    steps: storyManifest,
   };
-  await fs.writeFile(path.join(outDir, 'trial.json'), JSON.stringify(meta, null, 2));
-
-  console.error(
-    `Starting 7-Step Story Loop Pilot: ${runs} block(s) x [${selectedArms.join(', ')}] ` +
-    `on ${model} -> ${path.relative(researchRoot, outDir)}`
+  await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify(manifest, null, 2));
+  await fs.writeFile(
+    path.join(outDir, 'unresolved.md'),
+    '# Unresolved Observations & Notes\n\n- Record any benchmark wording ambiguities or unexpected failure modes discovered after inspecting run artifacts.\n'
   );
 
+  // Build balanced job queue: run Track B fast silent-trap capsules first so early signals arrive in minutes,
+  // then Track A 7-step continuous episodes interleaved by block.
   const jobs = [];
-  for (let b = 1; b <= runs; b++) {
-    for (const arm of selectedArms) {
-      jobs.push(runEpisode(b, arm, stagingManifest, hostRLibs, redact, RhoClient));
+  for (const suite of suites.filter(s => s.suiteId !== 'pa14-story-loop')) {
+    for (let b = 1; b <= runs; b++) {
+      for (const arm of selectedArms) {
+        jobs.push({
+          suiteId: suite.suiteId,
+          projectName: suite.projectName,
+          suiteStagingDir: path.join(outDir, suite.stagingRel),
+          suiteGoldDir: path.join(outDir, suite.goldRel),
+          runDir: path.join(outDir, suite.runsRel, `run-${b}-${arm}`),
+          runId: `${b}-${arm}`,
+          blockNum: b,
+          arm,
+        });
+      }
     }
   }
-  const episodes = await Promise.all(jobs);
+  for (const suite of suites.filter(s => s.suiteId === 'pa14-story-loop')) {
+    for (let b = 1; b <= runs; b++) {
+      for (const arm of selectedArms) {
+        jobs.push({
+          suiteId: suite.suiteId,
+          projectName: suite.projectName,
+          suiteStagingDir: path.join(outDir, suite.stagingRel),
+          suiteGoldDir: path.join(outDir, suite.goldRel),
+          runDir: path.join(outDir, suite.runsRel, `run-${b}-${arm}`),
+          runId: `${b}-${arm}`,
+          blockNum: b,
+          arm,
+        });
+      }
+    }
+  }
 
-  const summaryMd = renderSummaryMarkdown(episodes, { ...meta, generatedAt: new Date().toISOString() });
+  console.error(
+    `Launching isolated container bioinformatics suite: ${jobs.length} isolated container runs ` +
+    `(${runs} blocks x [${selectedArms.join(', ')}] across ${suites.length} suite(s), concurrency=${concurrency}) -> ` +
+    `${path.relative(researchRoot, outDir)}`
+  );
+
+  const episodes = await runPool(jobs, concurrency, job =>
+    runContainerEpisode(job, gateway, imageMeta)
+  );
+
+  const finalMeta = { ...manifest, generatedAt: new Date().toISOString() };
+  const stats = buildStatisticalReport(episodes, finalMeta);
+  const summaryMd = renderSummaryMarkdown(episodes, stats, finalMeta);
+
   await fs.writeFile(path.join(outDir, 'summary.md'), summaryMd);
   await fs.writeFile(path.join(outDir, 'results.json'), JSON.stringify(episodes, null, 2));
+  await fs.writeFile(path.join(outDir, 'ledger-report.json'), JSON.stringify({ meta: finalMeta, ...stats }, null, 2));
   console.log(summaryMd);
 }
 

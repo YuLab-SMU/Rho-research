@@ -1,6 +1,6 @@
 ---
 name: rho-benchmark-runner
-description: "Act as the dedicated Benchmark Orchestrator for Rho M5 evaluations: prepare isolated container runs with @rho-workspace/rho@0.5.12 and Claude Code pinned to westlakehpc/deepseek-v4.1-flash[1m], execute Rho-full vs Rho-ablation trials, run separate network-disabled domain checks, complete stratified task-level reviews, and audit evidence packages."
+description: "Act as the dedicated Benchmark Orchestrator for Rho evaluations: prepare isolated container runs with @rho-workspace/rho@0.5.14 and Claude Code pinned to westlakehpc/deepseek-v4.1-flash[1m], enforce external DNS blackholing and PreToolUse anti-leak guards, execute Rho-full vs Rho-ablation and 7-step BixBench trials, run separate network-disabled domain checks, and audit evidence packages."
 ---
 
 # Rho benchmark runner
@@ -15,8 +15,9 @@ Your role is the **Benchmark Orchestrator**, not the subject Agent doing the sci
 
 ## Fixed defaults
 
-- **Rho package in container**: `@rho-workspace/rho@0.5.12` installed from npm inside `rho-bench:0.5.12`.
+- **Rho package in container**: `@rho-workspace/rho@0.5.14` installed from npm inside `rho-bench:0.5.14` (with offline `DESeq2`, `clusterProfiler`, cached KEGG organism tables, and `tiktoken 0.12.0 o200k_base`).
 - **Subject Claude Code model**: uniformly pinned to `westlakehpc/deepseek-v4.1-flash[1m]` across all `ANTHROPIC_*_MODEL` slots and `--model` arguments. Verify `modelsObservedInTranscript` in every `result.json`.
+- **Anti-leak & ablation isolation**: every container launches with `--dns 127.0.0.1` (external DNS blackholed; only the LLM gateway host entry is mapped), `--disallowedTools WebSearch,WebFetch`, and `/opt/rho-bench/pretool-guard.mjs` (`PreToolUse` hook sealing `WebSearch`, `WebFetch`, and all indirect work-graph calls in graph-disabled ablation arms).
 - **Isolation**: every run executes in a fresh `--rm` container with read-only task snapshots (`/input/*:ro`), explicit budgets (`--cpus 2`, `--memory 4g`, `--pids-limit 256`, wall-time cap), and host loopback gateway mapping via `host.docker.internal` without writing credentials to disk.
 - **Output root**: keep raw benchmark runs under ignored `work/bench-<task>-<tag>/` directories; never commit raw transcripts, credentials, private URLs, or host absolute paths.
 
@@ -41,9 +42,9 @@ Check that Docker/OrbStack is running, then build or inspect the pinned image:
 
 ```sh
 node .claude/skills/rho-benchmark-runner/scripts/build-image.mjs \
-  --rho-version 0.5.12 \
-  --claude-version 2.1.337 \
-  --tag rho-bench:0.5.12
+  --rho-version 0.5.14 \
+  --claude-version 2.1.341 \
+  --tag rho-bench:0.5.14
 ```
 
 Record the printed image `id` and `architecture`. Do not silently switch container images between `full` and `ablation`.

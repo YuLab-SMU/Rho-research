@@ -1,10 +1,10 @@
 research_question: >-
-  How should Rho's shared human-Agent work-state framework be positioned as a
-  research contribution, and which experiments can distinguish system continuity,
-  researcher understanding and scientific work quality?
+  When a scientific decision changes, does linking the decision to a resource
+  version help a successor apply it to the conclusions it affects while
+  preserving valid work? Does that benefit survive a change of participant?
 audience: research-workbench-hci
-rho_root: /Users/xiayh/Projects/Rho
-corpus_root: /Users/xiayh/Projects/yaoshunyu-phd
+rho_root: ../Rho
+corpus_root: ../yaoshunyu-phd
 reading_depth: full
 source_policy: local-first-targeted-web
 output_dir: evaluation
@@ -17,19 +17,27 @@ comparison_stages:
   - native_workflow
 literature_review: full_28_paper_corpus
 paper_review_status: reviewed_with_limitations
+targeted_comparisons: source-ledger.md
+protocols:
+  - rho-internal-revisability-v2
+  - rho-native-revisability-v2
 claims:
   - rho-candidate-001
   - rho-candidate-002
   - rho-candidate-003
   - rho-candidate-004
+  - rho-candidate-005
+  - rho-candidate-006
+  - rho-candidate-007
+  - rho-candidate-008
   - lit-pattern-001
   - lit-pattern-002
   - lit-pattern-003
 open_questions:
-  - Which HCI, CSCW, research-software and provenance systems should be added before making a novelty claim?
-  - Which shared-work-state capability can be isolated without changing the scientific task or Agent model?
-  - Which researcher population and domain task make continuation and scientific quality observable?
-  - What is the smallest participant and run count that supports a stable pilot decision?
+  - Can version binding be isolated while preserving the same message, notification and tools?
+  - Which independent projects support decision-sensitive grading in both task families?
+  - What differences, tolerances and sample sizes are justified by a blinded pilot review?
+  - Does a benefit remain against an up-to-date native workflow in both handoff directions?
 created_at: 2026-11-16
-updated_at: 2026-11-16
-run_id: deep-read-28
+updated_at: 2026-12-11
+run_id: revisability-design-v2

@@ -176,13 +176,14 @@ async function parseTranscriptMetrics(homeDir) {
   };
 }
 
-async function createClaudeWrapper(wrapperPath) {
+async function createClaudeWrapper(wrapperPath, disallowedTools = ['WebSearch', 'WebFetch']) {
   const claudeBin = spawnSync('which', ['claude'], { encoding: 'utf8' }).stdout.trim() || '/usr/local/bin/claude';
   await fs.writeFile(
     wrapperPath,
     `#!/usr/bin/env node
 import { spawn } from 'node:child_process';
 const model = ${JSON.stringify(MODEL)};
+const disallowed = ${JSON.stringify(disallowedTools.join(','))};
 const slots = [
   'ANTHROPIC_MODEL',
   'ANTHROPIC_DEFAULT_OPUS_MODEL',
@@ -213,6 +214,7 @@ for (let i = 0; i < raw.length; i++) {
     argv.push(raw[i]);
   }
 }
+if (disallowed) argv.push('--disallowedTools', disallowed);
 
 const child = spawn(${JSON.stringify(claudeBin)}, argv, { stdio: 'inherit', env });
 for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => child.kill(sig));
@@ -222,13 +224,24 @@ child.on('exit', code => process.exit(code ?? 1));
   );
 }
 
+const PRETOOL_HOOKS = {
+  PreToolUse: [
+    {
+      matcher: '*',
+      hooks: [{ type: 'command', command: "node '/opt/rho-bench/pretool-guard.mjs'", timeout: 10 }]
+    }
+  ]
+};
+
 async function runClaudeOnly(projectDir, homeDir, wrapperPath, mplDir, result) {
   const allowedTools = ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash'];
+  const disallowedTools = ['WebSearch', 'WebFetch', 'mcp__rho__rho_graph_read'];
   await fs.writeFile(
     path.join(homeDir, '.claude', 'settings.json'),
     JSON.stringify({
       model: 'sonnet[1m]',
-      permissions: { defaultMode: 'dontAsk', allow: allowedTools }
+      permissions: { defaultMode: 'dontAsk', allow: allowedTools, deny: disallowedTools },
+      hooks: PRETOOL_HOOKS
     }, null, 2) + '\n',
     { mode: 0o600 }
   );
@@ -240,6 +253,7 @@ async function runClaudeOnly(projectDir, homeDir, wrapperPath, mplDir, result) {
     LANG: 'en_US.UTF-8',
     LC_ALL: 'en_US.UTF-8',
     MPLCONFIGDIR: mplDir,
+    BENCH_DISABLE_GRAPH_TOOL: '1',
     BENCH_ANTHROPIC_BASE_URL: GATEWAY_URL,
     BENCH_ANTHROPIC_AUTH_TOKEN: GATEWAY_TOKEN,
     ...(MODEL_CAPS ? { BENCH_CLAUDE_MODEL_CAPABILITIES: MODEL_CAPS } : {})
@@ -318,13 +332,16 @@ async function runClaudeOnly(projectDir, homeDir, wrapperPath, mplDir, result) {
 async function runClaudeRho(projectsRoot, projectDir, stateDir, homeDir, wrapperPath, mplDir, result) {
   const allowedTools = [
     'mcp__rho__rho_index', 'mcp__rho__rho_resolve', 'mcp__rho__rho_call', 'mcp__rho__rho_read',
+    'mcp__rho__rho_graph_read',
     'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash'
   ];
+  const disallowedTools = ['WebSearch', 'WebFetch'];
   await fs.writeFile(
     path.join(homeDir, '.claude', 'settings.json'),
     JSON.stringify({
       model: 'sonnet[1m]',
-      permissions: { defaultMode: 'dontAsk', allow: allowedTools }
+      permissions: { defaultMode: 'dontAsk', allow: allowedTools, deny: disallowedTools },
+      hooks: PRETOOL_HOOKS
     }, null, 2) + '\n',
     { mode: 0o600 }
   );
@@ -338,6 +355,7 @@ async function runClaudeRho(projectsRoot, projectDir, stateDir, homeDir, wrapper
     LC_ALL: 'en_US.UTF-8',
     RHO_CLAUDE: wrapperPath,
     MPLCONFIGDIR: mplDir,
+    BENCH_DISABLE_GRAPH_TOOL: '1',
     BENCH_ANTHROPIC_BASE_URL: GATEWAY_URL,
     BENCH_ANTHROPIC_AUTH_TOKEN: GATEWAY_TOKEN,
     ...(MODEL_CAPS ? { BENCH_CLAUDE_MODEL_CAPABILITIES: MODEL_CAPS } : {})
@@ -471,7 +489,10 @@ async function main() {
   await fs.mkdir(mplDir, { recursive: true });
 
   await copyTree(INPUT_PROJECT, projectDir, new Set(['.git']));
-  await createClaudeWrapper(wrapperPath);
+  const disallowedForArm = ARM === 'claude-only'
+    ? ['WebSearch', 'WebFetch', 'mcp__rho__rho_graph_read']
+    : ['WebSearch', 'WebFetch'];
+  await createClaudeWrapper(wrapperPath, disallowedForArm);
 
   const result = {
     benchmark: 'bixbench',

@@ -281,15 +281,35 @@ async function main() {
   }
 
   // Write non-sensitive Claude Code permissions & default model slot config
-  const allowedTools = task.allowedTools ?? [
+  const disableGraphInAblation =
+    CONDITION === 'ablation' &&
+    /graph|digest|work-state/i.test(String(task.capabilityRemoved ?? 'work-graph'));
+  const baseAllowed = task.allowedTools ?? [
     'mcp__rho__rho_index', 'mcp__rho__rho_resolve', 'mcp__rho__rho_call', 'mcp__rho__rho_read',
+    ...(!disableGraphInAblation ? ['mcp__rho__rho_graph_read'] : []),
     'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash'
+  ];
+  const allowedTools = disableGraphInAblation
+    ? baseAllowed.filter(t => t !== 'mcp__rho__rho_graph_read')
+    : baseAllowed;
+  const disallowedTools = [
+    'WebSearch',
+    'WebFetch',
+    ...(disableGraphInAblation ? ['mcp__rho__rho_graph_read'] : [])
   ];
   await fs.writeFile(
     path.join(homeDir, '.claude', 'settings.json'),
     JSON.stringify({
       model: 'sonnet[1m]',
-      permissions: { defaultMode: 'dontAsk', allow: allowedTools }
+      permissions: { defaultMode: 'dontAsk', allow: allowedTools, deny: disallowedTools },
+      hooks: {
+        PreToolUse: [
+          {
+            matcher: '*',
+            hooks: [{ type: 'command', command: "node '/opt/rho-bench/pretool-guard.mjs'", timeout: 10 }]
+          }
+        ]
+      }
     }, null, 2) + '\n',
     { mode: 0o600 }
   );
@@ -302,6 +322,7 @@ async function main() {
     `#!/usr/bin/env node
 import { spawn } from 'node:child_process';
 const model = ${JSON.stringify(MODEL)};
+const disallowed = ${JSON.stringify(disallowedTools.join(','))};
 const slots = [
   'ANTHROPIC_MODEL',
   'ANTHROPIC_DEFAULT_OPUS_MODEL',
@@ -333,6 +354,7 @@ for (let i = 0; i < raw.length; i++) {
     argv.push(raw[i]);
   }
 }
+if (disallowed) argv.push('--disallowedTools', disallowed);
 
 const child = spawn(${JSON.stringify(claudeBin)}, argv, { stdio: 'inherit', env });
 for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => child.kill(sig));
@@ -352,7 +374,8 @@ child.on('exit', code => process.exit(code ?? 1));
     MPLCONFIGDIR: mplDir,
     BENCH_ANTHROPIC_BASE_URL: GATEWAY_URL,
     BENCH_ANTHROPIC_AUTH_TOKEN: GATEWAY_TOKEN,
-    ...(MODEL_CAPS ? { BENCH_CLAUDE_MODEL_CAPABILITIES: MODEL_CAPS } : {})
+    ...(MODEL_CAPS ? { BENCH_CLAUDE_MODEL_CAPABILITIES: MODEL_CAPS } : {}),
+    ...(disableGraphInAblation ? { RHO_DISABLE_WORK_DIGEST: '1', BENCH_DISABLE_GRAPH_TOOL: '1' } : {})
   };
 
   const service = spawn('rho', [

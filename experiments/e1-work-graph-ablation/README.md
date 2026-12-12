@@ -1,23 +1,20 @@
-# E1：Layered Work Graph 四臂配对分块消融（`B0`–`B3`）
+# E1 工作图谱与摘要的消融
 
-- **状态**：`planned`（协议已与 `Rho-paper/systems-article/BLUEPRINT.md` §3.5 及 `harness/agent-trials.mjs` 对齐，正式消融尚未运行）。
-- **核心问题**：渐进式共享工作图谱（`B3`）相对裸长上下文（`B0`）、静态交接文档（`B1`）与无摘要纯拉取（`B2`），在保持或提升领域质量门禁（`--margin 0.05`）前提下，能压缩多少机器加权 Token（$\tau$）、重建轮次与人机边界负荷？
-- **四臂设置**：
-  - `B0`：无 `HANDOFF.md`、无 `<rho_work_state_digest>`、无 `rho_graph_read`
-  - `B1`：静态 `HANDOFF.md`（覆盖演进过期场景），无图谱工具与摘要
-  - `B2`：仅暴露 `rho_graph_read`（`RHO_DISABLE_WORK_DIGEST=1`）
-  - `B3`：完整对称 v2.0（`≤ 350-tok` 摘要推送 + `rho_graph_read` 渐进拉取）
-- **规模规划**：2 任务族（族 A 结果变化与方法溯源 / 族 B 中断或过期分支消歧续接）×（4 Diagnostic + 12 Disjoint Held-out）× 4 臂 × 3 重复 = 192 runs。
-- **支撑图表**：Fig. 1b、Fig. 2、Fig. 4、Fig. 5、Table 3。
+**状态为计划。** 本组解释重建成本与版本定位。[E2](../e2-dual-surface-revision/README.md)另行检验下游结论。
 
-## 运行与复算入口
+| 条件 | 可用信息 | 应验证的差异 |
+| --- | --- | --- |
+| B0 | 完整原始文件和历史 | 无交接文档、摘要和图谱读取 |
+| B1 | B0 加最新交接文档 | 文档存在且准确。过期版本另作扰动 |
+| B2 | B0 加只读图谱 | 关闭启动摘要，验证可以读取图谱 |
+| B3 | B2 加启动摘要 | 摘要只在预定时点出现 |
 
-```sh
-# 准备 case JSON 后执行四臂并行试跑（输出至被忽略的 work/ 目录）
-npm run trial:agent -- experiments/e1-work-graph-ablation/<case.json> \
-  --runs 3 --arm all --margin 0.05 --bootstrap 5000 \
-  --out work/e1-<tag>
+在同一项目和同一模型预算下，B2 对 B0 估计图谱访问的差异，B3 对 B2 估计摘要增量，B3 对 B1 检验与认真维护的交接说明相比是否仍有收益。保留实际访问、未使用和拒绝记录。诊断七步链和单题成绩分开报告，不能代替完整四臂比较。
 
-# 仅复算已归档运行目录（零 Agent 调用，追加写入 retally-history.jsonl）
-npm run retally -- work/e1-<tag> --margin 0.05 --bootstrap 10000
-```
+原 192 次预算按两类任务合计 16 个设置、4 臂和 3 次重复理解，正式分配以冻结清单为准。按来源项目聚类。成本收益须通过预锁定质量要求。详见[技术规范 §2.3、§3](../../docs/TECHNICAL-SPEC.md)。
+
+本地 `trial:agent` 仅用于非基准开发检查。`trial:story` 的默认示例缺少 B1、B2，不能作为完整 E1。正式运行前核验隔离与分配，复算不得覆盖原始归档。
+
+## 已归档隔离容器诊断试点
+
+- **2026-12-11（3 重复 × 3 臂 × 9 公开 BixBench 胶囊，27 个隔离容器）**：[隔离容器诊断试点报告](results-2026-12-11-biosci-suite-r3.md) · [脱敏聚合账本 JSON](results-2026-12-11-biosci-suite-r3.json) · [系统性优化方案与落地计划](../../docs/RHO-OPTIMIZATION-PLAN.md)。已通过 `npm run bench:validate`（835 文件 0 错误 0 警告，`web_calls = 0`，`rho-b0` 间接图谱调用 100% 被拦截）。该试点为不含 `B1/B2` 的三臂诊断对比（`bare-cli` / `rho-b0` / `rho-b3`），保留为工程与机制诊断依据，不替代完整 E1 四臂确认性实验。

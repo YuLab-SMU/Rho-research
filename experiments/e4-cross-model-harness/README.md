@@ -1,9 +1,9 @@
-# E4：跨模型层级与跨宿主迁移矩阵
+# E4 跨模型与宿主的迁移
 
-- **状态**：`planned`（对应 `Rho-paper/systems-article/BLUEPRINT.md` §5.3 & §6.1）。
-- **核心问题**：共享工作状态带来的连续性与重建成本收益，是随前沿模型能力增强而被吸收的短期垫片（`Absorbed`），还是跨模型代际与跨外部 Agent 宿主持续存在的结构性增益（`Persists` / `Model-independent`）？
-- **交叉轴**：
-  - **模型轴**：Flash 档 vs 前沿旗舰档（在 E1 的 12 个 Disjoint Held-out 核心任务上交叉运行 `B0` vs `B3`）
-  - **宿主轴**：Claude Code vs Codex vs DeepSeek Harness（`dsh-rho`）
-- **持续性指标**：固定模型/宿主下的总量比增益 $G_k(s_1 \mid s_0; m)$ 与跨模型交互项 $I_k = G_k(m_{\text{frontier}}) / G_k(m_{\text{flash}})$。
-- **支撑图表**：Fig. 8、Table 5（E4 部分）。
+**条件性扩展。** 在内部比较可解释后，使用未参与调试的来源项目，按[技术规范](../../docs/TECHNICAL-SPEC.md)预先锁定复测子集和比较条件。原规划为 12 个留出设置，实际规模由独立来源和试点精度决定。
+
+1. 同宿主更换模型，覆盖轻量和旗舰档。分别复测 [E2](../e2-dual-surface-revision/README.md) 的修订正确率差和 [E1](../e1-work-graph-ablation/README.md) 的 B0 与 B3 成本差。
+2. 在模型和权限可固定时更换宿主。记录 Claude Code、Codex 或 DeepSeek Harness 的实际工具、摘要注入、模型路由及运行预算。不可交叉的组合单列。
+3. 报告条件内配对差、区间及配置间交互。效率增益比 `G` 与两档增益比之比 `I` 只解释资源表现。分母为零时不计算。
+
+不同模型都表现较好，不能直接推断机制与模型无关。模型、权限或宿主同时变动时只能报告整套配置差异。自动运行不能替代研究者对照。

@@ -9,6 +9,7 @@
 node_modules/
 .rho/
 .claude/settings.local.json
+.claude/skills/rho-benchmark-runner/container/trial-ledger.mjs
 __pycache__/
 *.pyc
 .Rproj.user/

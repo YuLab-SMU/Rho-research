@@ -1,6 +1,6 @@
 # Rho positioning brief
 
-状态：literature-informed draft。28 篇 corpus 论文已完成全文相关章节深读。当前 brief 说明可检验定位，尚未宣称普遍创新性或人类收益。
+2026-12-11 修订。原有 28 篇文献用于选择评估方法，补充的一手资料用于限定创新主张。以下为可检验假设。
 
 ## Target reader
 
@@ -8,7 +8,7 @@
 
 ## Problem
 
-长程研究工作跨越代码、数据、Notebook、表格、图、运行、对话、决定和开放问题。下一位参与者要继续工作，必须知道当前目的、已完成的动作、结果来自什么版本、哪些内容仍不确定，以及哪些步骤可以安全重做。
+复现旧分析和根据新决定修订分析，是两个可以分别失败的任务。长程研究工作跨越代码、数据、Notebook、表格、图、运行、对话、决定和开放问题。下一位参与者要继续工作，必须知道当前目的、已完成的动作、结果来自什么版本、哪些内容仍不确定，以及哪些步骤可以安全重做。
 
 现有 28 篇论文覆盖了五种主要评估传统。
 
@@ -28,32 +28,22 @@
 4. **Offline scores can diverge from live behavior.** SeeAct reports different offline and online success rates. WebAgent and WebShop use real websites or sim-to-real transfer with extra conditions. Rho must record the environment and observation boundary for every result.
 5. **A benchmark result is not a claim about a framework's practical value.** The papers isolate a task, a unit, a comparator and an evaluator. Rho needs the same discipline for continuity, comprehension and scientific work quality.
 
-## Candidate contribution
+## 哪些问题已有研究覆盖
 
-Rho can be positioned as a shared work-state layer for long-running human-Agent research work. It connects goal, progress, resources, actions, results and open questions so a person or an external Agent can enter the same project, understand its current state, change it and continue it across a session or participant boundary.
+| 已有能力 | 代表工作 | Rho 要多检验的一步 |
+| --- | --- | --- |
+| 多步分析与产物依赖 | BixBench3、OmicsBench | 保持既有结果相同，交换当前决定。能否跨参与者落实改变？ |
+| 状态更新、回滚与故障恢复 | LongDS-Bench、VerioBench | 从同一故障状态接手，区分正确诊断、实际恢复与结论修订 |
+| 验证结论、共同修改计划和分析 | Veriscope、Cocoa | 控制信息量与编辑权限，检验下一次交接是否仍遵循修订 |
+| 计算血缘和过期状态 | Galaxy / Orbit、NBSafety | 文件没有更新、研究用途已经改变时，是否仍选对证据？ |
+| 图形与数据的对应 | Figures as Interfaces | 在排序和版本变化后，引用能否定位到原实体，减少误改？ |
 
-The mechanism is explicit state and evidence continuity. A work state carries resource identities and versions, action ownership, result provenance, decisions, uncertainty and the next continuation point. The application composes native components and preserves their owners. Rho does not claim that the shared layer improves an Agent's reasoning model by itself.
+检索主题、链接和原文位置见[来源记录](source-ledger.md)。这些工作足以排除将多轮任务、跨产物链接或共享编辑本身作为首创依据。定向比较没有穷尽先前工作。
 
-## Candidate claims and evidence status
+## 候选贡献及可证伪条件
 
-| Claim | Status | Existing support | Required evidence |
-| --- | --- | --- | --- |
-| Explicit shared work-state continuity reduces the work needed to reconstruct purpose, current version and next action after a handoff. | proposed | Rho architecture, continuity, graph, review and literature-reproduction episodes | Stage 1 capability comparison and Stage 2 researcher study |
-| A useful continuation record must connect actions and results to the resource versions and decisions that give them meaning. | proposed | Rho provenance design and episodes; literature shows trajectory and execution records matter | Measure provenance completeness and correct explanation of changes |
-| Rho's contribution is organization and continuation of heterogeneous work state, rather than a new agent reasoning method or benchmark. | proposed | Corpus separates agent mechanisms from task environments and evaluations | Broader adjacent-work review plus ablation against a native workflow |
-| System success, researcher understanding and scientific validity require distinct evidence. | supported_as_method_rule | Rho Development and Architecture documents, WebGPT/ChemCrow/DevBench evaluation limits | Use separate outcomes and independent domain checks in both stages |
-| Current Rho episodes establish bounded system behavior. | observed_in_rho | `docs/STATUS.md`, `docs/LITERATURE-REPRO-EPISODE.md`, continuity and review episodes | Repeated system runs under the declared protocol |
+第一项贡献是[可复用的任务与评分方法](../docs/REVISABILITY-BENCHMARK.md)。若交换情境后同一结论仍可通过，任务无法检验决定是否生效。第二项是受控检验版本绑定能否减少接手错误。若等量文本和最新交接记录已经足够，或者益处只来自额外提醒，需收窄对绑定机制的主张。
 
-## Boundary
+[基础案例](https://github.com/YuLab-SMU/Rho/blob/main/docs/records/BASE-R-EPISODE.md)由自动化操作者完成，保留了修订前后的资源。它只支持这一条操作路径。既有[文献重分析](https://github.com/YuLab-SMU/Rho/blob/main/docs/records/LITERATURE-REPRO-EPISODE.md)揭示了口径差异，无法仅凭与原文数字不同判定分析错误。
 
-The corpus does not establish that Rho is the first shared-work-state system. A novelty claim requires a targeted review of HCI, CSCW, research-software, computational-notebook, provenance and human-AI collaboration literature. The current evidence does not establish independent researcher usability, general research efficiency, scientific correctness or broad human benefit.
-
-## Positioning sentence for further testing
-
-Rho proposes a shared work-state layer that makes long-running human-Agent research continuable by preserving the relation between purpose, resource versions, actions, results, decisions and uncertainty. Its value should be tested through handoff and recovery outcomes, then through a same-task comparison with the researcher's native workflow.
-
-## Sources
-
-- Rho: `docs/ARCHITECTURE.md`, `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/DEVELOPMENT.md`, `docs/LITERATURE-REPRO-EPISODE.md`
-- Corpus: `papers/00-INDEX.md`, `notes/05-topics/01-基准设计的三个判据.md`
-- Paper IDs and locators: `paper-matrix.csv` and `paper-notes/`
+[主张台账](claim-register.csv)将系统定位、研究者接手和领域结果分开登记。接手者可能正确执行了错误决定，也可能算对数字却给不出当前证据。只有按[两阶段协议](evaluation-map.md)分别观察，才能判断哪些主张成立。

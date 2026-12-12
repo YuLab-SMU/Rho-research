@@ -130,23 +130,37 @@ async function oneRun(n, arm = 'B3') {
   if (arm === 'B1' && trial.handoff) await fs.writeFile(path.join(project, 'HANDOFF.md'), trial.handoff);
   const allowGraphTool = arm === 'B2' || arm === 'B3';
   const enablePushDigest = arm === 'B3';
+  const guardPath = path.resolve(researchRepo, '.claude/skills/rho-benchmark-runner/container/pretool-guard.mjs');
+  const disallowedTools = ['WebSearch', 'WebFetch', ...(!allowGraphTool ? ['mcp__rho__rho_graph_read'] : [])];
   const tools = [
     'mcp__rho__rho_index', 'mcp__rho__rho_resolve', 'mcp__rho__rho_call', 'mcp__rho__rho_read',
     ...(allowGraphTool ? ['mcp__rho__rho_graph_read'] : []),
     'Read', 'Glob', 'Grep',
   ];
-  await fs.writeFile(path.join(home, '.claude/settings.json'), JSON.stringify({ permissions: { defaultMode: 'dontAsk', allow: tools } }), { mode: 0o600 });
+  await fs.writeFile(
+    path.join(home, '.claude/settings.json'),
+    JSON.stringify({
+      permissions: { defaultMode: 'dontAsk', allow: tools, deny: disallowedTools },
+      hooks: {
+        PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `${JSON.stringify(process.execPath)} ${JSON.stringify(guardPath)}`, timeout: 10 }] }],
+      },
+    }),
+    { mode: 0o600 }
+  );
   const slots = ['ANTHROPIC_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL', 'ANTHROPIC_DEFAULT_FABLE_MODEL'];
   const wrapper = path.join(run, 'claude');
   await fs.writeFile(wrapper, `#!${process.execPath}
 import { spawn } from 'node:child_process'; import fs from 'node:fs';
 const s = JSON.parse(fs.readFileSync(${JSON.stringify(settingsFile)}, 'utf8'));
 const models = Object.fromEntries(${JSON.stringify(slots)}.map(k => [k, ${JSON.stringify(model)}]));
-const child = spawn(${JSON.stringify(claude)}, process.argv.slice(2), { stdio: 'inherit', env: { ...process.env, ...s.env, ...models } });
+const env = { ...process.env, ...s.env, ...models };
+delete env.CLAUDE_CODE_AUTO_MODE_SERVER;
+const argv = [...process.argv.slice(2), '--disallowedTools', ${JSON.stringify(disallowedTools.join(','))}];
+const child = spawn(${JSON.stringify(claude)}, argv, { stdio: 'inherit', env });
 for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => child.kill(signal));
 child.on('exit', code => process.exit(code ?? 1));
 `, { mode: 0o700 });
-  const env = { PATH: [...(trial.path ?? []), '/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin', path.dirname(process.execPath)].join(':'), HOME: home, TMPDIR: process.env.TMPDIR ?? '/tmp', LANG: 'en_US.UTF-8', RHO_CLAUDE: wrapper, MPLCONFIGDIR: path.join(run, 'mpl'), ...(!enablePushDigest ? { RHO_DISABLE_WORK_DIGEST: '1' } : {}), ...(process.env.R_LIBS_USER ? { R_LIBS_USER: process.env.R_LIBS_USER } : {}) };
+  const env = { PATH: [...(trial.path ?? []), '/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin', path.dirname(process.execPath)].join(':'), HOME: home, TMPDIR: process.env.TMPDIR ?? '/tmp', LANG: 'en_US.UTF-8', RHO_CLAUDE: wrapper, MPLCONFIGDIR: path.join(run, 'mpl'), ...(!enablePushDigest ? { RHO_DISABLE_WORK_DIGEST: '1' } : {}), ...(!allowGraphTool ? { BENCH_DISABLE_GRAPH_TOOL: '1' } : {}), ...(process.env.R_LIBS_USER ? { R_LIBS_USER: process.env.R_LIBS_USER } : {}) };
   const service = spawn(process.execPath, [path.join(repo, 'dist/cli.js'), '--root', path.join(run, 'projects'), '--state-dir', path.join(run, 'state'), '--example', 'off', '--port', '0'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = await fs.open(path.join(run, 'service.log'), 'w');
   let printed = ''; service.stdout.on('data', c => { printed += c; log.write(c); }); service.stderr.on('data', c => log.write(c));

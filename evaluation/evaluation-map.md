@@ -1,59 +1,35 @@
-# Rho evaluation map
+# Rho 评估总图
 
-状态：literature-informed protocol draft。文献深读已经完成，实验仍需先做一次真实 pilot 再锁定最终样本量和时间上限。
+更新于 2026-12-11。当前为可修订性协议 v2 草案。[研究意图](research-intent.yaml)和[主张台账](claim-register.csv)定义待检验问题。历史 v1 案例只是诊断依据，尚无 v2 确认性结论。
 
-## Literature-to-Rho mapping
+## 三层证据
 
-| Pattern in the corpus | Rho design consequence |
-| --- | --- |
-| Executable task checks make benchmark scores reproducible | Every scientific task needs a domain-owned result check and a declared resource version |
-| Trajectory, turn and query metrics expose process failure | Record reconstruction steps, handoff actions, recovery attempts, turns and elapsed time |
-| Human or expert evaluation is needed for open-ended quality | Ask participants to explain what changed and why, and use independent rubric assessment |
-| Offline and online performance differ | Separate recorded/replay evidence from live browser or Notebook behavior |
-| Ablations isolate the mechanism before a practical comparison | Stage 1 removes one shared-state capability, Stage 2 compares Rho with native workflow |
-
-## Three evidence layers
-
-| Layer | Main question | Primary outcome | Current state |
+| 层次 | 需要回答的问题 | 独立依据 | 当前边界 |
 | --- | --- | --- | --- |
-| System behavior | Does Rho preserve and expose shared work state across a handoff or failure? | continuation correctness, resource/version identity, provenance completeness, recovery success | bounded episodes exist, no controlled ablation |
-| Researcher use | Can a researcher who did not build the episode understand and continue it? | task completion, correct explanation, mistaken beliefs, help requests, recovery effort | unobserved |
-| Scientific work quality | Does the resulting analysis pass domain checks with complete evidence? | result correctness/reproducibility, artifact integrity, input-output provenance | five re-analysis episodes exist, no native-workflow comparison |
+| 系统行为 | 接手者能否找到正确版本、保留未决状态并继续工作？ | 版本记录、运行轨迹、故障与恢复审计 | 已有局部案例。尚未隔离版本绑定作用 |
+| 研究者使用 | 双方是否理解改变的原因、受影响的对象和下一步？ | 外部研究者实际操作、解释评分和实测时间 | 尚待 E5。文本量只描述可见材料 |
+| 科学工作质量 | 主结论是否符合生效决定并有相应证据支持？ | 独立领域判据、冻结的程序与去标识盲评 | 已有重分析走查。尚无同任务的 v2 对照证据 |
 
-## Stage 1: internal capability comparison
+执行完成、产物完整、领域核查、模型解释分开登记。各层可得出不同结论。能够找到版本，仍可能改错分析。交付结果正确，仍可能解释不清修改理由。
 
-- **Protocol ID** `rho-internal-capability-v1`
-- **Claim IDs** `rho-candidate-001`, `rho-candidate-002`, `rho-candidate-005`
-- **Purpose** isolate the shared work-state mechanism before claiming practical benefit.
-- **Primary unit** one complete handoff-and-recovery task run. The analysis unit is the task run, not each click, tool call or cell.
-- **Task family** two disposable research projects. One is a literature re-analysis continuation with a changed result table/figure. The other is a failed or partial run that requires identifying the last trusted state and repairing the next step.
-- **Condition Rho-full** the current Rho composition with project notes, resource identities, captured actions, results, versions and linked decisions available.
-- **Condition Rho-ablation** the same project, data, Agent/model version and task instructions with the selected shared-state capability withheld or replayed as a raw-resource condition. The removed capability must be named before the run.
-- **Injected events** lost acknowledgement or unknown outcome, concurrent file edit before save, partial result output, and session/participant boundary. Use one event per run and preserve all partial artifacts.
-- **Primary measures** continuation success, correct current-version identification, correct explanation of what changed and why, provenance completeness and recovery success.
-- **Process measures** time to first correct continuation action, reconstruction actions, turns/cells/tool calls, failed attempts, help requests and resource/version mismatches.
-- **Scientific measures** domain-owned output checks and reproducibility of the declared analysis, reported separately from system outcomes.
-- **Analysis** compare condition-level task outcomes and task-level distributions. Treat the project task as the unit. Preserve unknown and partial endpoints. Do not count multiple observations from one run as independent samples.
-- **Pilot gate** run both conditions on both task families, inspect failure causes, then set the confirmatory run count and time cap. Advance only when the capability removal is observable and the task remains scientifically valid in both conditions.
-- **Evidence threshold** update the mechanism claim only when the direction of the primary outcome is reproduced across both task families and is not driven by a single failure or model turn limit.
+## 从主张到比较
 
-## Stage 2: native workflow comparison
+| 候选主张 | 实验与主要比较 | 决定是否保留主张的证据 |
+| --- | --- | --- |
+| `006` 版本绑定帮助接手 | E2 文本定位与版本绑定，按同一决定配对 | 命中对象、正确续接。提醒或权限不同则不能归因于绑定 |
+| `008` 修订后的证据支持主结论 | E2 两类任务，再在 E5 单独验证 | 修订正确率差及区间。漏更、误改、误拒和过度暂缓另报 |
+| `007` 研究者理解与双向接续 | E5 熟悉工作流与 Rho 交叉比较 | 研究者解释、判读与接续行为。只在一个方向改善就限定方向 |
+| `001` 重建和恢复成本 | E1 图谱与摘要，E3 单事件恢复，E4 迁移 | 质量要求下的成本及不确定性。效率收益单列 |
+| `002–005` 概念及证据规则 | 版本依据、系统边界、分层判据、任务单位 | 保留方法约束。架构描述和评测规则不能充当有效性结果 |
 
-- **Protocol ID** `rho-native-workflow-v1`
-- **Claim IDs** `rho-candidate-001`, `rho-candidate-003`, `rho-candidate-004`
-- **Purpose** test whether Rho improves continuation and understanding for researchers who did not build it.
-- **Participants** researchers with the domain skills required by the selected analysis, recruited outside the Rho implementation team. Record prior R/Python, Notebook and Agent experience.
-- **Design** within-participant comparison with two matched research tasks and counterbalanced condition order. The same input data, software versions, result checks and task goals are used in both conditions.
-- **Rho condition** the Rho project with the declared composition and the same Agent/model permissions.
-- **Native condition** the participant's ordinary terminal/editor/Notebook workflow with equivalent files and data. Record the actual tools and versions rather than imposing a synthetic baseline.
-- **Task family** one result-comparison task that spans code, table, figure and notes, plus one recovery task with a declared failure and partial output.
-- **Primary measures** completion, answer accuracy about current state and change rationale, correct continuation action, recovery success and provenance completeness.
-- **Secondary measures** time, interaction count, assistance, mistaken beliefs, participant explanation, perceived workload and domain-owned result checks.
-- **Evaluation** use a task rubric with independent scoring for explanation and scientific result. Keep participant self-report, observer coding and system records as separate sources.
-- **Analysis** compare paired participant-task outcomes. Report participant and task denominators, condition order, missing runs and carryover. Use a paired non-parametric or permutation analysis selected after the pilot and report effect estimates with uncertainty.
-- **Stopping rule** the pilot ends after every participant completes or abandons both matched tasks, the failure and recovery records are preserved, and the research team has reviewed whether the native condition is feasible and fair.
-- **Evidence threshold** update researcher-use claims only from direct participant observations. Update scientific-quality claims only when the domain owner confirms the result checks independently of Rho's presentation.
+编号均以 `rho-candidate-` 为前缀。文献方法来源见[定位说明](positioning-brief.md)和[来源记录](source-ledger.md)。文献提供比较依据，不能替代 Rho 自身实验。
 
-## Required reporting
+## 实施顺序
 
-Each run records task identity, condition, model and tool versions, input data, resource versions, actions, partial results, failures, recovery, final state, reviewer decisions and unresolved uncertainty. Report system, researcher and scientific conclusions in separate sections.
+1. [M5 内部试点](../docs/M5-RESEARCH-PLAN.md)先检查条件和评分。按[任务规范](../docs/REVISABILITY-BENCHMARK.md)冻结起始快照、情境对、参考证据和保留对象，验证交换决定会令原交付物失效。
+2. [第一阶段](experiment-protocols/phase-1-internal-ablation.md)使用 `rho-internal-revisability-v2`。完整交接为单位，项目为簇。内部方向需跨任务族重复，排除单次故障、时限和条件污染。
+3. [第二阶段](experiment-protocols/phase-2-native-workflow.md)使用 `rho-native-revisability-v2`。通过转段检查后才开展外部研究者预测试，确认性比较另行锁定设计。跨模型和跨宿主扩展不替代真人观察。
+
+## 更新依据
+
+原始证据留在忽略目录。先核对模型锁定、条件隔离、数据来源、终点与判分，再更新[运行日志](run-log.jsonl)及[主张台账](claim-register.csv)。保留无效、不利和未决结果。新协议不能改变已归档运行的原始问题与判分含义。

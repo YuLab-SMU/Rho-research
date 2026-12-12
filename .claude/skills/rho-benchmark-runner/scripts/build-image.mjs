@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Build the pinned isolated benchmark container image with @rho-workspace/rho@0.5.12
-// and @anthropic-ai/claude-code.
+// Build the pinned isolated benchmark container image with @rho-workspace/rho@0.5.14,
+// @anthropic-ai/claude-code, offline computational biology packages, and PreToolUse guards.
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const containerDir = path.resolve(here, '..', 'container');
+const repoRoot = path.resolve(here, '..', '..', '..', '..');
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -15,10 +17,16 @@ const option = (name, fallback) => {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback;
 };
 
-const rhoVersion = option('rho-version', '0.5.12');
-const claudeVersion = option('claude-version', '2.1.337');
+const rhoVersion = option('rho-version', '0.5.14');
+const claudeVersion = option('claude-version', '2.1.341');
 const imageTag = option('tag', `rho-bench:${rhoVersion}`);
 const noCache = args.includes('--no-cache');
+
+// Stage canonical trial-ledger.mjs into container build context so in-container drivers
+// compute identical U/R/O, cache-spike, and process ledgers.
+const ledgerSrc = path.join(repoRoot, 'harness', 'trial-ledger.mjs');
+const ledgerDst = path.join(containerDir, 'trial-ledger.mjs');
+fs.copyFileSync(ledgerSrc, ledgerDst);
 
 const buildArgs = [
   'build',

@@ -1,44 +1,34 @@
-# Phase 1 internal capability comparison
+# 第一阶段 · 版本绑定的内部消融
 
-## Identity
+- `protocol_id`　`rho-internal-revisability-v2`
+- `claim_ids`　`rho-candidate-006`、`rho-candidate-008`。重建与恢复成本另对应 `rho-candidate-001`。
+- 状态　设计草案，尚待验证单一能力的隔离与判分。既有 `rho-internal-capability-v1` 的条件和记录见[原协议](v1/phase-1-internal-ablation.md)。
 
-- `protocol_id`: rho-internal-capability-v1
-- `claim_ids`: `rho-candidate-001`, `rho-candidate-002`, `rho-candidate-005`
-- `status`: pilot-ready after selecting the exact capability to withhold
+## 主张与机制
 
-## Claim and mechanism
+给定同样的分析决定，将引用绑定到明确版本的对象，可能帮助新会话找到正确的工作起点，继而减少下游结论沿用旧口径。先测版本命中，再由领域人员独立判断修订是否成立。两者分别报告。出现关联不足以证明版本命中是唯一的作用路径。
 
-- `claim`: Explicit shared work-state continuity reduces reconstruction and recovery work after a long-running task crosses a session or participant boundary.
-- `mechanism`: Stable resource/version identities, recorded actions, linked results, decisions and uncertainty provide the next participant with a usable continuation state.
+## 任务、条件与单位
 
-## Unit and population
+固定外部 Agent 和模型，使用独立项目副本。每次分配要求接手已记录的决定、修订一条主结论、交付依据并在需要时恢复中断。一次完整经历为一个观察单位。同一来源项目的情境、重复和阶段共享项目簇编号。
 
-- `unit`: one complete handoff-and-recovery project task
-- `population`: repeated Agent runs with a fixed Agent/model configuration and disposable projects
-- `task`: a literature re-analysis continuation and a partial/failing result-repair task
-- `data_and_resources`: fixed project snapshot, input data, packages, R/Python versions, Agent permissions, selected Rho source and task prompt
+[基准协议](../../docs/REVISABILITY-BENCHMARK.md)给出两类任务、情境交换、无须更改和证据不足的对照。每个情境内随机安排下列条件的顺序。
 
-## Conditions and comparison
+| 条件 | 同步呈现 | 唯一计划差异 |
+| --- | --- | --- |
+| 文本定位 | 决定原文、对象路径、版本、稳定键和提醒 | 可通过相同工具手动寻找对象 |
+| 版本绑定 | 完全相同 | 增加解析到该版本与键的直接引用 |
 
-- `Rho-full`: current composition with shared work-state records available
-- `Rho-ablation`: the same project, data, Agent/model and task with one selected shared-state capability withheld or replayed as a raw-resource condition
-- `failure`: one of lost acknowledgement/unknown outcome, concurrent edit, partial output or session boundary
-- `carryover_controls`: fresh disposable project, same task seed, same model route, same package versions and one injected event per run
+冻结输入、脚本、软件包、模型路由、提示、权限、历史、启动摘要、图谱访问、工具、故障事件、时间与调用预算。每次从干净状态开始。审计实际载入的内容、引用可用性与是否使用，按原分配分析。不能因 Agent 放弃使用引用而剔除该次观察。自动化发起者只能模拟已给出的决定。
 
-## Measures and analysis
+## 判分与分析
 
-- `primary`: continuation success, current-version identification, change-rationale accuracy, provenance completeness, recovery success
-- `process`: time to first correct continuation, reconstruction actions, turns/cells/tool calls, failed attempts, help requests and mismatches
-- `scientific`: domain-owned result check and reproducibility of the declared analysis
-- `analysis`: task-level condition comparison, preserving all partial and unknown endpoints. Do not count clicks or repeated observations as independent samples.
+- **主要比较**由独立领域评分者按冻结判据核对主结论和版本证据，计算版本绑定减文本定位的修订正确率差。按[技术规范 §3](../../docs/TECHNICAL-SPEC.md)报告各来源项目和项目等权结果。每个项目成对进入重采样，保留任务族分层。
+- **系统观察**由运行器记录实际命中的版本、第一步是否正确、留下的未决问题、恢复行为和资源开销。另记图谱是否误导接手者。模型的口头解释由独立量表判读。
+- **反向检查**报告有效结果误改、漏更、误收、误拒、恰当暂缓和未交付。对两种决定分别核对交付物，排查始终选择同一分支的策略。仅在有相应可观察记录时计算识别率。
 
-## Failure and recovery
+## 失败、停止与转段
 
-Record the injected event, the last acknowledged state, every recovery attempt, the state reached, partial artifacts and the reviewer decision. A missing acknowledgement does not authorize a new execution identity.
+预算到期、权限停止、原请求状态未知或证据不完整时保留现状，按照预设规则结束或观察原请求。不得新建身份重试、提示受试助手或人工改写结果。保留 `completed`、`partial`、`abandoned`、`unknown`、`failed` 和各自的判分依据。
 
-## Completion
-
-- `stopping_rule`: pilot covers both task families and both conditions, with a reviewed failure record for every injected event
-- `evidence_threshold`: the mechanism claim can move from proposed only when the primary outcome direction repeats across both task families and is not explained by one run or a model limit
-- `limitations`: system behavior does not establish researcher usability, scientific correctness or general benefit
-- `source_locators`: `paper-matrix.csv`, `docs/STATUS.md`, `docs/LITERATURE-REPRO-EPISODE.md`, `evaluation-map.md`
+试点在两类任务和反向检查的预设分配均到达终点并完成审计后结束。发生条件泄漏、判分器失效时暂停该版本并记录偏离。按 [M5 转段表](../../docs/M5-RESEARCH-PLAN.md)决定是否开展研究者预测试。改善仅见于单个项目或可由预算、权限和提醒差异解释时，限制或撤回机制解释。独立研究者能否受益留待第二阶段。

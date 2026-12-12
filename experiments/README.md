@@ -1,13 +1,15 @@
-# 论文实证实验目录（`experiments/`）
+# 科学分析可修订性实验
 
-本目录按 `Rho-paper/systems-article/BLUEPRINT.md` 的五组核心实验矩阵与图表映射组织。当前所有正式受控实验均处于 **planned（协议已定、待运行）** 状态；原始运行目录与转录一律保存在被 `.gitignore` 忽略的 `../work/` 下，仅将经校验、脱敏的聚合账本与任务快照配置纳入版本控制。
+实验编号沿用论文蓝图。研究侧 v2 将 E2 作为内部主比较，E5 作为研究者收益的必要证据。各组均为计划，运行器的既有诊断记录按原协议解释。
 
-| 目录 | 对应论文实验 | 状态 | 主要入口 |
-| --- | --- | --- | --- |
-| [`e1-work-graph-ablation/`](e1-work-graph-ablation/README.md) | **E1**：`B0 / B1 / B2 / B3` 四臂配对分块消融 | planned | `npm run trial:agent` / `npm run retally` |
-| [`e2-dual-surface-revision/`](e2-dual-surface-revision/README.md) | **E2**：`Arm-Chat` vs `Arm-Rho` 原位锚定修订与 45 点边界敏感性 | planned | `npm run trial:agent` / `npm run retally` |
-| [`e3-fault-recovery/`](e3-fault-recovery/README.md) | **E3**：四类故障注入恢复矩阵（`exit 4`、并发写、半成品、服务重启） | planned | `npm run bench:run` / `npm run bench:validate` |
-| [`e4-cross-model-harness/`](e4-cross-model-harness/README.md) | **E4**：跨模型层级（Flash vs 旗舰）与跨宿主迁移矩阵 | planned | `npm run trial:agent` |
-| [`figures/`](figures/README.md) | **Fig. 1–8 / Table 1–7**：从 `--retally` 归档确定性生成矢量图与汇总表 | planned | 待 E1–E4 归档产出后编写绘制脚本 |
+| 实验 | 负责回答的问题 | 主要依据 |
+| --- | --- | --- |
+| [E2 对象版本绑定](e2-dual-surface-revision/README.md) | 同样的决定和提示，绑定对象能否减少改错版本或沿用旧结论？ | [情境对与独立评分](../docs/REVISABILITY-BENCHMARK.md) |
+| [E5 外部研究者](../evaluation/experiment-protocols/phase-2-native-workflow.md) | 使用熟悉工作流和 Rho 的研究者能否双向接续并说明原因？ | 分配记录、盲评、实测耗时 |
+| [E1 工作图谱](e1-work-graph-ablation/README.md) | 读取图谱和启动摘要分别改变了哪些重建动作？ | 访问核验、版本命中、资源账本 |
+| [E3 故障恢复](e3-fault-recovery/README.md) | 原请求及不确定性是否被保留？恢复后能否正确继续？ | 事件注入、执行身份、领域检查 |
+| [E4 跨模型与宿主](e4-cross-model-harness/README.md) | 观察到的结果能否在其他配置重现？ | 配置清单、分层配对差与区间 |
 
-> 独立研究者对照实验（**E5**：`Native Workflow` vs `Rho Workspace`）见 [Phase 2 协议](../evaluation/experiment-protocols/phase-2-native-workflow.md) 与 [M5 研究规划](../docs/M5-RESEARCH-PLAN.md)，在 E1–E3 内部能力验证过关前保持开放测量项状态。
+**执行顺序。** 先按 [M5](../docs/M5-RESEARCH-PLAN.md)准备任务、核对 E1 的工具可见性和 E3 的故障条件，再做 E2 内部比较。转段后方可开展 E5 预测试。E4 按机制证据扩展。确认性比较的来源项目、预算与设计在启用留出集前冻结。
+
+现有 [运行入口与限制](../docs/TECHNICAL-SPEC.md)只能提供部分材料。原始证据和评分密钥保存在忽略目录。所有完成的容器目录逐个执行 `npm run bench:validate -- work/<run-dir>`。核查模型、条件、领域判据及信息隔离后，才生成[脱敏图表](figures/README.md)和更新[评估总图](../evaluation/evaluation-map.md)。
