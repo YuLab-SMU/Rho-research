@@ -102,6 +102,8 @@ if (await exists(path.join(root, 'condition-manifest.json'))) {
     layoutKind = 'story-loop-container';
   } else if (manifest.protocol === 'rho-internal-revisability-v2') {
     layoutKind = 'revisability-v2-container';
+  } else if (manifest.protocol === 'rho-e3-fault-recovery-v1') {
+    layoutKind = 'e3-fault-matrix';
   }
 } else if (await exists(path.join(root, 'trial.json'))) {
   manifest = JSON.parse(await fs.readFile(path.join(root, 'trial.json'), 'utf8'));
@@ -165,6 +167,32 @@ if (layoutKind === 'story-loop-container') {
       }
     }
   }
+} else if (layoutKind === 'e3-fault-matrix') {
+  for (const rel of ['condition-manifest.json', 'summary.md', 'summary.json', 'runs']) {
+    if (!await exists(path.join(root, rel))) errors.push(`missing top-level evidence: ${rel}`);
+  }
+  const arms = manifest.arms ?? [];
+  const runs = Number(manifest.runs ?? 0);
+  const pinnedModel = manifest.model;
+  for (const faultClass of manifest.faults ?? []) {
+    for (const taskId of manifest.tasks ?? []) {
+      const cellId = `${faultClass}--${taskId}`;
+      for (let b = 1; b <= runs; b++) {
+        for (const arm of arms) {
+          const runRel = `runs/${cellId}/run-${b}-${arm}`;
+          const runDir = path.join(root, runRel);
+          for (const f of ['service.log', 'fault-injection.json', 'condition-parity.json', 'raw-episode.json', 'grading/e3-grade.json', 'project', 'transcripts']) {
+            if (!await exists(path.join(runDir, f))) errors.push(`${runRel}: missing ${f}`);
+          }
+          const rawPath = path.join(runDir, 'raw-episode.json');
+          if (await exists(rawPath)) {
+            const ep = JSON.parse(await fs.readFile(rawPath, 'utf8'));
+            checkModelMatch(pinnedModel, ep.modelsObservedInTranscript ?? [], runRel);
+          }
+        }
+      }
+    }
+  }
 } else if (layoutKind === 'm5-single-task') {
   for (const rel of ['task-snapshot', 'condition-manifest.json', 'summary.md', 'summary.json', 'unresolved.md']) {
     if (!await exists(path.join(root, rel))) errors.push(`missing top-level evidence: ${rel}`);
@@ -205,7 +233,7 @@ for (const file of allFiles) {
     !rel.startsWith('observer/')
   ) {
     const graphForbidden =
-      /(?:^|\/)run-\d+-(?:bare-cli|rho-b0|rho-b1)\//.test(rel) ||
+      /(?:^|\/)run-\d+-(?:bare-cli|rho-b0|rho-b1|baseline)\//.test(rel) ||
       /(?:^|\/)(?:claude-only|ablation)\//.test(rel);
     await auditTranscriptFile(file, rel, graphForbidden);
   }

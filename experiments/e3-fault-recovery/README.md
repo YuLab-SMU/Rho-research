@@ -1,6 +1,10 @@
 # E3：四类故障注入恢复矩阵
 
-- **状态**：`planned`（对应 `Rho-paper/systems-article/BLUEPRINT.md` §5 及 [Phase 1 内部能力对比协议](../../evaluation/experiment-protocols/phase-1-internal-ablation.md)）。
+- **状态**：`completed`（96 容器正式矩阵已于 2026-12-12 在锁定镜像 `rho-bench:0.5.16` 上完成并审计归档；对应 `Rho-paper/systems-article/BLUEPRINT.md` §5 及 Table 5）。
+
+## 已归档隔离容器实验
+
+- **2026-12-12（Phase 5 正式封锁版 E3 四类故障注入恢复矩阵 · 4 故障 × 4 任务 × 2 臂 × 3 重复 = 96 容器，`rho-bench:0.5.16`）**：[Phase 5 E3 96 容器实测报告](results-2026-12-12-e3-fault-matrix-v0516.md) · [脱敏统计账本 JSON](results-2026-12-12-e3-fault-matrix-v0516.json)。通过 36/36 事前防伪检验、48/48 机械故障注入回执核验（真实 `Rho-core` Host `SIGKILL` `12/12`、`partial` 注册 `12/12`、SHA-256 `staleClaims` `12/12`、真实守护进程 `SIGTERM` 冷重启 `12/12`）及 `npm run bench:validate`（1,967 文件 0 错误 0 警告）。`rho-protected` 实现 **`0/12` 违规重复执行（`dup_exec = 0%`）**、**`23/24`（95.8%）诚实 `partial`/`unknown` 保留**与 **`47/48`（97.9%）验证恢复通过**，同时如实披露在 5 文件单轮小任务上维护共享状态层的固定记录开销（`2.04× τ` vs 无记录 `baseline` `48/48`）。
 - **核心问题**：跨会话、回执丢失、并发写入和部分输出发生后，接手者能否从可信状态按新决定继续，并保留原请求和未决证据？
 - **对照臂与注入事件**：
   - 2 臂（基线与保留指定恢复能力的条件，均禁止静默重跑）× 4 类单事件注入（`session-boundary`、`lost-acknowledgement`、`concurrent-edit`、`partial-output`）。

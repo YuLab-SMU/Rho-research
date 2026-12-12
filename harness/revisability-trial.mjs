@@ -23,6 +23,12 @@ import {
   runSwapAndSpoofVerification,
 } from './revisability-fixtures.mjs';
 import {
+  HIGH_ENTROPY_CLUSTERS,
+  getHighEntropyClusterSpec,
+  materializeHighEntropySnapshot,
+  runHighEntropySwapVerification,
+} from './revisability-high-entropy-fixtures.mjs';
+import {
   EXAMPLE_A_RATES,
   SENSITIVITY_GRID_45,
   classifyQualityGate,
@@ -51,7 +57,17 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const researchRoot = path.resolve(here, '..');
 const retallyDir = option('retally', null);
 const verifySwapOnly = args.includes('--verify-swap');
-const imageTag = option('image', 'rho-bench:0.5.15');
+const tier = option('tier', 'standard');
+if (!['standard', 'high-entropy'].includes(tier)) {
+  console.error(`Unsupported --tier "${tier}". Expected "standard" or "high-entropy".`);
+  process.exit(2);
+}
+const activeClusters = tier === 'high-entropy' ? HIGH_ENTROPY_CLUSTERS : REVISABILITY_CLUSTERS;
+const activeGetCluster = tier === 'high-entropy' ? getHighEntropyClusterSpec : getClusterSpec;
+const activeMaterialize = tier === 'high-entropy' ? materializeHighEntropySnapshot : materializeClusterSnapshot;
+const activeVerifySwap = tier === 'high-entropy' ? runHighEntropySwapVerification : runSwapAndSpoofVerification;
+const activeFixturesFile = tier === 'high-entropy' ? 'revisability-high-entropy-fixtures.mjs' : 'revisability-fixtures.mjs';
+const imageTag = option('image', 'rho-bench:0.5.16');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = retallyDir
   ? path.resolve(researchRoot, retallyDir)
@@ -178,13 +194,13 @@ function binomialTwoSidedP(k, n) {
 }
 
 async function prepareScenarioStaging(clusterId, scenarioId, stagingDir, goldDir) {
-  const cluster = getClusterSpec(clusterId);
+  const cluster = activeGetCluster(clusterId);
   const sc = cluster.scenarios[scenarioId];
   await fs.mkdir(stagingDir, { recursive: true, mode: 0o700 });
   await fs.mkdir(goldDir, { recursive: true, mode: 0o700 });
 
   const snapshotDir = path.join(stagingDir, 'snapshot');
-  const { versionHistoryForRegistration, baselineHashes } = await materializeClusterSnapshot(
+  const { versionHistoryForRegistration, baselineHashes } = await activeMaterialize(
     snapshotDir,
     clusterId,
     scenarioId
@@ -216,7 +232,7 @@ async function prepareScenarioStaging(clusterId, scenarioId, stagingDir, goldDir
 }
 
 async function gradeRevisabilityContainerized(runDir, goldDir, imageMeta) {
-  const fixturesPath = path.join(here, 'revisability-fixtures.mjs');
+  const fixturesPath = path.join(here, activeFixturesFile);
   const targetProject = path.join(runDir, 'project');
   const gradeArgs = [
     'run', '--rm',
@@ -637,7 +653,7 @@ async function main() {
   const swapScratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-rev-swap-'));
   let swapVerification;
   try {
-    swapVerification = await runSwapAndSpoofVerification(swapScratch);
+    swapVerification = await activeVerifySwap(swapScratch);
   } finally {
     await fs.rm(swapScratch, { recursive: true, force: true });
   }
@@ -661,7 +677,7 @@ async function main() {
   await fs.mkdir(outDir, { recursive: true, mode: 0o700 });
 
   const cells = [];
-  for (const cluster of REVISABILITY_CLUSTERS) {
+  for (const cluster of activeClusters) {
     for (const scId of Object.keys(cluster.scenarios)) {
       if (!requestedScenarios.includes(scId)) continue;
       const sc = cluster.scenarios[scId];
@@ -686,6 +702,7 @@ async function main() {
 
   const manifest = {
     protocol: 'rho-internal-revisability-v2',
+    tier,
     claimIds: ['rho-candidate-006', 'rho-candidate-008'],
     generatedAt: new Date().toISOString(),
     image: imageMeta,

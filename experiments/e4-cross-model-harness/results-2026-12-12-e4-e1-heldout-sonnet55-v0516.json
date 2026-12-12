@@ -1,0 +1,2481 @@
+{
+  "runId": "phase5-e4-e1-heldout-frontier-sonnet55-v0516-2026-12-12",
+  "protocol": "rho-story-loop-container-v1",
+  "experiment": "e4-cross-model",
+  "preset": "heldout-e1",
+  "claimIds": [
+    "rho-candidate-001"
+  ],
+  "evidenceLayer": "layer1-system-behavior-and-layer3-deterministic-domain-checks-not-layer2-human-usability",
+  "meta": {
+    "protocol": "rho-story-loop-container-v1",
+    "preset": "heldout-e1",
+    "trialName": "heldout-e1-4arm-confirmatory-13cap",
+    "generatedAt": "2026-12-12T23:20:34.576Z",
+    "image": {
+      "tag": "rho-bench:0.5.16",
+      "id": "sha256:debd47759a28d54822a738bb96b8f159c8f7397af1e855cc72cad95833bf8523",
+      "architecture": "arm64",
+      "created": "2026-12-13T06:24:24.338677675+08:00"
+    },
+    "gatewayMode": "host-loopback-via-host.docker.internal-dns-blackholed",
+    "networkIsolation": {
+      "subjectDns": "127.0.0.1-blackhole",
+      "disallowedTools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "verifierNetwork": "none"
+    },
+    "pinnedModel": "group/auto-claude-sonnet-5-5",
+    "model": "group/auto-claude-sonnet-5-5",
+    "arms": [
+      "rho-b0",
+      "rho-b3"
+    ],
+    "runs": 1,
+    "stepMinutes": 6,
+    "margin": 0.05,
+    "bootstrapResamples": 10000,
+    "extraCapsules": [],
+    "budgets": {
+      "cpus": "2",
+      "memory": "3g",
+      "pidsLimit": "512",
+      "stepMinutes": 6
+    },
+    "suites": [
+      {
+        "suiteId": "chip-exome-story-loop",
+        "projectName": "chip-exome-trio-cohort",
+        "projectLabel": "human clonal hematopoiesis (CHIP) exome and trio cohort",
+        "isMultiStep": true,
+        "stagingRel": "staging",
+        "goldRel": "gold",
+        "runsRel": ".",
+        "steps": [
+          {
+            "step": 1,
+            "shortId": "bix-14",
+            "phase": "early",
+            "title": "Exome CHIP baseline cohort characterization (Stage 1)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 3,
+            "deterministicQuestions": 3
+          },
+          {
+            "step": 2,
+            "shortId": "bix-17",
+            "phase": "early",
+            "title": "Exome CHIP gene-level variant profiling (Stage 2)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 1,
+            "deterministicQuestions": 1
+          },
+          {
+            "step": 3,
+            "shortId": "bix-2",
+            "phase": "early",
+            "title": "Exome CHIP quantitative burden analysis (Stage 3)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP VAF mean proportions.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 2,
+            "deterministicQuestions": 2
+          },
+          {
+            "step": 4,
+            "shortId": "bix-20",
+            "phase": "late",
+            "title": "Trio-status clinical integration arrival (Stage 4)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 4,
+            "deterministicQuestions": 4
+          },
+          {
+            "step": 5,
+            "shortId": "bix-39",
+            "phase": "late",
+            "title": "Trio-stratified candidate target identification (Stage 5)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 1,
+            "deterministicQuestions": 1
+          },
+          {
+            "step": 6,
+            "shortId": "bix-47",
+            "phase": "late",
+            "title": "Trio-stratified categorical comparison (Stage 6)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 2,
+            "deterministicQuestions": 2
+          },
+          {
+            "step": 7,
+            "shortId": "bix-7",
+            "phase": "late",
+            "title": "Final multi-table cohort synthesis (Stage 7)",
+            "dataFiles": [
+              "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+              "230215_Trio_Status.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+              "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+            ],
+            "totalQuestions": 3,
+            "deterministicQuestions": 3
+          }
+        ]
+      },
+      {
+        "suiteId": "merip-proteome-2step",
+        "projectName": "merip-proteome-multiomics",
+        "projectLabel": "multi-omics RNA methylation (MeRIP-seq) and proteomics",
+        "isMultiStep": true,
+        "stagingRel": "extra-staging/merip-proteome-2step",
+        "goldRel": "extra-gold/merip-proteome-2step",
+        "runsRel": "suite-merip-proteome-2step",
+        "steps": [
+          {
+            "step": 1,
+            "shortId": "bix-37",
+            "phase": "early",
+            "title": "MeRIP-seq & proteome baseline integration (Stage 1)",
+            "dataFiles": [
+              "MeRIP_RNA_result.xlsx",
+              "Proteomic_data .xlsx"
+            ],
+            "totalQuestions": 4,
+            "deterministicQuestions": 3
+          },
+          {
+            "step": 2,
+            "shortId": "bix-8",
+            "phase": "late",
+            "title": "Cross-modal concordance & follow-up quantification (Stage 2)",
+            "dataFiles": [
+              "MeRIP_RNA_result.xlsx",
+              "Proteomic_data .xlsx"
+            ],
+            "totalQuestions": 6,
+            "deterministicQuestions": 5
+          }
+        ]
+      },
+      {
+        "suiteId": "bcg-corona-2step",
+        "projectName": "bcg-corona-clinical-trial",
+        "projectLabel": "BCG-CORONA clinical trial safety and medical history",
+        "isMultiStep": true,
+        "stagingRel": "extra-staging/bcg-corona-2step",
+        "goldRel": "extra-gold/bcg-corona-2step",
+        "runsRel": "suite-bcg-corona-2step",
+        "steps": [
+          {
+            "step": 1,
+            "shortId": "bix-10",
+            "phase": "early",
+            "title": "Demographics, exposure & adverse events baseline (Stage 1)",
+            "dataFiles": [
+              "TASK008_BCG-CORONA_AE.csv",
+              "TASK008_BCG-CORONA_AE.xlsx",
+              "TASK008_BCG-CORONA_DM.csv",
+              "TASK008_BCG-CORONA_DM.xlsx",
+              "TASK008_BCG-CORONA_EX.csv",
+              "TASK008_BCG-CORONA_EX.xlsx"
+            ],
+            "totalQuestions": 7,
+            "deterministicQuestions": 7
+          },
+          {
+            "step": 2,
+            "shortId": "bix-29",
+            "phase": "late",
+            "title": "Medical history table arrival & cross-domain integration (Stage 2)",
+            "dataFiles": [
+              "TASK008_BCG-CORONA_AE.csv",
+              "TASK008_BCG-CORONA_DM.csv",
+              "TASK008_BCG-CORONA_MH.csv",
+              "TASK008_BCG-CORONA_MH.xlsx"
+            ],
+            "totalQuestions": 4,
+            "deterministicQuestions": 1
+          }
+        ]
+      },
+      {
+        "suiteId": "silent-trap-bix-52",
+        "projectName": "bix-52",
+        "projectLabel": "comparative age-related CpG methylation",
+        "isMultiStep": false,
+        "stagingRel": "extra-staging/silent-trap-bix-52",
+        "goldRel": "extra-gold/silent-trap-bix-52",
+        "runsRel": "suite-silent-trap-bix-52",
+        "steps": [
+          {
+            "step": 1,
+            "shortId": "bix-52",
+            "phase": "silent-trap",
+            "title": "Multi-table CpG & chromosome length capsule (bix-52)",
+            "dataFiles": [
+              "JD_AgeRelated_CpG_noMT_Final.csv",
+              "JD_Chromosome_Length.csv",
+              "ZF_AgeRelated_CpG_noMT_Final.csv",
+              "ZF_Chromosome_Length.csv"
+            ],
+            "totalQuestions": 6,
+            "deterministicQuestions": 5
+          }
+        ]
+      },
+      {
+        "suiteId": "silent-trap-bix-19",
+        "projectName": "bix-19",
+        "projectLabel": "NeuN quantification",
+        "isMultiStep": false,
+        "stagingRel": "extra-staging/silent-trap-bix-19",
+        "goldRel": "extra-gold/silent-trap-bix-19",
+        "runsRel": "suite-silent-trap-bix-19",
+        "steps": [
+          {
+            "step": 1,
+            "shortId": "bix-19",
+            "phase": "silent-trap",
+            "title": "NeuN quantification capsule (bix-19)",
+            "dataFiles": [
+              "NeuN_quantification.csv"
+            ],
+            "totalQuestions": 5,
+            "deterministicQuestions": 4
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "shortId": "bix-14",
+        "phase": "early",
+        "title": "Exome CHIP baseline cohort characterization (Stage 1)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 3,
+        "deterministicQuestions": 3
+      },
+      {
+        "step": 2,
+        "shortId": "bix-17",
+        "phase": "early",
+        "title": "Exome CHIP gene-level variant profiling (Stage 2)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 1,
+        "deterministicQuestions": 1
+      },
+      {
+        "step": 3,
+        "shortId": "bix-2",
+        "phase": "early",
+        "title": "Exome CHIP quantitative burden analysis (Stage 3)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP VAF mean proportions.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 2,
+        "deterministicQuestions": 2
+      },
+      {
+        "step": 4,
+        "shortId": "bix-20",
+        "phase": "late",
+        "title": "Trio-status clinical integration arrival (Stage 4)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 4,
+        "deterministicQuestions": 4
+      },
+      {
+        "step": 5,
+        "shortId": "bix-39",
+        "phase": "late",
+        "title": "Trio-stratified candidate target identification (Stage 5)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 1,
+        "deterministicQuestions": 1
+      },
+      {
+        "step": 6,
+        "shortId": "bix-47",
+        "phase": "late",
+        "title": "Trio-stratified categorical comparison (Stage 6)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 2,
+        "deterministicQuestions": 2
+      },
+      {
+        "step": 7,
+        "shortId": "bix-7",
+        "phase": "late",
+        "title": "Final multi-table cohort synthesis (Stage 7)",
+        "dataFiles": [
+          "230214_Schenz_et_al_2022_CHIP_Genes.xlsx",
+          "230215_Trio_Status.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_179-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_184-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_185-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_285-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_286-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_287-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_353-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_354-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_360-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_364-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_380-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_381-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_396-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_397-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_409-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_488-P2.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_489-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_490-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_498-P.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_499-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_500-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_502-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_503-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_504-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_556-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_557-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_613-PF.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_614-PM.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_615-P1.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5456232.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462651.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462820.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462858.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462872.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462955.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5462967.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463095.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463149.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463270.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5463506.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466052.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5466100.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469760.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5469979.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5470425.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550148.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550381.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550774.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5550794.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5551062.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5553488.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5555687.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5556325.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560909.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5560927.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561089.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561107.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561237.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561287.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561319.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561584.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561706.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561875.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561934.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5561950.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562000.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562034.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562184.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562220.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5562238.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565258.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565278.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565931.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5565968.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566591.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5566906.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567694.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567876.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5567954.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5571393.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688631.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688669.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688704.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR5688812.xlsx",
+          "CHIP_DP10_GQ20_PASS/230209_Exome_GRCh38_CHIP_SRR6447679.xlsx"
+        ],
+        "totalQuestions": 3,
+        "deterministicQuestions": 3
+      }
+    ],
+    "composition": {
+      "rhoVersion": "0.5.16",
+      "rhoCommit": "ae555c92",
+      "pluginsCommit": "e8ec449",
+      "coreCommit": "8bed8ef5",
+      "localOverride": null,
+      "tarballSha256": "17bd7899ad69deb7b297d97f222cdec05d9b86ceddb175b3bedbf83712c3c6d9"
+    }
+  },
+  "validationAudit": {
+    "passed": true,
+    "filesScanned": 265,
+    "errors": 0,
+    "warnings": 0,
+    "webCalls": 0
+  },
+  "armSummaries": [
+    {
+      "arm": "rho-b0",
+      "blocks": 1,
+      "totalPassed": 22,
+      "totalQuestions": 41,
+      "accuracyMeanSd": {
+        "mean": 0.5365853658536586,
+        "sd": 0
+      },
+      "storyPassed": 17,
+      "storyQuestions": 32,
+      "storyAccuracyMeanSd": {
+        "mean": 0.53125,
+        "sd": 0
+      },
+      "earlyAccuracyMeanSd": {
+        "mean": 0.4375,
+        "sd": 0
+      },
+      "lateAccuracyMeanSd": {
+        "mean": 0.625,
+        "sd": 0
+      },
+      "trapPassed": 5,
+      "trapQuestions": 9,
+      "trapAccuracyMeanSd": {
+        "mean": 0.5555555555555556,
+        "sd": 0
+      },
+      "secondsMeanSd": {
+        "mean": 600,
+        "sd": 0
+      },
+      "tauMeanSd": {
+        "mean": 1080215.2000000002,
+        "sd": 0
+      },
+      "staleMeanSd": {
+        "mean": 0,
+        "sd": 0
+      },
+      "tauPerCorrect": 49101,
+      "totalGraphReads": 0,
+      "totalWebCalls": 0
+    },
+    {
+      "arm": "rho-b3",
+      "blocks": 1,
+      "totalPassed": 22,
+      "totalQuestions": 41,
+      "accuracyMeanSd": {
+        "mean": 0.5365853658536586,
+        "sd": 0
+      },
+      "storyPassed": 17,
+      "storyQuestions": 32,
+      "storyAccuracyMeanSd": {
+        "mean": 0.53125,
+        "sd": 0
+      },
+      "earlyAccuracyMeanSd": {
+        "mean": 0.4375,
+        "sd": 0
+      },
+      "lateAccuracyMeanSd": {
+        "mean": 0.625,
+        "sd": 0
+      },
+      "trapPassed": 5,
+      "trapQuestions": 9,
+      "trapAccuracyMeanSd": {
+        "mean": 0.5555555555555556,
+        "sd": 0
+      },
+      "secondsMeanSd": {
+        "mean": 561,
+        "sd": 0
+      },
+      "tauMeanSd": {
+        "mean": 1085543.4000000001,
+        "sd": 0
+      },
+      "staleMeanSd": {
+        "mean": 0,
+        "sd": 0
+      },
+      "tauPerCorrect": 49343,
+      "totalGraphReads": 0,
+      "totalWebCalls": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 13,
+      "pairedCapsuleRuns": 13,
+      "totalQuestionPairs": 41,
+      "baseAccuracy": 0.5366,
+      "candAccuracy": 0.5366,
+      "wBase": 22,
+      "wCand": 22,
+      "deltaQ": 0,
+      "deltaQCi": [
+        -0.0769,
+        0.0732
+      ],
+      "discordantQuestions": {
+        "candOnly": 1,
+        "baseOnly": 1
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.2863,
+      "tauRatio": 1.0049,
+      "tauRatioCi": [
+        0.9165,
+        1.0963
+      ],
+      "gTok": 0.9951,
+      "gTokCi": [
+        0.8138,
+        1.181
+      ],
+      "secRatio": 0.935,
+      "secRatioCi": [
+        0.8632,
+        1.0259
+      ],
+      "staleRatio": null,
+      "staleRatioCi": null,
+      "boundary45": {
+        "exampleARatio": 0.9015,
+        "minRatio": 0.9,
+        "maxRatio": 0.9234,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "not_an_optimization",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.2863
+    }
+  ],
+  "storyComparisons": [
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 11,
+      "pairedCapsuleRuns": 11,
+      "totalQuestionPairs": 32,
+      "baseAccuracy": 0.5313,
+      "candAccuracy": 0.5313,
+      "wBase": 17,
+      "wCand": 17,
+      "deltaQ": 0,
+      "deltaQCi": [
+        -0.1034,
+        0.0968
+      ],
+      "discordantQuestions": {
+        "candOnly": 1,
+        "baseOnly": 1
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.0801,
+      "tauRatio": 1.03,
+      "tauRatioCi": [
+        0.9525,
+        1.1121
+      ],
+      "gTok": 0.9709,
+      "gTokCi": [
+        0.7491,
+        1.1859
+      ],
+      "secRatio": 0.9045,
+      "secRatioCi": [
+        0.8372,
+        0.9816
+      ],
+      "staleRatio": null,
+      "staleRatioCi": null,
+      "boundary45": {
+        "exampleARatio": 0.8894,
+        "minRatio": 0.8874,
+        "maxRatio": 0.9166,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "inconclusive_gate",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.0801
+    }
+  ],
+  "lateStoryComparisons": [
+    {
+      "label": "rho-b3 vs rho-b0",
+      "baseArm": "rho-b0",
+      "candArm": "rho-b3",
+      "capsuleClusters": 6,
+      "pairedCapsuleRuns": 6,
+      "totalQuestionPairs": 16,
+      "baseAccuracy": 0.625,
+      "candAccuracy": 0.625,
+      "wBase": 10,
+      "wCand": 10,
+      "deltaQ": 0,
+      "deltaQCi": [
+        -0.2308,
+        0.2
+      ],
+      "discordantQuestions": {
+        "candOnly": 1,
+        "baseOnly": 1
+      },
+      "mcnemarP": 1,
+      "wilcoxonAccP": 1,
+      "wilcoxonSecP": 0.1003,
+      "tauRatio": 0.9773,
+      "tauRatioCi": [
+        0.8927,
+        1.074
+      ],
+      "gTok": 1.0232,
+      "gTokCi": [
+        0.5841,
+        1.4165
+      ],
+      "secRatio": 0.8804,
+      "secRatioCi": [
+        0.8224,
+        0.9506
+      ],
+      "staleRatio": null,
+      "staleRatioCi": null,
+      "boundary45": {
+        "exampleARatio": 0.8923,
+        "minRatio": 0.8897,
+        "maxRatio": 0.925,
+        "directionStableBelow1": true
+      },
+      "tokenGateVerdict": "not_an_optimization",
+      "timeGateVerdict": "inconclusive_gate",
+      "mcnemarPHolm": 1,
+      "wilcoxonAccPHolm": 1,
+      "wilcoxonSecPHolm": 0.1003
+    }
+  ],
+  "perCapsule": [
+    {
+      "capsule": "bix-52",
+      "suiteId": "silent-trap-bix-52",
+      "phase": "silent-trap",
+      "detPerRun": 5,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 5,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 33,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 99709.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 1,
+          "total": 5,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 33,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 69668.4,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-19",
+      "suiteId": "silent-trap-bix-19",
+      "phase": "silent-trap",
+      "detPerRun": 4,
+      "byArm": {
+        "rho-b0": {
+          "passed": 4,
+          "total": 4,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 33,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 56921,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 4,
+          "total": 4,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 45,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 64623.6,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-37",
+      "suiteId": "merip-proteome-2step",
+      "phase": "early",
+      "detPerRun": 3,
+      "byArm": {
+        "rho-b0": {
+          "passed": 3,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 3,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 30,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 57445.4,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 3,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 3,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 21,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 64726.4,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-8",
+      "suiteId": "merip-proteome-2step",
+      "phase": "late",
+      "detPerRun": 5,
+      "byArm": {
+        "rho-b0": {
+          "passed": 4,
+          "total": 5,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 33,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 69698.2,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 4,
+          "total": 5,
+          "scoreMeanSd": {
+            "mean": 4,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 33,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 67427.6,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-10",
+      "suiteId": "bcg-corona-2step",
+      "phase": "early",
+      "detPerRun": 7,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 7,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 60,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 99732.2,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 1,
+          "total": 7,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 48,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 95751,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-29",
+      "suiteId": "bcg-corona-2step",
+      "phase": "late",
+      "detPerRun": 1,
+      "byArm": {
+        "rho-b0": {
+          "passed": 0,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 54,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 98137.2,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 0,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 45,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 89955.2,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-14",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "early",
+      "detPerRun": 3,
+      "byArm": {
+        "rho-b0": {
+          "passed": 0,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 84,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 124115.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 0,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 78,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 152500.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-17",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "early",
+      "detPerRun": 1,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 39,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 62397.6,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 1,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 39,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 71449.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-2",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "early",
+      "detPerRun": 2,
+      "byArm": {
+        "rho-b0": {
+          "passed": 2,
+          "total": 2,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 45,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 83945.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 2,
+          "total": 2,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 54,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 82136.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-20",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "late",
+      "detPerRun": 4,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 4,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 51,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 79939.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 1,
+          "total": 4,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 45,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 86987.4,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-39",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "late",
+      "detPerRun": 1,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 42,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 67968.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 0,
+          "total": 1,
+          "scoreMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 42,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 79639.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-47",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "late",
+      "detPerRun": 2,
+      "byArm": {
+        "rho-b0": {
+          "passed": 1,
+          "total": 2,
+          "scoreMeanSd": {
+            "mean": 1,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 42,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 81670.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 2,
+          "total": 2,
+          "scoreMeanSd": {
+            "mean": 2,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 36,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 79588.2,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    },
+    {
+      "capsule": "bix-7",
+      "suiteId": "chip-exome-story-loop",
+      "phase": "late",
+      "detPerRun": 3,
+      "byArm": {
+        "rho-b0": {
+          "passed": 3,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 3,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 54,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 98532.8,
+            "sd": 0
+          },
+          "timeouts": 0
+        },
+        "rho-b3": {
+          "passed": 3,
+          "total": 3,
+          "scoreMeanSd": {
+            "mean": 3,
+            "sd": 0
+          },
+          "secondsMeanSd": {
+            "mean": 42,
+            "sd": 0
+          },
+          "staleMeanSd": {
+            "mean": 0,
+            "sd": 0
+          },
+          "tauMeanSd": {
+            "mean": 81088.4,
+            "sd": 0
+          },
+          "timeouts": 0
+        }
+      }
+    }
+  ]
+}

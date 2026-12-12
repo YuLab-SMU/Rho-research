@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "trialSlug": "2026-12-12-phase5-e4-he-e2-frontier-sonnet55-v0516",
+  "observedAt": "2026-12-12T23:09:52.286Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.16",
+  "imageTag": "rho-bench:0.5.16",
+  "pinnedModel": "group/auto-claude-sonnet-5-5",
+  "totalContainers": 24,
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 10,
+      "total": 12,
+      "accuracyPct": 83.3,
+      "meanSeconds": 40,
+      "meanWeightedTokens": 89216,
+      "meanUncachedInput": 38788,
+      "meanCachedInput": 205664,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 57,
+      "maxNotesBytes": 1832,
+      "notesFullReads": 0,
+      "internalScrapes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 10,
+      "total": 12,
+      "accuracyPct": 83.3,
+      "meanSeconds": 36,
+      "meanWeightedTokens": 78503,
+      "meanUncachedInput": 33644,
+      "meanCachedInput": 184094,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 52,
+      "maxNotesBytes": 0,
+      "notesFullReads": 0,
+      "internalScrapes": 0
+    }
+  ],
+  "defects": [],
+  "llmSynthesis": null
+}

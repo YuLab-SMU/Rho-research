@@ -13,24 +13,24 @@
       "targetVersion": "0.5.16"
     },
     "RHO-DEF-003": {
-      "status": "open",
-      "ownerRepo": "Rho",
-      "targetVersion": "0.5.16"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "ownerRepo": "Rho"
     },
     "RHO-DEF-004": {
-      "status": "open",
-      "ownerRepo": "Rho",
-      "targetVersion": "0.5.16"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "ownerRepo": "Rho"
     },
     "RHO-DEF-005": {
-      "status": "open",
-      "ownerRepo": "Rho",
-      "targetVersion": "0.5.16"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "ownerRepo": "Rho"
     },
     "RHO-DEF-006": {
-      "status": "open",
-      "ownerRepo": "Rho",
-      "targetVersion": "0.5.16"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "ownerRepo": "Rho"
     },
     "RHO-DEF-007": {
       "status": "open",

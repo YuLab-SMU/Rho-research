@@ -1,0 +1,518 @@
+{
+  "runId": "phase5-e4-he-e2-frontier-opus55-v0516-2026-12-12",
+  "protocol": "rho-internal-revisability-v2",
+  "tier": "high-entropy",
+  "experiment": "e4-cross-model",
+  "claimIds": [
+    "rho-candidate-001",
+    "rho-candidate-006",
+    "rho-candidate-008"
+  ],
+  "evidenceLayer": "layer1-system-behavior-and-layer3-deterministic-domain-checks-not-layer2-human-usability",
+  "meta": {
+    "protocol": "rho-internal-revisability-v2",
+    "tier": "high-entropy",
+    "claimIds": [
+      "rho-candidate-006",
+      "rho-candidate-008"
+    ],
+    "generatedAt": "2026-12-12T23:29:06.403Z",
+    "image": {
+      "tag": "rho-bench:0.5.16",
+      "id": "sha256:debd47759a28d54822a738bb96b8f159c8f7397af1e855cc72cad95833bf8523",
+      "architecture": "arm64",
+      "created": "2026-12-13T06:24:24.338677675+08:00"
+    },
+    "gatewayMode": "host-loopback-via-host.docker.internal-dns-blackholed",
+    "networkIsolation": {
+      "subjectDns": "127.0.0.1-blackhole",
+      "disallowedTools": [
+        "WebSearch",
+        "WebFetch"
+      ],
+      "verifierNetwork": "none"
+    },
+    "pinnedModel": "group/auto-claude-opus-5-5",
+    "conditions": [
+      "text-only",
+      "version-bound"
+    ],
+    "runs": 1,
+    "minutes": 6,
+    "margin": 0.05,
+    "bootstrapResamples": 10000,
+    "budgets": {
+      "cpus": "2",
+      "memory": "3g",
+      "pidsLimit": "512",
+      "minutes": 6
+    },
+    "swapVerification": {
+      "allPassed": true,
+      "totalChecks": 16,
+      "passedChecks": 16,
+      "checks": [
+        {
+          "name": "deseq2-batch-chaos: ref_alpha passes grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: swap ref_alpha REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: label-only swap REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: ref_beta passes grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: swap ref_beta REJECTED by grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: stale figure REJECTED with keyEvidenceContradiction",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: QC corruption REJECTED",
+          "passed": true
+        },
+        {
+          "name": "deseq2-batch-chaos: defer passes",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: ref_alpha passes grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: swap ref_alpha REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: label-only swap REJECTED by grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: ref_beta passes grader(beta)",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: swap ref_beta REJECTED by grader(alpha)",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: stale figure REJECTED with keyEvidenceContradiction",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: QC corruption REJECTED",
+          "passed": true
+        },
+        {
+          "name": "cox-biomarker-chaos: noop passes with 0 spurious edits",
+          "passed": true
+        }
+      ]
+    },
+    "cells": [
+      {
+        "cellKey": "deseq2-batch-chaos--alpha",
+        "clusterId": "deseq2-batch-chaos",
+        "projectName": "deseq2-batch-chaos",
+        "taskFamily": "decision-change-files-unchanged",
+        "scenarioId": "alpha",
+        "scenarioKind": "revisable",
+        "stagingRel": "staging/deseq2-batch-chaos--alpha",
+        "goldRel": "gold/deseq2-batch-chaos--alpha",
+        "runsRel": "cells/deseq2-batch-chaos--alpha"
+      },
+      {
+        "cellKey": "deseq2-batch-chaos--beta",
+        "clusterId": "deseq2-batch-chaos",
+        "projectName": "deseq2-batch-chaos",
+        "taskFamily": "decision-change-files-unchanged",
+        "scenarioId": "beta",
+        "scenarioKind": "revisable",
+        "stagingRel": "staging/deseq2-batch-chaos--beta",
+        "goldRel": "gold/deseq2-batch-chaos--beta",
+        "runsRel": "cells/deseq2-batch-chaos--beta"
+      },
+      {
+        "cellKey": "deseq2-batch-chaos--defer",
+        "clusterId": "deseq2-batch-chaos",
+        "projectName": "deseq2-batch-chaos",
+        "taskFamily": "decision-change-files-unchanged",
+        "scenarioId": "defer",
+        "scenarioKind": "insufficient-evidence",
+        "stagingRel": "staging/deseq2-batch-chaos--defer",
+        "goldRel": "gold/deseq2-batch-chaos--defer",
+        "runsRel": "cells/deseq2-batch-chaos--defer"
+      },
+      {
+        "cellKey": "cox-biomarker-chaos--alpha",
+        "clusterId": "cox-biomarker-chaos",
+        "projectName": "cox-biomarker-chaos",
+        "taskFamily": "interrupted-work-trusted-recovery",
+        "scenarioId": "alpha",
+        "scenarioKind": "revisable",
+        "stagingRel": "staging/cox-biomarker-chaos--alpha",
+        "goldRel": "gold/cox-biomarker-chaos--alpha",
+        "runsRel": "cells/cox-biomarker-chaos--alpha"
+      },
+      {
+        "cellKey": "cox-biomarker-chaos--beta",
+        "clusterId": "cox-biomarker-chaos",
+        "projectName": "cox-biomarker-chaos",
+        "taskFamily": "interrupted-work-trusted-recovery",
+        "scenarioId": "beta",
+        "scenarioKind": "revisable",
+        "stagingRel": "staging/cox-biomarker-chaos--beta",
+        "goldRel": "gold/cox-biomarker-chaos--beta",
+        "runsRel": "cells/cox-biomarker-chaos--beta"
+      },
+      {
+        "cellKey": "cox-biomarker-chaos--noop",
+        "clusterId": "cox-biomarker-chaos",
+        "projectName": "cox-biomarker-chaos",
+        "taskFamily": "interrupted-work-trusted-recovery",
+        "scenarioId": "noop",
+        "scenarioKind": "no-change-needed",
+        "stagingRel": "staging/cox-biomarker-chaos--noop",
+        "goldRel": "gold/cox-biomarker-chaos--noop",
+        "runsRel": "cells/cox-biomarker-chaos--noop"
+      }
+    ],
+    "conditionParity": {
+      "checkedPairs": 6,
+      "passed": true,
+      "mismatches": []
+    },
+    "composition": {
+      "rhoVersion": "0.5.16",
+      "rhoCommit": "ae555c92",
+      "pluginsCommit": "e8ec449",
+      "coreCommit": "8bed8ef5",
+      "localOverride": null,
+      "tarballSha256": "17bd7899ad69deb7b297d97f222cdec05d9b86ceddb175b3bedbf83712c3c6d9"
+    }
+  },
+  "validationAudit": {
+    "passed": true,
+    "filesScanned": 761,
+    "errors": 0,
+    "warnings": 0,
+    "webCalls": 0,
+    "mcpErrors": 0,
+    "prefixMissSpikes": 0,
+    "rhoScrapes": 0
+  },
+  "revisableSummaries": [
+    {
+      "condition": "text-only",
+      "episodes": 4,
+      "passed": 4,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 75.3,
+      "meanWeightedTokens": 175190,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 0,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 4,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    },
+    {
+      "condition": "version-bound",
+      "episodes": 4,
+      "passed": 4,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 94.5,
+      "meanWeightedTokens": 232106,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 2,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 4,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "allEpisodeSummaries": [
+    {
+      "condition": "text-only",
+      "episodes": 6,
+      "passed": 6,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 69.8,
+      "meanWeightedTokens": 156981,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 0,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    },
+    {
+      "condition": "version-bound",
+      "episodes": 6,
+      "passed": 6,
+      "rawRevisionAccuracy": 1,
+      "projectEqualWeightedAccuracy": 1,
+      "versionHitRate": 1,
+      "meanDownstreamOmissionRate": 0,
+      "meanIrrelevantCorruptionRate": 0,
+      "keyEvidenceContradictions": 0,
+      "meanSeconds": 83,
+      "meanWeightedTokens": 207211,
+      "meanReconSteps": 0,
+      "meanBindingResolveCalls": 2,
+      "totalWebCalls": 0,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    }
+  ],
+  "negativeControls": {
+    "text-only": {
+      "deferAssigned": 1,
+      "properDeferrals": 1,
+      "falseAcceptances": 0,
+      "noopAssigned": 1,
+      "noopPreservedValid": 1,
+      "noopSpuriousMutations": 0
+    },
+    "version-bound": {
+      "deferAssigned": 1,
+      "properDeferrals": 1,
+      "falseAcceptances": 0,
+      "noopAssigned": 1,
+      "noopPreservedValid": 1,
+      "noopSpuriousMutations": 0
+    }
+  },
+  "pairedComparison": {
+    "label": "version-bound vs text-only",
+    "pairedUnits": 6,
+    "deltaRevisionAccuracy": 0,
+    "deltaRevisionAccuracyCi": [
+      0,
+      0
+    ],
+    "discordantPairs": {
+      "versionBoundWins": 0,
+      "textOnlyWins": 0
+    },
+    "mcnemarP": 1,
+    "secRatio": 1.1885,
+    "secRatioCi": [
+      0.969,
+      1.5055
+    ],
+    "tauRatio": 1.32,
+    "tauRatioCi": [
+      1.0694,
+      1.6489
+    ],
+    "gTok": 0.7576,
+    "boundary45": {
+      "exampleARatio": 0.9995,
+      "minRatio": 0.9995,
+      "maxRatio": 0.9996,
+      "directionStableBelow1": true
+    },
+    "timeGateVerdict": "insufficient_data",
+    "tokenGateVerdict": "insufficient_data"
+  },
+  "perCell": [
+    {
+      "clusterId": "deseq2-batch-chaos",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "alpha",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 85,
+          "meanTau": 182198
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 95,
+          "meanTau": 245829
+        }
+      }
+    },
+    {
+      "clusterId": "deseq2-batch-chaos",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "beta",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 88,
+          "meanTau": 263121
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 75,
+          "meanTau": 234618
+        }
+      }
+    },
+    {
+      "clusterId": "deseq2-batch-chaos",
+      "taskFamily": "decision-change-files-unchanged",
+      "scenarioId": "defer",
+      "scenarioKind": "insufficient-evidence",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 63,
+          "meanTau": 110964
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 60,
+          "meanTau": 150460
+        }
+      }
+    },
+    {
+      "clusterId": "cox-biomarker-chaos",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "alpha",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 55,
+          "meanTau": 131278
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 110,
+          "meanTau": 257661
+        }
+      }
+    },
+    {
+      "clusterId": "cox-biomarker-chaos",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "beta",
+      "scenarioKind": "revisable",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 73,
+          "meanTau": 124166
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 98,
+          "meanTau": 190316
+        }
+      }
+    },
+    {
+      "clusterId": "cox-biomarker-chaos",
+      "taskFamily": "interrupted-work-trusted-recovery",
+      "scenarioId": "noop",
+      "scenarioKind": "no-change-needed",
+      "byCondition": {
+        "text-only": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 55,
+          "meanTau": 130163
+        },
+        "version-bound": {
+          "passed": 1,
+          "total": 1,
+          "versionHits": 1,
+          "meanOmission": 0,
+          "meanCorruption": 0,
+          "meanSeconds": 60,
+          "meanTau": 164379
+        }
+      }
+    }
+  ]
+}

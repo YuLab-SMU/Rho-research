@@ -4,6 +4,11 @@
 
 | 观察时间 (UTC) | 测试标识 (`trialSlug`) | 协议类型 | Rho 版本 | 容器数 | 触发缺陷数 | 命中缺陷编号 | 详细报告 |
 | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| `2026-12-12T23:29:06Z` | `2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516` | `revisability-v2-container` | `0.5.16` | 12 | **1** | `RHO-DEF-012` | [查看报告](runs/2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516.md) |
+| `2026-12-12T23:10:28Z` | `2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516` | `story-loop-container` | `0.5.16` | 10 | **2** | `RHO-DEF-007`, `RHO-DEF-008` | [查看报告](runs/2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516.md) |
+| `2026-12-12T23:09:52Z` | `2026-12-12-phase5-e4-he-e2-frontier-sonnet55-v0516` | `revisability-v2-container` | `0.5.16` | 24 | **0** | _none_ | [查看报告](runs/2026-12-12-phase5-e4-he-e2-frontier-sonnet55-v0516.md) |
+| `2026-12-12T23:07:16Z` | `2026-12-12-phase5-e2-high-entropy-v0516` | `revisability-v2-container` | `0.5.16` | 36 | **2** | `RHO-DEF-001`, `RHO-DEF-008` | [查看报告](runs/2026-12-12-phase5-e2-high-entropy-v0516.md) |
+| `2026-12-12T22:39:33Z` | `2026-12-12-phase5-e2-revisability-v2-v0516` | `revisability-v2-container` | `0.5.16` | 36 | **2** | `RHO-DEF-002`, `RHO-DEF-008` | [查看报告](runs/2026-12-12-phase5-e2-revisability-v2-v0516.md) |
 | `2026-12-12T15:56:30Z` | `2026-12-12-phase4-e1-heldout-5arm-r3` | `story-loop-container` | `0.5.15` | 75 | **7** | `RHO-DEF-003`, `RHO-DEF-004`, `RHO-DEF-005`, `RHO-DEF-012`, `RHO-DEF-006`, `RHO-DEF-007`, `RHO-DEF-008` | [查看报告](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) |
 | `2026-12-12T15:56:06Z` | `2026-12-12-phase4-e2-revisability-v2` | `revisability-v2-container` | `0.5.15` | 36 | **5** | `RHO-DEF-001`, `RHO-DEF-002`, `RHO-DEF-005`, `RHO-DEF-012`, `RHO-DEF-008` | [查看报告](runs/2026-12-12-phase4-e2-revisability-v2.md) |
 | `2026-12-12T11:52:59Z` | `2026-12-12-smoke-g2-airquality-0515rc4` | `m5-single-task` | `0.5.15` | 1 | **0** | _none_ | [查看报告](runs/2026-12-12-smoke-g2-airquality-0515rc4.md) |

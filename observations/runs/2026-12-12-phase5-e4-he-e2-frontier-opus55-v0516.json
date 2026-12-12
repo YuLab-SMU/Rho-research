@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "trialSlug": "2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516",
+  "observedAt": "2026-12-12T23:29:06.403Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.16",
+  "imageTag": "rho-bench:0.5.16",
+  "pinnedModel": "group/auto-claude-opus-5-5",
+  "totalContainers": 12,
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 6,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 5,
+      "total": 6,
+      "accuracyPct": 83.3,
+      "meanSeconds": 70,
+      "meanWeightedTokens": 156982,
+      "meanUncachedInput": 66506,
+      "meanCachedInput": 365340,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 32,
+      "maxNotesBytes": 2316,
+      "notesFullReads": 0,
+      "internalScrapes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 6,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 5,
+      "total": 6,
+      "accuracyPct": 83.3,
+      "meanSeconds": 83,
+      "meanWeightedTokens": 207211,
+      "meanUncachedInput": 101695,
+      "meanCachedInput": 432154,
+      "prefixMissSpikes": 0,
+      "graphReads": 6,
+      "mcpDiscoveryCalls": 6,
+      "mcpErrors": 0,
+      "kernelRuns": 0,
+      "bashCalls": 28,
+      "maxNotesBytes": 2278,
+      "notesFullReads": 0,
+      "internalScrapes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.16",
+      "occurrences": 5,
+      "affectedRunCount": 5,
+      "affectedRuns": [
+        "deseq2-batch-chaos--alpha",
+        "deseq2-batch-chaos--defer",
+        "cox-biomarker-chaos--alpha",
+        "cox-biomarker-chaos--beta",
+        "cox-biomarker-chaos--noop"
+      ],
+      "affectedArms": [],
+      "mechanism": "综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。",
+      "recommendation": "结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。",
+      "evidence": [
+        {
+          "comparator": "version-bound vs text-only",
+          "overallWeightedTokenRatio": 1.32,
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "deseq2-batch-chaos--alpha",
+              "weightedTokenRatio": 1.349,
+              "controlMeanWeightedTokens": 182198,
+              "rhoMeanWeightedTokens": 245829,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "deseq2-batch-chaos--defer",
+              "weightedTokenRatio": 1.356,
+              "controlMeanWeightedTokens": 110964,
+              "rhoMeanWeightedTokens": 150460,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--alpha",
+              "weightedTokenRatio": 1.963,
+              "controlMeanWeightedTokens": 131278,
+              "rhoMeanWeightedTokens": 257661,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--beta",
+              "weightedTokenRatio": 1.533,
+              "controlMeanWeightedTokens": 124166,
+              "rhoMeanWeightedTokens": 190316,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--noop",
+              "weightedTokenRatio": 1.263,
+              "controlMeanWeightedTokens": 130163,
+              "rhoMeanWeightedTokens": 164379,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

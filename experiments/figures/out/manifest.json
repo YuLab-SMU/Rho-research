@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-12T23:36:51.122150+00:00",
+  "generator": "experiments/figures/generate-figures.py",
+  "matplotlibVersion": "3.10.3",
+  "figures": [
+    {
+      "figure": "fig1_e1_heldout_frontier",
+      "outputs": {
+        "svg": "experiments/figures/out/fig1_e1_heldout_frontier.svg",
+        "pdf": "experiments/figures/out/fig1_e1_heldout_frontier.pdf",
+        "png": "experiments/figures/out/fig1_e1_heldout_frontier.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e1-work-graph-ablation/results-2026-12-12-phase4-heldout-e1-5arm.json",
+          "sha256": "e13ce09fd987e340f98ecbba0e956bed58432e271003292d2818b60bee36068f"
+        }
+      ]
+    },
+    {
+      "figure": "fig5_e1_causal_forest",
+      "outputs": {
+        "svg": "experiments/figures/out/fig5_e1_causal_forest.svg",
+        "pdf": "experiments/figures/out/fig5_e1_causal_forest.pdf",
+        "png": "experiments/figures/out/fig5_e1_causal_forest.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e1-work-graph-ablation/results-2026-12-12-phase4-heldout-e1-5arm.json",
+          "sha256": "e13ce09fd987e340f98ecbba0e956bed58432e271003292d2818b60bee36068f"
+        }
+      ]
+    },
+    {
+      "figure": "fig7_e2_revisability_overview",
+      "outputs": {
+        "svg": "experiments/figures/out/fig7_e2_revisability_overview.svg",
+        "pdf": "experiments/figures/out/fig7_e2_revisability_overview.pdf",
+        "png": "experiments/figures/out/fig7_e2_revisability_overview.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-v2.json",
+          "sha256": "6ca22306bed6ac278269ab5d66bf45046e36e8279e09220be412468184b6af81"
+        },
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-v2-v0516.json",
+          "sha256": "ad286f8c0ec239bfecb7908ac8a582d9c972e083a8caca5c96085e251c30afe7"
+        },
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-high-entropy-v0516.json",
+          "sha256": "41aee76a010255bb1a16f6988618c8a7f8106e474e8bab32529b4b9d33e8b231"
+        }
+      ]
+    },
+    {
+      "figure": "fig8_e3_fault_recovery",
+      "outputs": {
+        "svg": "experiments/figures/out/fig8_e3_fault_recovery.svg",
+        "pdf": "experiments/figures/out/fig8_e3_fault_recovery.pdf",
+        "png": "experiments/figures/out/fig8_e3_fault_recovery.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e3-fault-recovery/results-2026-12-12-e3-fault-matrix-v0516.json",
+          "sha256": "ca53a03a18f46bc0c111346878ac3d062d6dc97d0fc6beb1a302dc27fa96cbec"
+        }
+      ]
+    },
+    {
+      "figure": "fig8b_e4_cross_model_persistence",
+      "outputs": {
+        "svg": "experiments/figures/out/fig8b_e4_cross_model_persistence.svg",
+        "pdf": "experiments/figures/out/fig8b_e4_cross_model_persistence.pdf",
+        "png": "experiments/figures/out/fig8b_e4_cross_model_persistence.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-high-entropy-v0516.json",
+          "sha256": "41aee76a010255bb1a16f6988618c8a7f8106e474e8bab32529b4b9d33e8b231"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-he-e2-sonnet55-v0516.json",
+          "sha256": "f45b7bbf866179c421beacd4579e1910b822cd37581139cdf678abe1c1db3be3"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-he-e2-opus55-v0516.json",
+          "sha256": "e9906518bde8c708d4846ffefa9ca389abf0c36624ac5488249e41e60bed5f4e"
+        }
+      ]
+    }
+  ]
+}

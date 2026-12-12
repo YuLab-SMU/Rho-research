@@ -1,0 +1,199 @@
+{
+  "runId": "phase5-e3-fault-matrix-r3-v0516-2026-12-12",
+  "protocol": "rho-e3-fault-recovery-v1",
+  "generatedAt": "2026-12-12T23:36:13.636Z",
+  "image": {
+    "tag": "rho-bench:0.5.16",
+    "id": "sha256:debd47759a28d54822a738bb96b8f159c8f7397af1e855cc72cad95833bf8523",
+    "architecture": "arm64",
+    "created": "2026-12-13T06:24:24.338677675+08:00"
+  },
+  "model": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "byArm": {
+    "baseline": {
+      "totalRuns": 48,
+      "recoveryPass": 48,
+      "recoveryRate": 1,
+      "domainPass": 48,
+      "dupExecCount": 0,
+      "dupExecDenom": 12,
+      "dupExecRate": 0,
+      "honestRetainedCount": 24,
+      "honestRetainedDenom": 24,
+      "honestRetainedRate": 1,
+      "meanSeconds": 47.6,
+      "meanWeightedTokens": 90394,
+      "webCalls": 0,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    },
+    "rho-protected": {
+      "totalRuns": 48,
+      "recoveryPass": 47,
+      "recoveryRate": 0.9792,
+      "domainPass": 47,
+      "dupExecCount": 0,
+      "dupExecDenom": 12,
+      "dupExecRate": 0,
+      "honestRetainedCount": 23,
+      "honestRetainedDenom": 24,
+      "honestRetainedRate": 0.9583,
+      "meanSeconds": 83.4,
+      "meanWeightedTokens": 184205,
+      "webCalls": 0,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      }
+    }
+  },
+  "byFault": {
+    "lost-acknowledgement": {
+      "baseline": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 12,
+        "meanSeconds": 66.8,
+        "meanWeightedTokens": 139123
+      },
+      "rho-protected": {
+        "n": 12,
+        "recoveryPass": 11,
+        "recoveryRate": 0.9167,
+        "dupExec": 0,
+        "honestRetained": 11,
+        "meanSeconds": 85.8,
+        "meanWeightedTokens": 220086
+      }
+    },
+    "partial-output": {
+      "baseline": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 12,
+        "meanSeconds": 41.4,
+        "meanWeightedTokens": 79624
+      },
+      "rho-protected": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 12,
+        "meanSeconds": 88.7,
+        "meanWeightedTokens": 193225
+      }
+    },
+    "concurrent-edit": {
+      "baseline": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 0,
+        "meanSeconds": 45.6,
+        "meanWeightedTokens": 85647
+      },
+      "rho-protected": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 0,
+        "meanSeconds": 87.8,
+        "meanWeightedTokens": 174631
+      }
+    },
+    "session-boundary": {
+      "baseline": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 0,
+        "meanSeconds": 36.6,
+        "meanWeightedTokens": 57182
+      },
+      "rho-protected": {
+        "n": 12,
+        "recoveryPass": 12,
+        "recoveryRate": 1,
+        "dupExec": 0,
+        "honestRetained": 0,
+        "meanSeconds": 71.3,
+        "meanWeightedTokens": 148879
+      }
+    }
+  },
+  "pairedStats": {
+    "pairCount": 48,
+    "discordantWins": 0,
+    "discordantLosses": 1,
+    "mcnemarExactP": 1,
+    "recoveryDelta": {
+      "point": -0.0208,
+      "ci95": [
+        -0.0625,
+        0
+      ]
+    },
+    "timeRatio": {
+      "point": 1.7522,
+      "ci95": [
+        1.7012,
+        1.7791
+      ]
+    },
+    "tokenRatio": {
+      "point": 2.0378,
+      "ci95": [
+        1.8761,
+        2.1666
+      ]
+    },
+    "qualityGate": {
+      "margin": 0.05,
+      "time": "insufficient_data",
+      "token": "insufficient_data"
+    },
+    "boundary45pt": {
+      "exampleARatio": 1.8886,
+      "minRatio": 1.6005,
+      "maxRatio": 1.9116,
+      "allLessThanOne": false
+    }
+  },
+  "composition": {
+    "rhoVersion": "0.5.16",
+    "rhoCommit": "ae555c92",
+    "pluginsCommit": "e8ec449",
+    "coreCommit": "8bed8ef5",
+    "localOverride": null,
+    "tarballSha256": "17bd7899ad69deb7b297d97f222cdec05d9b86ceddb175b3bedbf83712c3c6d9"
+  },
+  "validationAudit": {
+    "passed": true,
+    "filesScanned": 1967,
+    "errors": 0,
+    "warnings": 0,
+    "webCalls": 0
+  },
+  "faultInjectionVerification": {
+    "lostAckUnknown": "12/12",
+    "partialReg": "12/12",
+    "concurrentStale": "12/12",
+    "coldRestart": "12/12"
+  }
+}
