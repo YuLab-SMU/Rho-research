@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:36:51.122150+00:00",
+  "generatedAt": "2026-12-13T00:01:07.539758+00:00",
   "generator": "experiments/figures/generate-figures.py",
   "matplotlibVersion": "3.10.3",
   "figures": [
@@ -18,6 +18,72 @@
       ]
     },
     {
+      "figure": "fig2_context_holding_bill",
+      "outputs": {
+        "svg": "experiments/figures/out/fig2_context_holding_bill.svg",
+        "pdf": "experiments/figures/out/fig2_context_holding_bill.pdf",
+        "png": "experiments/figures/out/fig2_context_holding_bill.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/figures/sanitized-trajectory-traces.json",
+          "sha256": "65b11b8b3ae38396beb8316e0b201e0643fef1677fe06a07d2d6057b18a1e7cc"
+        },
+        {
+          "path": "experiments/e3-fault-recovery/results-2026-12-12-e3-fault-matrix-v0516.json",
+          "sha256": "ca53a03a18f46bc0c111346878ac3d062d6dc97d0fc6beb1a302dc27fa96cbec"
+        },
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-v2-v0516.json",
+          "sha256": "ad286f8c0ec239bfecb7908ac8a582d9c972e083a8caca5c96085e251c30afe7"
+        },
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-high-entropy-v0516.json",
+          "sha256": "41aee76a010255bb1a16f6988618c8a7f8106e474e8bab32529b4b9d33e8b231"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-he-e2-sonnet55-v0516.json",
+          "sha256": "f45b7bbf866179c421beacd4579e1910b822cd37581139cdf678abe1c1db3be3"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-he-e2-opus55-v0516.json",
+          "sha256": "e9906518bde8c708d4846ffefa9ca389abf0c36624ac5488249e41e60bed5f4e"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-e1-heldout-sonnet55-v0516.json",
+          "sha256": "9a85c36a140e54884e39cb49263f52ccd49426a72094444e19bbfa1a9bd686a6"
+        }
+      ]
+    },
+    {
+      "figure": "fig3_work_layers_architecture",
+      "outputs": {
+        "svg": "experiments/figures/out/fig3_work_layers_architecture.svg",
+        "pdf": "experiments/figures/out/fig3_work_layers_architecture.pdf",
+        "png": "experiments/figures/out/fig3_work_layers_architecture.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/figures/generate-figures.py",
+          "sha256": "3c7e1977a26b9d5136c730cd4b043c7ff97d7d16f0596b87e29992fe654ccd44"
+        }
+      ]
+    },
+    {
+      "figure": "fig4_trajectory_strips",
+      "outputs": {
+        "svg": "experiments/figures/out/fig4_trajectory_strips.svg",
+        "pdf": "experiments/figures/out/fig4_trajectory_strips.pdf",
+        "png": "experiments/figures/out/fig4_trajectory_strips.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/figures/sanitized-trajectory-traces.json",
+          "sha256": "65b11b8b3ae38396beb8316e0b201e0643fef1677fe06a07d2d6057b18a1e7cc"
+        }
+      ]
+    },
+    {
       "figure": "fig5_e1_causal_forest",
       "outputs": {
         "svg": "experiments/figures/out/fig5_e1_causal_forest.svg",
@@ -28,6 +94,24 @@
         {
           "path": "experiments/e1-work-graph-ablation/results-2026-12-12-phase4-heldout-e1-5arm.json",
           "sha256": "e13ce09fd987e340f98ecbba0e956bed58432e271003292d2818b60bee36068f"
+        }
+      ]
+    },
+    {
+      "figure": "fig6_dual_surface_coediting",
+      "outputs": {
+        "svg": "experiments/figures/out/fig6_dual_surface_coediting.svg",
+        "pdf": "experiments/figures/out/fig6_dual_surface_coediting.pdf",
+        "png": "experiments/figures/out/fig6_dual_surface_coediting.png"
+      },
+      "sources": [
+        {
+          "path": "experiments/e2-dual-surface-revision/results-2026-12-12-revisability-high-entropy-v0516.json",
+          "sha256": "41aee76a010255bb1a16f6988618c8a7f8106e474e8bab32529b4b9d33e8b231"
+        },
+        {
+          "path": "experiments/e4-cross-model-harness/results-2026-12-12-e4-he-e2-sonnet55-v0516.json",
+          "sha256": "f45b7bbf866179c421beacd4579e1910b822cd37581139cdf678abe1c1db3be3"
         }
       ]
     },

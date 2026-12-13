@@ -1,0 +1,2824 @@
+{
+  "description": "Sanitized per-API-turn action-class and token-length traces extracted from archived median replicates (zero prompt text, zero file paths, zero benchmark canary content; E1 stale_read tiles match authoritative harness hitStale flags 1-to-1).",
+  "selectionRule": "Median replicate by weightedTokens (tau) among the 3 paired replicates per cell (block 1 for 2-replicate Sonnet-5-5).",
+  "e1LateHandoff": {
+    "rho-b0": {
+      "suiteId": "bcg-corona-2step",
+      "step": 2,
+      "medianBlock": 2,
+      "passed": 0,
+      "total": 1,
+      "seconds": 482,
+      "weightedTokens": 604278.6,
+      "staleReadsReported": 3,
+      "staleTilesVerified": 3,
+      "graphCallsReported": 1,
+      "turns": [
+        {
+          "req": 1,
+          "cls": "explore_scan",
+          "L": 12083,
+          "U": 51,
+          "R": 12032,
+          "O": 140,
+          "cumTau": 3017.4
+        },
+        {
+          "req": 2,
+          "cls": "explore_scan",
+          "L": 13102,
+          "U": 1070,
+          "R": 12032,
+          "O": 167,
+          "cumTau": 7161.8
+        },
+        {
+          "req": 3,
+          "cls": "explore_scan",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 7161.8
+        },
+        {
+          "req": 4,
+          "cls": "stale_read",
+          "L": 16281,
+          "U": 3225,
+          "R": 13056,
+          "O": 216,
+          "cumTau": 13862.0
+        },
+        {
+          "req": 5,
+          "cls": "stale_read",
+          "L": 18672,
+          "U": 2416,
+          "R": 16256,
+          "O": 326,
+          "cumTau": 20833.2
+        },
+        {
+          "req": 6,
+          "cls": "compute_run",
+          "L": 19327,
+          "U": 703,
+          "R": 18624,
+          "O": 502,
+          "cumTau": 27269.0
+        },
+        {
+          "req": 7,
+          "cls": "compute_run",
+          "L": 20234,
+          "U": 970,
+          "R": 19264,
+          "O": 245,
+          "cumTau": 33071.8
+        },
+        {
+          "req": 8,
+          "cls": "other",
+          "L": 21634,
+          "U": 1410,
+          "R": 20224,
+          "O": 636,
+          "cumTau": 41070.6
+        },
+        {
+          "req": 9,
+          "cls": "other",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 41070.6
+        },
+        {
+          "req": 10,
+          "cls": "compute_run",
+          "L": 22357,
+          "U": 725,
+          "R": 21632,
+          "O": 164,
+          "cumTau": 46778.0
+        },
+        {
+          "req": 11,
+          "cls": "compute_run",
+          "L": 24383,
+          "U": 2047,
+          "R": 22336,
+          "O": 550,
+          "cumTau": 55492.2
+        },
+        {
+          "req": 12,
+          "cls": "stale_read",
+          "L": 25764,
+          "U": 1444,
+          "R": 24320,
+          "O": 1087,
+          "cumTau": 66148.2
+        },
+        {
+          "req": 13,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 66148.2
+        },
+        {
+          "req": 14,
+          "cls": "compute_run",
+          "L": 28710,
+          "U": 2982,
+          "R": 25728,
+          "O": 524,
+          "cumTau": 76371.8
+        },
+        {
+          "req": 15,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 76371.8
+        },
+        {
+          "req": 16,
+          "cls": "compute_run",
+          "L": 30071,
+          "U": 887,
+          "R": 29184,
+          "O": 415,
+          "cumTau": 84755.6
+        },
+        {
+          "req": 17,
+          "cls": "compute_run",
+          "L": 31059,
+          "U": 1043,
+          "R": 30016,
+          "O": 539,
+          "cumTau": 93957.8
+        },
+        {
+          "req": 18,
+          "cls": "compute_run",
+          "L": 32432,
+          "U": 1392,
+          "R": 31040,
+          "O": 172,
+          "cumTau": 102245.8
+        },
+        {
+          "req": 19,
+          "cls": "compute_run",
+          "L": 32693,
+          "U": 309,
+          "R": 32384,
+          "O": 140,
+          "cumTau": 109591.6
+        },
+        {
+          "req": 20,
+          "cls": "compute_run",
+          "L": 33719,
+          "U": 1079,
+          "R": 32640,
+          "O": 805,
+          "cumTau": 120418.6
+        },
+        {
+          "req": 21,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 120418.6
+        },
+        {
+          "req": 22,
+          "cls": "compute_run",
+          "L": 35122,
+          "U": 1458,
+          "R": 33664,
+          "O": 1175,
+          "cumTau": 133309.4
+        },
+        {
+          "req": 23,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 133309.4
+        },
+        {
+          "req": 24,
+          "cls": "explore_scan",
+          "L": 38872,
+          "U": 2584,
+          "R": 36288,
+          "O": 280,
+          "cumTau": 144271.0
+        },
+        {
+          "req": 25,
+          "cls": "compute_run",
+          "L": 39195,
+          "U": 91,
+          "R": 39104,
+          "O": 2220,
+          "cumTau": 161062.8
+        },
+        {
+          "req": 26,
+          "cls": "compute_run",
+          "L": 43034,
+          "U": 3866,
+          "R": 39168,
+          "O": 2243,
+          "cumTau": 181734.4
+        },
+        {
+          "req": 27,
+          "cls": "compute_run",
+          "L": 46436,
+          "U": 3428,
+          "R": 43008,
+          "O": 500,
+          "cumTau": 195764.0
+        },
+        {
+          "req": 28,
+          "cls": "compute_run",
+          "L": 46961,
+          "U": 561,
+          "R": 46400,
+          "O": 4337,
+          "cumTau": 222953.0
+        },
+        {
+          "req": 29,
+          "cls": "explore_scan",
+          "L": 52545,
+          "U": 5633,
+          "R": 46912,
+          "O": 2938,
+          "cumTau": 249720.4
+        },
+        {
+          "req": 30,
+          "cls": "explore_scan",
+          "L": 61455,
+          "U": 8911,
+          "R": 52544,
+          "O": 142,
+          "cumTau": 269708.2
+        },
+        {
+          "req": 31,
+          "cls": "compute_run",
+          "L": 61789,
+          "U": 349,
+          "R": 61440,
+          "O": 809,
+          "cumTau": 285581.2
+        },
+        {
+          "req": 32,
+          "cls": "compute_run",
+          "L": 63139,
+          "U": 1379,
+          "R": 61760,
+          "O": 8940,
+          "cumTau": 335072.2
+        },
+        {
+          "req": 33,
+          "cls": "compute_run",
+          "L": 72490,
+          "U": 9386,
+          "R": 63104,
+          "O": 803,
+          "cumTau": 360291.0
+        },
+        {
+          "req": 34,
+          "cls": "compute_run",
+          "L": 73569,
+          "U": 1121,
+          "R": 72448,
+          "O": 1004,
+          "cumTau": 379917.6
+        },
+        {
+          "req": 35,
+          "cls": "compute_run",
+          "L": 75019,
+          "U": 1483,
+          "R": 73536,
+          "O": 2665,
+          "cumTau": 406767.8
+        },
+        {
+          "req": 36,
+          "cls": "compute_run",
+          "L": 77941,
+          "U": 309,
+          "R": 77632,
+          "O": 450,
+          "cumTau": 424403.2
+        },
+        {
+          "req": 37,
+          "cls": "explore_scan",
+          "L": 78470,
+          "U": 582,
+          "R": 77888,
+          "O": 226,
+          "cumTau": 441466.8
+        },
+        {
+          "req": 38,
+          "cls": "compute_run",
+          "L": 83366,
+          "U": 4902,
+          "R": 78464,
+          "O": 7479,
+          "cumTau": 491977.6
+        },
+        {
+          "req": 39,
+          "cls": "compute_run",
+          "L": 91214,
+          "U": 7886,
+          "R": 83328,
+          "O": 2127,
+          "cumTau": 525037.2
+        },
+        {
+          "req": 40,
+          "cls": "edit_write",
+          "L": 93547,
+          "U": 2347,
+          "R": 91200,
+          "O": 3800,
+          "cumTau": 560824.2
+        },
+        {
+          "req": 41,
+          "cls": "edit_write",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 560824.2
+        },
+        {
+          "req": 42,
+          "cls": "edit_write",
+          "L": 97426,
+          "U": 3922,
+          "R": 93504,
+          "O": 177,
+          "cumTau": 584155.0
+        },
+        {
+          "req": 43,
+          "cls": "compute_run",
+          "L": 97674,
+          "U": 266,
+          "R": 97408,
+          "O": 94,
+          "cumTau": 604278.6
+        }
+      ]
+    },
+    "rho-b1": {
+      "suiteId": "bcg-corona-2step",
+      "step": 2,
+      "medianBlock": 3,
+      "passed": 1,
+      "total": 1,
+      "seconds": 307,
+      "weightedTokens": 562097,
+      "staleReadsReported": 3,
+      "staleTilesVerified": 3,
+      "graphCallsReported": 0,
+      "turns": [
+        {
+          "req": 1,
+          "cls": "explore_scan",
+          "L": 13316,
+          "U": 11908,
+          "R": 1408,
+          "O": 135,
+          "cumTau": 12729.6
+        },
+        {
+          "req": 2,
+          "cls": "notes_io",
+          "L": 14377,
+          "U": 1065,
+          "R": 13312,
+          "O": 211,
+          "cumTau": 17301.0
+        },
+        {
+          "req": 3,
+          "cls": "notes_io",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 17301.0
+        },
+        {
+          "req": 4,
+          "cls": "stale_read",
+          "L": 17814,
+          "U": 3478,
+          "R": 14336,
+          "O": 330,
+          "cumTau": 24966.2
+        },
+        {
+          "req": 5,
+          "cls": "compute_run",
+          "L": 19805,
+          "U": 2013,
+          "R": 17792,
+          "O": 594,
+          "cumTau": 32913.6
+        },
+        {
+          "req": 6,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 32913.6
+        },
+        {
+          "req": 7,
+          "cls": "compute_run",
+          "L": 22003,
+          "U": 1651,
+          "R": 20352,
+          "O": 478,
+          "cumTau": 40547.0
+        },
+        {
+          "req": 8,
+          "cls": "stale_read",
+          "L": 24122,
+          "U": 2170,
+          "R": 21952,
+          "O": 1458,
+          "cumTau": 52939.4
+        },
+        {
+          "req": 9,
+          "cls": "stale_read",
+          "L": 26459,
+          "U": 2395,
+          "R": 24064,
+          "O": 2587,
+          "cumTau": 70495.2
+        },
+        {
+          "req": 10,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 70495.2
+        },
+        {
+          "req": 11,
+          "cls": "explore_scan",
+          "L": 30422,
+          "U": 3990,
+          "R": 26432,
+          "O": 59,
+          "cumTau": 80007.6
+        },
+        {
+          "req": 12,
+          "cls": "compute_run",
+          "L": 30963,
+          "U": 563,
+          "R": 30400,
+          "O": 1507,
+          "cumTau": 92678.6
+        },
+        {
+          "req": 13,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 92678.6
+        },
+        {
+          "req": 14,
+          "cls": "explore_scan",
+          "L": 32945,
+          "U": 2033,
+          "R": 30912,
+          "O": 512,
+          "cumTau": 102942.0
+        },
+        {
+          "req": 15,
+          "cls": "compute_run",
+          "L": 65555,
+          "U": 32659,
+          "R": 32896,
+          "O": 278,
+          "cumTau": 143292.2
+        },
+        {
+          "req": 16,
+          "cls": "compute_run",
+          "L": 35917,
+          "U": 397,
+          "R": 35520,
+          "O": 201,
+          "cumTau": 151597.2
+        },
+        {
+          "req": 17,
+          "cls": "compute_run",
+          "L": 36536,
+          "U": 632,
+          "R": 35904,
+          "O": 2420,
+          "cumTau": 169090.0
+        },
+        {
+          "req": 18,
+          "cls": "compute_run",
+          "L": 39512,
+          "U": 3032,
+          "R": 36480,
+          "O": 2522,
+          "cumTau": 189506.0
+        },
+        {
+          "req": 19,
+          "cls": "compute_run",
+          "L": 43315,
+          "U": 3827,
+          "R": 39488,
+          "O": 3079,
+          "cumTau": 213546.6
+        },
+        {
+          "req": 20,
+          "cls": "compute_run",
+          "L": 46828,
+          "U": 3564,
+          "R": 43264,
+          "O": 868,
+          "cumTau": 229235.4
+        },
+        {
+          "req": 21,
+          "cls": "explore_scan",
+          "L": 48194,
+          "U": 1410,
+          "R": 46784,
+          "O": 202,
+          "cumTau": 240810.2
+        },
+        {
+          "req": 22,
+          "cls": "explore_scan",
+          "L": 51610,
+          "U": 3418,
+          "R": 48192,
+          "O": 223,
+          "cumTau": 254758.6
+        },
+        {
+          "req": 23,
+          "cls": "compute_run",
+          "L": 52059,
+          "U": 283,
+          "R": 51776,
+          "O": 307,
+          "cumTau": 266624.8
+        },
+        {
+          "req": 24,
+          "cls": "compute_run",
+          "L": 52535,
+          "U": 503,
+          "R": 52032,
+          "O": 4895,
+          "cumTau": 297114.2
+        },
+        {
+          "req": 25,
+          "cls": "compute_run",
+          "L": 58003,
+          "U": 5523,
+          "R": 52480,
+          "O": 2208,
+          "cumTau": 321965.2
+        },
+        {
+          "req": 26,
+          "cls": "edit_write",
+          "L": 60519,
+          "U": 2535,
+          "R": 57984,
+          "O": 2927,
+          "cumTau": 347805.0
+        },
+        {
+          "req": 27,
+          "cls": "compute_run",
+          "L": 63498,
+          "U": 3018,
+          "R": 60480,
+          "O": 91,
+          "cumTau": 363283.0
+        },
+        {
+          "req": 28,
+          "cls": "compute_run",
+          "L": 117450,
+          "U": 53962,
+          "R": 63488,
+          "O": 1019,
+          "cumTau": 434018.6
+        },
+        {
+          "req": 29,
+          "cls": "compute_run",
+          "L": 65394,
+          "U": 1138,
+          "R": 64256,
+          "O": 425,
+          "cumTau": 449707.8
+        },
+        {
+          "req": 30,
+          "cls": "compute_run",
+          "L": 65959,
+          "U": 615,
+          "R": 65344,
+          "O": 1844,
+          "cumTau": 470767.6
+        },
+        {
+          "req": 31,
+          "cls": "compute_run",
+          "L": 68403,
+          "U": 2483,
+          "R": 65920,
+          "O": 800,
+          "cumTau": 489634.6
+        },
+        {
+          "req": 32,
+          "cls": "compute_run",
+          "L": 69290,
+          "U": 938,
+          "R": 68352,
+          "O": 459,
+          "cumTau": 506079.0
+        },
+        {
+          "req": 33,
+          "cls": "notes_io",
+          "L": 69981,
+          "U": 733,
+          "R": 69248,
+          "O": 1250,
+          "cumTau": 525661.6
+        },
+        {
+          "req": 34,
+          "cls": "compute_run",
+          "L": 71301,
+          "U": 1285,
+          "R": 70016,
+          "O": 869,
+          "cumTau": 544425.8
+        },
+        {
+          "req": 35,
+          "cls": "final_reply",
+          "L": 72312,
+          "U": 1016,
+          "R": 71296,
+          "O": 599,
+          "cumTau": 562097.0
+        }
+      ]
+    },
+    "rho-b2": {
+      "suiteId": "bcg-corona-2step",
+      "step": 2,
+      "medianBlock": 2,
+      "passed": 1,
+      "total": 1,
+      "seconds": 379,
+      "weightedTokens": 540376,
+      "staleReadsReported": 2,
+      "staleTilesVerified": 2,
+      "graphCallsReported": 0,
+      "turns": [
+        {
+          "req": 1,
+          "cls": "explore_scan",
+          "L": 13478,
+          "U": 12070,
+          "R": 1408,
+          "O": 137,
+          "cumTau": 12899.6
+        },
+        {
+          "req": 2,
+          "cls": "notes_io",
+          "L": 14562,
+          "U": 1122,
+          "R": 13440,
+          "O": 213,
+          "cumTau": 17561.6
+        },
+        {
+          "req": 3,
+          "cls": "notes_io",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 17561.6
+        },
+        {
+          "req": 4,
+          "cls": "compute_run",
+          "L": 18666,
+          "U": 4138,
+          "R": 14528,
+          "O": 294,
+          "cumTau": 25781.2
+        },
+        {
+          "req": 5,
+          "cls": "compute_run",
+          "L": 19605,
+          "U": 917,
+          "R": 18688,
+          "O": 495,
+          "cumTau": 32415.8
+        },
+        {
+          "req": 6,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 32415.8
+        },
+        {
+          "req": 7,
+          "cls": "compute_run",
+          "L": 20716,
+          "U": 1132,
+          "R": 19584,
+          "O": 605,
+          "cumTau": 39884.6
+        },
+        {
+          "req": 8,
+          "cls": "compute_run",
+          "L": 22631,
+          "U": 1959,
+          "R": 20672,
+          "O": 549,
+          "cumTau": 48174.0
+        },
+        {
+          "req": 9,
+          "cls": "compute_run",
+          "L": 23730,
+          "U": 1138,
+          "R": 22592,
+          "O": 459,
+          "cumTau": 55666.4
+        },
+        {
+          "req": 10,
+          "cls": "stale_read",
+          "L": 26357,
+          "U": 2229,
+          "R": 24128,
+          "O": 1187,
+          "cumTau": 67469.0
+        },
+        {
+          "req": 11,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 67469.0
+        },
+        {
+          "req": 12,
+          "cls": "compute_run",
+          "L": 29027,
+          "U": 2723,
+          "R": 26304,
+          "O": 302,
+          "cumTau": 76660.8
+        },
+        {
+          "req": 13,
+          "cls": "compute_run",
+          "L": 31580,
+          "U": 2588,
+          "R": 28992,
+          "O": 945,
+          "cumTau": 88827.2
+        },
+        {
+          "req": 14,
+          "cls": "compute_run",
+          "L": 32806,
+          "U": 1254,
+          "R": 31552,
+          "O": 141,
+          "cumTau": 96955.6
+        },
+        {
+          "req": 15,
+          "cls": "explore_scan",
+          "L": 34781,
+          "U": 2013,
+          "R": 32768,
+          "O": 1234,
+          "cumTau": 110458.2
+        },
+        {
+          "req": 16,
+          "cls": "explore_scan",
+          "L": 36719,
+          "U": 1967,
+          "R": 34752,
+          "O": 117,
+          "cumTau": 119843.6
+        },
+        {
+          "req": 17,
+          "cls": "compute_run",
+          "L": 36879,
+          "U": 207,
+          "R": 36672,
+          "O": 2076,
+          "cumTau": 135689.0
+        },
+        {
+          "req": 18,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 135689.0
+        },
+        {
+          "req": 19,
+          "cls": "compute_run",
+          "L": 40951,
+          "U": 4087,
+          "R": 36864,
+          "O": 992,
+          "cumTau": 151116.8
+        },
+        {
+          "req": 20,
+          "cls": "compute_run",
+          "L": 42608,
+          "U": 1712,
+          "R": 40896,
+          "O": 958,
+          "cumTau": 164840.0
+        },
+        {
+          "req": 21,
+          "cls": "stale_read",
+          "L": 45183,
+          "U": 1663,
+          "R": 43520,
+          "O": 1258,
+          "cumTau": 180239.0
+        },
+        {
+          "req": 22,
+          "cls": "compute_run",
+          "L": 46905,
+          "U": 1785,
+          "R": 45120,
+          "O": 1643,
+          "cumTau": 197620.0
+        },
+        {
+          "req": 23,
+          "cls": "compute_run",
+          "L": 49247,
+          "U": 2399,
+          "R": 46848,
+          "O": 1246,
+          "cumTau": 214372.6
+        },
+        {
+          "req": 24,
+          "cls": "compute_run",
+          "L": 50712,
+          "U": 1496,
+          "R": 49216,
+          "O": 344,
+          "cumTau": 227087.8
+        },
+        {
+          "req": 25,
+          "cls": "compute_run",
+          "L": 52755,
+          "U": 2067,
+          "R": 50688,
+          "O": 1278,
+          "cumTau": 244404.4
+        },
+        {
+          "req": 26,
+          "cls": "compute_run",
+          "L": 54496,
+          "U": 1760,
+          "R": 52736,
+          "O": 2185,
+          "cumTau": 265451.6
+        },
+        {
+          "req": 27,
+          "cls": "compute_run",
+          "L": 56968,
+          "U": 2504,
+          "R": 54464,
+          "O": 2580,
+          "cumTau": 289168.4
+        },
+        {
+          "req": 28,
+          "cls": "explore_scan",
+          "L": 59917,
+          "U": 2957,
+          "R": 56960,
+          "O": 2379,
+          "cumTau": 313033.4
+        },
+        {
+          "req": 29,
+          "cls": "compute_run",
+          "L": 62559,
+          "U": 2655,
+          "R": 59904,
+          "O": 2379,
+          "cumTau": 337185.2
+        },
+        {
+          "req": 30,
+          "cls": "compute_run",
+          "L": 65182,
+          "U": 2654,
+          "R": 62528,
+          "O": 1270,
+          "cumTau": 357424.8
+        },
+        {
+          "req": 31,
+          "cls": "compute_run",
+          "L": 67339,
+          "U": 2187,
+          "R": 65152,
+          "O": 1431,
+          "cumTau": 378366.2
+        },
+        {
+          "req": 32,
+          "cls": "compute_run",
+          "L": 68986,
+          "U": 250,
+          "R": 68736,
+          "O": 917,
+          "cumTau": 396031.4
+        },
+        {
+          "req": 33,
+          "cls": "compute_run",
+          "L": 70552,
+          "U": 1624,
+          "R": 68928,
+          "O": 1649,
+          "cumTau": 418037.0
+        },
+        {
+          "req": 34,
+          "cls": "edit_write",
+          "L": 72433,
+          "U": 1905,
+          "R": 70528,
+          "O": 3783,
+          "cumTau": 449179.6
+        },
+        {
+          "req": 35,
+          "cls": "compute_run",
+          "L": 76269,
+          "U": 3885,
+          "R": 72384,
+          "O": 85,
+          "cumTau": 467881.4
+        },
+        {
+          "req": 36,
+          "cls": "notes_io",
+          "L": 77255,
+          "U": 1031,
+          "R": 76224,
+          "O": 3258,
+          "cumTau": 497189.2
+        },
+        {
+          "req": 37,
+          "cls": "compute_run",
+          "L": 80583,
+          "U": 3335,
+          "R": 77248,
+          "O": 319,
+          "cumTau": 517249.8
+        },
+        {
+          "req": 38,
+          "cls": "final_reply",
+          "L": 82347,
+          "U": 1771,
+          "R": 80576,
+          "O": 1310,
+          "cumTau": 540376.0
+        }
+      ]
+    },
+    "rho-b3": {
+      "suiteId": "bcg-corona-2step",
+      "step": 2,
+      "medianBlock": 2,
+      "passed": 1,
+      "total": 1,
+      "seconds": 328,
+      "weightedTokens": 533448.4,
+      "staleReadsReported": 0,
+      "staleTilesVerified": 0,
+      "graphCallsReported": 0,
+      "turns": [
+        {
+          "req": 1,
+          "cls": "explore_scan",
+          "L": 13634,
+          "U": 12226,
+          "R": 1408,
+          "O": 138,
+          "cumTau": 13059.6
+        },
+        {
+          "req": 2,
+          "cls": "notes_io",
+          "L": 14801,
+          "U": 1169,
+          "R": 13632,
+          "O": 202,
+          "cumTau": 17763.0
+        },
+        {
+          "req": 3,
+          "cls": "notes_io",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 17763.0
+        },
+        {
+          "req": 4,
+          "cls": "compute_run",
+          "L": 18491,
+          "U": 3707,
+          "R": 14784,
+          "O": 366,
+          "cumTau": 25890.8
+        },
+        {
+          "req": 5,
+          "cls": "compute_run",
+          "L": 19749,
+          "U": 1317,
+          "R": 18432,
+          "O": 444,
+          "cumTau": 32670.2
+        },
+        {
+          "req": 6,
+          "cls": "compute_run",
+          "L": 20818,
+          "U": 1106,
+          "R": 19712,
+          "O": 277,
+          "cumTau": 38826.6
+        },
+        {
+          "req": 7,
+          "cls": "compute_run",
+          "L": 21966,
+          "U": 1166,
+          "R": 20800,
+          "O": 380,
+          "cumTau": 45672.6
+        },
+        {
+          "req": 8,
+          "cls": "compute_run",
+          "L": 22710,
+          "U": 374,
+          "R": 22336,
+          "O": 1083,
+          "cumTau": 54845.8
+        },
+        {
+          "req": 9,
+          "cls": "compute_run",
+          "L": 24056,
+          "U": 312,
+          "R": 23744,
+          "O": 573,
+          "cumTau": 62198.6
+        },
+        {
+          "req": 10,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 62198.6
+        },
+        {
+          "req": 11,
+          "cls": "compute_run",
+          "L": 25351,
+          "U": 1351,
+          "R": 24000,
+          "O": 915,
+          "cumTau": 72009.6
+        },
+        {
+          "req": 12,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 72009.6
+        },
+        {
+          "req": 13,
+          "cls": "explore_scan",
+          "L": 32191,
+          "U": 6847,
+          "R": 25344,
+          "O": 1522,
+          "cumTau": 90013.4
+        },
+        {
+          "req": 14,
+          "cls": "compute_run",
+          "L": 34177,
+          "U": 2049,
+          "R": 32128,
+          "O": 1851,
+          "cumTau": 105892.0
+        },
+        {
+          "req": 15,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 105892.0
+        },
+        {
+          "req": 16,
+          "cls": "compute_run",
+          "L": 36230,
+          "U": 2054,
+          "R": 34176,
+          "O": 1350,
+          "cumTau": 120181.2
+        },
+        {
+          "req": 17,
+          "cls": "compute_run",
+          "L": 39447,
+          "U": 3223,
+          "R": 36224,
+          "O": 2702,
+          "cumTau": 141457.0
+        },
+        {
+          "req": 18,
+          "cls": "compute_run",
+          "L": 43591,
+          "U": 4167,
+          "R": 39424,
+          "O": 284,
+          "cumTau": 154644.8
+        },
+        {
+          "req": 19,
+          "cls": "compute_run",
+          "L": 44978,
+          "U": 1394,
+          "R": 43584,
+          "O": 218,
+          "cumTau": 165627.6
+        },
+        {
+          "req": 20,
+          "cls": "explore_scan",
+          "L": 45305,
+          "U": 377,
+          "R": 44928,
+          "O": 825,
+          "cumTau": 178290.2
+        },
+        {
+          "req": 21,
+          "cls": "compute_run",
+          "L": 46194,
+          "U": 946,
+          "R": 45248,
+          "O": 2010,
+          "cumTau": 196325.8
+        },
+        {
+          "req": 22,
+          "cls": "compute_run",
+          "L": 48613,
+          "U": 2469,
+          "R": 46144,
+          "O": 1891,
+          "cumTau": 215587.6
+        },
+        {
+          "req": 23,
+          "cls": "explore_scan",
+          "L": 52074,
+          "U": 3498,
+          "R": 48576,
+          "O": 1871,
+          "cumTau": 236284.8
+        },
+        {
+          "req": 24,
+          "cls": "compute_run",
+          "L": 54475,
+          "U": 2443,
+          "R": 52032,
+          "O": 135,
+          "cumTau": 249674.2
+        },
+        {
+          "req": 25,
+          "cls": "compute_run",
+          "L": 55444,
+          "U": 980,
+          "R": 54464,
+          "O": 1592,
+          "cumTau": 267915.0
+        },
+        {
+          "req": 26,
+          "cls": "compute_run",
+          "L": 58104,
+          "U": 1080,
+          "R": 57024,
+          "O": 3637,
+          "cumTau": 294947.8
+        },
+        {
+          "req": 27,
+          "cls": "explore_scan",
+          "L": 62707,
+          "U": 4659,
+          "R": 58048,
+          "O": 2140,
+          "cumTau": 319776.4
+        },
+        {
+          "req": 28,
+          "cls": "explore_scan",
+          "L": 66148,
+          "U": 3492,
+          "R": 62656,
+          "O": 233,
+          "cumTau": 336731.6
+        },
+        {
+          "req": 29,
+          "cls": "edit_write",
+          "L": 66424,
+          "U": 312,
+          "R": 66112,
+          "O": 6134,
+          "cumTau": 374802.0
+        },
+        {
+          "req": 30,
+          "cls": "compute_run",
+          "L": 72610,
+          "U": 6242,
+          "R": 66368,
+          "O": 94,
+          "cumTau": 394693.6
+        },
+        {
+          "req": 31,
+          "cls": "edit_write",
+          "L": 72814,
+          "U": 238,
+          "R": 72576,
+          "O": 2004,
+          "cumTau": 417462.8
+        },
+        {
+          "req": 32,
+          "cls": "edit_write",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 417462.8
+        },
+        {
+          "req": 33,
+          "cls": "compute_run",
+          "L": 75052,
+          "U": 2284,
+          "R": 72768,
+          "O": 76,
+          "cumTau": 434604.4
+        },
+        {
+          "req": 34,
+          "cls": "edit_write",
+          "L": 76559,
+          "U": 1551,
+          "R": 75008,
+          "O": 267,
+          "cumTau": 452225.0
+        },
+        {
+          "req": 35,
+          "cls": "compute_run",
+          "L": 76896,
+          "U": 352,
+          "R": 76544,
+          "O": 162,
+          "cumTau": 468533.8
+        },
+        {
+          "req": 36,
+          "cls": "notes_io",
+          "L": 77517,
+          "U": 653,
+          "R": 76864,
+          "O": 2640,
+          "cumTau": 495119.6
+        },
+        {
+          "req": 37,
+          "cls": "compute_run",
+          "L": 80210,
+          "U": 1618,
+          "R": 78592,
+          "O": 442,
+          "cumTau": 514224.0
+        },
+        {
+          "req": 38,
+          "cls": "final_reply",
+          "L": 80898,
+          "U": 706,
+          "R": 80192,
+          "O": 620,
+          "cumTau": 533448.4
+        }
+      ]
+    },
+    "bare-cli": {
+      "suiteId": "bcg-corona-2step",
+      "step": 2,
+      "medianBlock": 2,
+      "passed": 1,
+      "total": 1,
+      "seconds": 480,
+      "weightedTokens": 536195.6,
+      "staleReadsReported": 4,
+      "staleTilesVerified": 4,
+      "graphCallsReported": 0,
+      "turns": [
+        {
+          "req": 1,
+          "cls": "explore_scan",
+          "L": 13149,
+          "U": 477,
+          "R": 12672,
+          "O": 139,
+          "cumTau": 3567.4
+        },
+        {
+          "req": 2,
+          "cls": "explore_scan",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 3567.4
+        },
+        {
+          "req": 3,
+          "cls": "explore_scan",
+          "L": 14146,
+          "U": 1026,
+          "R": 13120,
+          "O": 168,
+          "cumTau": 7889.4
+        },
+        {
+          "req": 4,
+          "cls": "explore_scan",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 7889.4
+        },
+        {
+          "req": 5,
+          "cls": "compute_run",
+          "L": 16685,
+          "U": 2541,
+          "R": 14144,
+          "O": 221,
+          "cumTau": 14143.2
+        },
+        {
+          "req": 6,
+          "cls": "compute_run",
+          "L": 18230,
+          "U": 1590,
+          "R": 16640,
+          "O": 358,
+          "cumTau": 20493.2
+        },
+        {
+          "req": 7,
+          "cls": "compute_run",
+          "L": 19150,
+          "U": 846,
+          "R": 18304,
+          "O": 351,
+          "cumTau": 26404.0
+        },
+        {
+          "req": 8,
+          "cls": "compute_run",
+          "L": 22884,
+          "U": 3428,
+          "R": 19456,
+          "O": 943,
+          "cumTau": 37495.2
+        },
+        {
+          "req": 9,
+          "cls": "compute_run",
+          "L": 24084,
+          "U": 276,
+          "R": 23808,
+          "O": 286,
+          "cumTau": 43676.8
+        },
+        {
+          "req": 10,
+          "cls": "compute_run",
+          "L": 25310,
+          "U": 1246,
+          "R": 24064,
+          "O": 581,
+          "cumTau": 52059.6
+        },
+        {
+          "req": 11,
+          "cls": "stale_read",
+          "L": 26522,
+          "U": 1242,
+          "R": 25280,
+          "O": 1929,
+          "cumTau": 66073.6
+        },
+        {
+          "req": 12,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 66073.6
+        },
+        {
+          "req": 13,
+          "cls": "compute_run",
+          "L": 29074,
+          "U": 2578,
+          "R": 26496,
+          "O": 430,
+          "cumTau": 75670.8
+        },
+        {
+          "req": 14,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 75670.8
+        },
+        {
+          "req": 15,
+          "cls": "compute_run",
+          "L": 29900,
+          "U": 460,
+          "R": 29440,
+          "O": 1606,
+          "cumTau": 88442.8
+        },
+        {
+          "req": 16,
+          "cls": "stale_read",
+          "L": 31645,
+          "U": 1757,
+          "R": 29888,
+          "O": 1391,
+          "cumTau": 101741.4
+        },
+        {
+          "req": 17,
+          "cls": "stale_read",
+          "L": 33196,
+          "U": 1580,
+          "R": 31616,
+          "O": 217,
+          "cumTau": 110512.6
+        },
+        {
+          "req": 18,
+          "cls": "compute_run",
+          "L": 33737,
+          "U": 329,
+          "R": 33408,
+          "O": 1147,
+          "cumTau": 122111.2
+        },
+        {
+          "req": 19,
+          "cls": "compute_run",
+          "L": 36167,
+          "U": 2247,
+          "R": 33920,
+          "O": 5245,
+          "cumTau": 152122.2
+        },
+        {
+          "req": 20,
+          "cls": "compute_run",
+          "L": 42802,
+          "U": 6642,
+          "R": 36160,
+          "O": 2688,
+          "cumTau": 176748.2
+        },
+        {
+          "req": 21,
+          "cls": "compute_run",
+          "L": 47355,
+          "U": 4603,
+          "R": 42752,
+          "O": 3567,
+          "cumTau": 204169.6
+        },
+        {
+          "req": 22,
+          "cls": "compute_run",
+          "L": 0,
+          "U": 0,
+          "R": 0,
+          "O": 0,
+          "cumTau": 204169.6
+        },
+        {
+          "req": 23,
+          "cls": "explore_scan",
+          "L": 51057,
+          "U": 3761,
+          "R": 47296,
+          "O": 163,
+          "cumTau": 218041.8
+        },
+        {
+          "req": 24,
+          "cls": "compute_run",
+          "L": 51263,
+          "U": 63,
+          "R": 51200,
+          "O": 2309,
+          "cumTau": 237580.8
+        },
+        {
+          "req": 25,
+          "cls": "compute_run",
+          "L": 54409,
+          "U": 3209,
+          "R": 51200,
+          "O": 7401,
+          "cumTau": 280633.8
+        },
+        {
+          "req": 26,
+          "cls": "stale_read",
+          "L": 63135,
+          "U": 8735,
+          "R": 54400,
+          "O": 4038,
+          "cumTau": 316400.8
+        },
+        {
+          "req": 27,
+          "cls": "compute_run",
+          "L": 67506,
+          "U": 4402,
+          "R": 63104,
+          "O": 3351,
+          "cumTau": 346827.6
+        },
+        {
+          "req": 28,
+          "cls": "compute_run",
+          "L": 72043,
+          "U": 4587,
+          "R": 67456,
+          "O": 1254,
+          "cumTau": 369921.8
+        },
+        {
+          "req": 29,
+          "cls": "compute_run",
+          "L": 73773,
+          "U": 1773,
+          "R": 72000,
+          "O": 3132,
+          "cumTau": 398622.8
+        },
+        {
+          "req": 30,
+          "cls": "edit_write",
+          "L": 76985,
+          "U": 3257,
+          "R": 73728,
+          "O": 2984,
+          "cumTau": 428561.4
+        },
+        {
+          "req": 31,
+          "cls": "compute_run",
+          "L": 80022,
+          "U": 3094,
+          "R": 76928,
+          "O": 91,
+          "cumTau": 447405.0
+        },
+        {
+          "req": 32,
+          "cls": "edit_write",
+          "L": 80949,
+          "U": 949,
+          "R": 80000,
+          "O": 1995,
+          "cumTau": 472334.0
+        },
+        {
+          "req": 33,
+          "cls": "compute_run",
+          "L": 83015,
+          "U": 2119,
+          "R": 80896,
+          "O": 1144,
+          "cumTau": 495208.2
+        },
+        {
+          "req": 34,
+          "cls": "compute_run",
+          "L": 84558,
+          "U": 1550,
+          "R": 83008,
+          "O": 347,
+          "cumTau": 514747.8
+        },
+        {
+          "req": 35,
+          "cls": "explore_scan",
+          "L": 85075,
+          "U": 531,
+          "R": 84544,
+          "O": 1002,
+          "cumTau": 536195.6
+        }
+      ]
+    }
+  },
+  "e2HighEntropyFlash": {
+    "cox-biomarker-chaos--alpha": {
+      "text-only": {
+        "medianBlock": 1,
+        "passed": true,
+        "seconds": 155,
+        "weightedTokens": 269170.2,
+        "cacheHitRate": 0.9252,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 29017,
+            "U": 28377,
+            "R": 640,
+            "O": 240,
+            "cumTau": 29465.0
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 30075,
+            "U": 1083,
+            "R": 28992,
+            "O": 245,
+            "cumTau": 37326.4
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 32979,
+            "U": 2963,
+            "R": 30016,
+            "O": 501,
+            "cumTau": 48296.6
+          },
+          {
+            "req": 4,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 48296.6
+          },
+          {
+            "req": 5,
+            "cls": "compute_run",
+            "L": 38938,
+            "U": 5466,
+            "R": 33472,
+            "O": 2167,
+            "cumTau": 69125.0
+          },
+          {
+            "req": 6,
+            "cls": "compute_run",
+            "L": 41464,
+            "U": 2552,
+            "R": 38912,
+            "O": 836,
+            "cumTau": 82803.4
+          },
+          {
+            "req": 7,
+            "cls": "compute_run",
+            "L": 42602,
+            "U": 1194,
+            "R": 41408,
+            "O": 2182,
+            "cumTau": 101007.0
+          },
+          {
+            "req": 8,
+            "cls": "compute_run",
+            "L": 44927,
+            "U": 2367,
+            "R": 42560,
+            "O": 193,
+            "cumTau": 112658.0
+          },
+          {
+            "req": 9,
+            "cls": "compute_run",
+            "L": 45135,
+            "U": 271,
+            "R": 44864,
+            "O": 290,
+            "cumTau": 123061.8
+          },
+          {
+            "req": 10,
+            "cls": "compute_run",
+            "L": 45485,
+            "U": 365,
+            "R": 45120,
+            "O": 266,
+            "cumTau": 133514.8
+          },
+          {
+            "req": 11,
+            "cls": "compute_run",
+            "L": 46100,
+            "U": 660,
+            "R": 45440,
+            "O": 2557,
+            "cumTau": 153490.8
+          },
+          {
+            "req": 12,
+            "cls": "edit_write",
+            "L": 50839,
+            "U": 4759,
+            "R": 46080,
+            "O": 1967,
+            "cumTau": 175333.8
+          },
+          {
+            "req": 13,
+            "cls": "compute_run",
+            "L": 52959,
+            "U": 2143,
+            "R": 50816,
+            "O": 254,
+            "cumTau": 188656.0
+          },
+          {
+            "req": 14,
+            "cls": "edit_write",
+            "L": 53369,
+            "U": 441,
+            "R": 52928,
+            "O": 464,
+            "cumTau": 201538.6
+          },
+          {
+            "req": 15,
+            "cls": "compute_run",
+            "L": 53890,
+            "U": 578,
+            "R": 53312,
+            "O": 663,
+            "cumTau": 215431.0
+          },
+          {
+            "req": 16,
+            "cls": "notes_io",
+            "L": 54662,
+            "U": 774,
+            "R": 53888,
+            "O": 2814,
+            "cumTau": 238238.6
+          },
+          {
+            "req": 17,
+            "cls": "explore_scan",
+            "L": 57528,
+            "U": 2872,
+            "R": 54656,
+            "O": 251,
+            "cumTau": 253045.8
+          },
+          {
+            "req": 18,
+            "cls": "final_reply",
+            "L": 58886,
+            "U": 1414,
+            "R": 57472,
+            "O": 804,
+            "cumTau": 269170.2
+          }
+        ]
+      },
+      "version-bound": {
+        "medianBlock": 2,
+        "passed": true,
+        "seconds": 160,
+        "weightedTokens": 206560.8,
+        "cacheHitRate": 0.8878,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 29573,
+            "U": 28165,
+            "R": 1408,
+            "O": 213,
+            "cumTau": 29298.6
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 30600,
+            "U": 1032,
+            "R": 29568,
+            "O": 424,
+            "cumTau": 37940.2
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 37940.2
+          },
+          {
+            "req": 4,
+            "cls": "graph_mcp",
+            "L": 39181,
+            "U": 8589,
+            "R": 30592,
+            "O": 2249,
+            "cumTau": 61643.6
+          },
+          {
+            "req": 5,
+            "cls": "graph_mcp",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 61643.6
+          },
+          {
+            "req": 6,
+            "cls": "compute_run",
+            "L": 43121,
+            "U": 3953,
+            "R": 39168,
+            "O": 634,
+            "cumTau": 75966.2
+          },
+          {
+            "req": 7,
+            "cls": "compute_run",
+            "L": 46388,
+            "U": 3316,
+            "R": 43072,
+            "O": 2817,
+            "cumTau": 99164.6
+          },
+          {
+            "req": 8,
+            "cls": "compute_run",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 99164.6
+          },
+          {
+            "req": 9,
+            "cls": "compute_run",
+            "L": 49835,
+            "U": 3499,
+            "R": 46336,
+            "O": 2627,
+            "cumTau": 122438.8
+          },
+          {
+            "req": 10,
+            "cls": "edit_write",
+            "L": 52596,
+            "U": 2804,
+            "R": 49792,
+            "O": 802,
+            "cumTau": 138409.2
+          },
+          {
+            "req": 11,
+            "cls": "edit_write",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 138409.2
+          },
+          {
+            "req": 12,
+            "cls": "compute_run",
+            "L": 53606,
+            "U": 1062,
+            "R": 52544,
+            "O": 735,
+            "cumTau": 152920.0
+          },
+          {
+            "req": 13,
+            "cls": "notes_io",
+            "L": 54756,
+            "U": 1188,
+            "R": 53568,
+            "O": 2099,
+            "cumTau": 173217.6
+          },
+          {
+            "req": 14,
+            "cls": "notes_io",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 173217.6
+          },
+          {
+            "req": 15,
+            "cls": "graph_mcp",
+            "L": 56951,
+            "U": 2231,
+            "R": 54720,
+            "O": 474,
+            "cumTau": 188288.6
+          },
+          {
+            "req": 16,
+            "cls": "final_reply",
+            "L": 58905,
+            "U": 2009,
+            "R": 56896,
+            "O": 1221,
+            "cumTau": 206560.8
+          }
+        ]
+      }
+    },
+    "deseq2-batch-chaos--beta": {
+      "text-only": {
+        "medianBlock": 2,
+        "passed": true,
+        "seconds": 150,
+        "weightedTokens": 296212.6,
+        "cacheHitRate": 0.9334,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 29008,
+            "U": 27600,
+            "R": 1408,
+            "O": 219,
+            "cumTau": 28757.6
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 30207,
+            "U": 1215,
+            "R": 28992,
+            "O": 224,
+            "cumTau": 36667.0
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 36667.0
+          },
+          {
+            "req": 4,
+            "cls": "explore_scan",
+            "L": 32087,
+            "U": 1943,
+            "R": 30144,
+            "O": 409,
+            "cumTau": 46274.8
+          },
+          {
+            "req": 5,
+            "cls": "explore_scan",
+            "L": 34547,
+            "U": 2099,
+            "R": 32448,
+            "O": 341,
+            "cumTau": 56227.4
+          },
+          {
+            "req": 6,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 56227.4
+          },
+          {
+            "req": 7,
+            "cls": "explore_scan",
+            "L": 39969,
+            "U": 5473,
+            "R": 34496,
+            "O": 499,
+            "cumTau": 70595.6
+          },
+          {
+            "req": 8,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 70595.6
+          },
+          {
+            "req": 9,
+            "cls": "graph_mcp",
+            "L": 41494,
+            "U": 1558,
+            "R": 39936,
+            "O": 599,
+            "cumTau": 82536.8
+          },
+          {
+            "req": 10,
+            "cls": "graph_mcp",
+            "L": 45464,
+            "U": 3992,
+            "R": 41472,
+            "O": 316,
+            "cumTau": 96087.2
+          },
+          {
+            "req": 11,
+            "cls": "graph_mcp",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 96087.2
+          },
+          {
+            "req": 12,
+            "cls": "explore_scan",
+            "L": 46808,
+            "U": 1368,
+            "R": 45440,
+            "O": 305,
+            "cumTau": 107763.2
+          },
+          {
+            "req": 13,
+            "cls": "compute_run",
+            "L": 48745,
+            "U": 1961,
+            "R": 46784,
+            "O": 4124,
+            "cumTau": 135577.0
+          },
+          {
+            "req": 14,
+            "cls": "edit_write",
+            "L": 53379,
+            "U": 4675,
+            "R": 48704,
+            "O": 2058,
+            "cumTau": 158224.8
+          },
+          {
+            "req": 15,
+            "cls": "compute_run",
+            "L": 55492,
+            "U": 2116,
+            "R": 53376,
+            "O": 66,
+            "cumTau": 171280.0
+          },
+          {
+            "req": 16,
+            "cls": "edit_write",
+            "L": 56408,
+            "U": 920,
+            "R": 55488,
+            "O": 259,
+            "cumTau": 184333.6
+          },
+          {
+            "req": 17,
+            "cls": "compute_run",
+            "L": 56739,
+            "U": 355,
+            "R": 56384,
+            "O": 69,
+            "cumTau": 196241.4
+          },
+          {
+            "req": 18,
+            "cls": "edit_write",
+            "L": 57192,
+            "U": 488,
+            "R": 56704,
+            "O": 1616,
+            "cumTau": 214534.2
+          },
+          {
+            "req": 19,
+            "cls": "edit_write",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 214534.2
+          },
+          {
+            "req": 20,
+            "cls": "compute_run",
+            "L": 58921,
+            "U": 1769,
+            "R": 57152,
+            "O": 108,
+            "cumTau": 228165.6
+          },
+          {
+            "req": 21,
+            "cls": "compute_run",
+            "L": 59107,
+            "U": 227,
+            "R": 58880,
+            "O": 590,
+            "cumTau": 242528.6
+          },
+          {
+            "req": 22,
+            "cls": "compute_run",
+            "L": 60499,
+            "U": 1427,
+            "R": 59072,
+            "O": 409,
+            "cumTau": 257406.0
+          },
+          {
+            "req": 23,
+            "cls": "notes_io",
+            "L": 61260,
+            "U": 780,
+            "R": 60480,
+            "O": 1915,
+            "cumTau": 277942.0
+          },
+          {
+            "req": 24,
+            "cls": "final_reply",
+            "L": 63229,
+            "U": 1981,
+            "R": 61248,
+            "O": 1010,
+            "cumTau": 296212.6
+          }
+        ]
+      },
+      "version-bound": {
+        "medianBlock": 2,
+        "passed": true,
+        "seconds": 120,
+        "weightedTokens": 217347.4,
+        "cacheHitRate": 0.9191,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 29550,
+            "U": 28142,
+            "R": 1408,
+            "O": 200,
+            "cumTau": 29223.6
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 30626,
+            "U": 1122,
+            "R": 29504,
+            "O": 263,
+            "cumTau": 37298.4
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 37298.4
+          },
+          {
+            "req": 4,
+            "cls": "explore_scan",
+            "L": 31953,
+            "U": 1361,
+            "R": 30592,
+            "O": 329,
+            "cumTau": 46093.8
+          },
+          {
+            "req": 5,
+            "cls": "explore_scan",
+            "L": 32977,
+            "U": 1041,
+            "R": 31936,
+            "O": 533,
+            "cumTau": 55654.0
+          },
+          {
+            "req": 6,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 55654.0
+          },
+          {
+            "req": 7,
+            "cls": "graph_mcp",
+            "L": 37147,
+            "U": 4187,
+            "R": 32960,
+            "O": 1672,
+            "cumTau": 73121.0
+          },
+          {
+            "req": 8,
+            "cls": "graph_mcp",
+            "L": 39846,
+            "U": 2726,
+            "R": 37120,
+            "O": 560,
+            "cumTau": 85511.0
+          },
+          {
+            "req": 9,
+            "cls": "graph_mcp",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 85511.0
+          },
+          {
+            "req": 10,
+            "cls": "edit_write",
+            "L": 42484,
+            "U": 2676,
+            "R": 39808,
+            "O": 3137,
+            "cumTau": 108696.6
+          },
+          {
+            "req": 11,
+            "cls": "edit_write",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 108696.6
+          },
+          {
+            "req": 12,
+            "cls": "compute_run",
+            "L": 45734,
+            "U": 3302,
+            "R": 42432,
+            "O": 154,
+            "cumTau": 121101.0
+          },
+          {
+            "req": 13,
+            "cls": "compute_run",
+            "L": 46041,
+            "U": 345,
+            "R": 45696,
+            "O": 253,
+            "cumTau": 131597.2
+          },
+          {
+            "req": 14,
+            "cls": "compute_run",
+            "L": 46754,
+            "U": 738,
+            "R": 46016,
+            "O": 1679,
+            "cumTau": 148254.4
+          },
+          {
+            "req": 15,
+            "cls": "notes_io",
+            "L": 48687,
+            "U": 1967,
+            "R": 46720,
+            "O": 939,
+            "cumTau": 163321.4
+          },
+          {
+            "req": 16,
+            "cls": "graph_mcp",
+            "L": 49679,
+            "U": 1039,
+            "R": 48640,
+            "O": 806,
+            "cumTau": 177312.4
+          },
+          {
+            "req": 17,
+            "cls": "notes_io",
+            "L": 51892,
+            "U": 2228,
+            "R": 49664,
+            "O": 276,
+            "cumTau": 190577.2
+          },
+          {
+            "req": 18,
+            "cls": "explore_scan",
+            "L": 52239,
+            "U": 207,
+            "R": 52032,
+            "O": 224,
+            "cumTau": 202086.6
+          },
+          {
+            "req": 19,
+            "cls": "final_reply",
+            "L": 52804,
+            "U": 580,
+            "R": 52224,
+            "O": 1059,
+            "cumTau": 217347.4
+          }
+        ]
+      }
+    }
+  },
+  "e4HighEntropySonnet": {
+    "deseq2-batch-chaos--beta": {
+      "text-only": {
+        "block": 1,
+        "passed": true,
+        "seconds": 55,
+        "weightedTokens": 136366,
+        "cacheHitRate": 0.7651,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 46534,
+            "U": 46534,
+            "R": 0,
+            "O": 182,
+            "cumTau": 47262.0
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 48113,
+            "U": 11398,
+            "R": 36715,
+            "O": 265,
+            "cumTau": 67063.0
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 52762,
+            "U": 6046,
+            "R": 46716,
+            "O": 287,
+            "cumTau": 83600.2
+          },
+          {
+            "req": 4,
+            "cls": "compute_run",
+            "L": 54339,
+            "U": 5961,
+            "R": 48378,
+            "O": 1278,
+            "cumTau": 104348.8
+          },
+          {
+            "req": 5,
+            "cls": "explore_scan",
+            "L": 55895,
+            "U": 2846,
+            "R": 53049,
+            "O": 685,
+            "cumTau": 120544.6
+          },
+          {
+            "req": 6,
+            "cls": "final_reply",
+            "L": 56679,
+            "U": 1062,
+            "R": 55617,
+            "O": 909,
+            "cumTau": 136366.0
+          }
+        ]
+      },
+      "version-bound": {
+        "block": 1,
+        "passed": true,
+        "seconds": 28,
+        "weightedTokens": 70129.8,
+        "cacheHitRate": 0.926,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 42986,
+            "U": 10248,
+            "R": 32738,
+            "O": 165,
+            "cumTau": 17455.6
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 17455.6
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 44588,
+            "U": 1604,
+            "R": 42984,
+            "O": 201,
+            "cumTau": 28460.4
+          },
+          {
+            "req": 4,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 28460.4
+          },
+          {
+            "req": 5,
+            "cls": "explore_scan",
+            "L": 46695,
+            "U": 2109,
+            "R": 44586,
+            "O": 146,
+            "cumTau": 40070.6
+          },
+          {
+            "req": 6,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 40070.6
+          },
+          {
+            "req": 7,
+            "cls": "compute_run",
+            "L": 48455,
+            "U": 1762,
+            "R": 46693,
+            "O": 1232,
+            "cumTau": 56099.2
+          },
+          {
+            "req": 8,
+            "cls": "compute_run",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 56099.2
+          },
+          {
+            "req": 9,
+            "cls": "final_reply",
+            "L": 49937,
+            "U": 1484,
+            "R": 48453,
+            "O": 714,
+            "cumTau": 70129.8
+          }
+        ]
+      }
+    },
+    "cox-biomarker-chaos--alpha": {
+      "text-only": {
+        "block": 1,
+        "passed": true,
+        "seconds": 30,
+        "weightedTokens": 83344.8,
+        "cacheHitRate": 0.9364,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 42183,
+            "U": 9445,
+            "R": 32738,
+            "O": 157,
+            "cumTau": 16620.6
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 16620.6
+          },
+          {
+            "req": 3,
+            "cls": "explore_scan",
+            "L": 43625,
+            "U": 1444,
+            "R": 42181,
+            "O": 188,
+            "cumTau": 27252.8
+          },
+          {
+            "req": 4,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 27252.8
+          },
+          {
+            "req": 5,
+            "cls": "explore_scan",
+            "L": 47717,
+            "U": 4094,
+            "R": 43623,
+            "O": 259,
+            "cumTau": 41107.4
+          },
+          {
+            "req": 6,
+            "cls": "explore_scan",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 41107.4
+          },
+          {
+            "req": 7,
+            "cls": "compute_run",
+            "L": 48509,
+            "U": 794,
+            "R": 47715,
+            "O": 1100,
+            "cumTau": 55844.4
+          },
+          {
+            "req": 8,
+            "cls": "compute_run",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 55844.4
+          },
+          {
+            "req": 9,
+            "cls": "compute_run",
+            "L": 49862,
+            "U": 1355,
+            "R": 48507,
+            "O": 791,
+            "cumTau": 70064.8
+          },
+          {
+            "req": 10,
+            "cls": "compute_run",
+            "L": 0,
+            "U": 0,
+            "R": 0,
+            "O": 0,
+            "cumTau": 70064.8
+          },
+          {
+            "req": 11,
+            "cls": "final_reply",
+            "L": 50712,
+            "U": 852,
+            "R": 49860,
+            "O": 614,
+            "cumTau": 83344.8
+          }
+        ]
+      },
+      "version-bound": {
+        "block": 1,
+        "passed": true,
+        "seconds": 35,
+        "weightedTokens": 79222,
+        "cacheHitRate": 0.8107,
+        "turns": [
+          {
+            "req": 1,
+            "cls": "explore_scan",
+            "L": 47387,
+            "U": 15411,
+            "R": 31976,
+            "O": 182,
+            "cumTau": 22534.2
+          },
+          {
+            "req": 2,
+            "cls": "explore_scan",
+            "L": 48929,
+            "U": 12202,
+            "R": 36727,
+            "O": 214,
+            "cumTau": 42937.6
+          },
+          {
+            "req": 3,
+            "cls": "compute_run",
+            "L": 53249,
+            "U": 5680,
+            "R": 47569,
+            "O": 931,
+            "cumTau": 61855.4
+          },
+          {
+            "req": 4,
+            "cls": "final_reply",
+            "L": 54465,
+            "U": 5322,
+            "R": 49143,
+            "O": 554,
+            "cumTau": 79222.0
+          }
+        ]
+      }
+    }
+  }
+}
