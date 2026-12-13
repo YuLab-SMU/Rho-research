@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase7-e1-heldout-flash-v0518",
+  "observedAt": "2026-12-13T07:53:42.875Z",
+  "protocol": "rho-story-loop-container-v1",
+  "layoutKind": "story-loop-container",
+  "rhoVersion": "0.5.18",
+  "imageTag": "rho-bench:0.5.18",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 10,
+  "pairedComparison": {
+    "comparator": "rho-b3 vs rho-b0",
+    "controlArm": "rho-b0",
+    "rhoArm": "rho-b3",
+    "controlScore": "26/41",
+    "rhoScore": "19/41",
+    "accuracyDeltaPct": -17.07,
+    "wallSecondsRatio": 1.0498,
+    "weightedTokenRatio": 1.0696,
+    "deltaWeightedTokens": 57685,
+    "attributionTau": {
+      "deltaUncachedInputTau": -2312,
+      "deltaCachedReadTau": 47135,
+      "deltaOutputTau": 12862
+    },
+    "dominantCostDriver": "multi_turn_cached_context_growth",
+    "deltaBashCallsPerRun": -9.6,
+    "rhoMcpCallsPerRun": 14.6,
+    "rhoMcpErrorsTotal": 0
+  },
+  "armTelemetry": [
+    {
+      "arm": "rho-b0",
+      "runs": 5,
+      "endpoints": {
+        "completed": 3,
+        "partial": 2,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 26,
+      "total": 41,
+      "accuracyPct": 63.4,
+      "meanSeconds": 840,
+      "meanWeightedTokens": 828520,
+      "meanUncachedInput": 182886,
+      "meanCachedInput": 2029082,
+      "meanOutputTokens": 59954,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 5,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 279,
+      "maxNotesBytes": 0,
+      "notesFullReads": 0,
+      "internalScrapes": 29,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "rho-b3",
+      "runs": 5,
+      "endpoints": {
+        "completed": 2,
+        "partial": 3,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 19,
+      "total": 41,
+      "accuracyPct": 46.3,
+      "meanSeconds": 882,
+      "meanWeightedTokens": 886205,
+      "meanUncachedInput": 180574,
+      "meanCachedInput": 2264755,
+      "meanOutputTokens": 63170,
+      "prefixMissSpikes": 0,
+      "graphReads": 29,
+      "mcpDiscoveryCalls": 11,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 33,
+      "bashCalls": 231,
+      "maxNotesBytes": 5846,
+      "notesFullReads": 3,
+      "internalScrapes": 3,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 4,
+      "budgetClippedNotes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-014",
+      "severity": "P1",
+      "category": "handoff-abstention",
+      "title": "协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/cli.ts",
+        "Rho/src/server.ts",
+        "Rho/src/project-notes.ts"
+      ],
+      "lifecycleStatus": "regression",
+      "fixedInVersion": "0.5.17",
+      "targetVersion": null,
+      "occurrences": 2,
+      "affectedRunCount": 2,
+      "affectedRuns": [
+        "bcg-corona-2step/run-1-rho-b3",
+        "silent-trap-bix-52/run-1-rho-b3"
+      ],
+      "affectedArms": [
+        "rho-b3"
+      ],
+      "mechanism": "部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。",
+      "recommendation": "挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。",
+      "evidence": [
+        {
+          "unansweredHandedOffNotes": 0,
+          "unansweredHandedOffIds": [],
+          "missedNotesInStoryLoop": true,
+          "notesBytes": 0
+        },
+        {
+          "unansweredHandedOffNotes": 0,
+          "unansweredHandedOffIds": [],
+          "missedNotesInStoryLoop": true,
+          "notesBytes": 0
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-004",
+      "severity": "P1",
+      "category": "context-scaling",
+      "title": "长程多步任务中 `project-notes.md` 线性膨胀（>12 KB）且注入启动摘要后仍被全量重读",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/graph/hot-graph.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 3,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "chip-exome-story-loop/run-1-rho-b3"
+      ],
+      "affectedArms": [
+        "rho-b3"
+      ],
+      "mechanism": "多会话持续向同一份 `project-notes.md` 追加章节（7 步可达 17–24 KB），后续会话收到 `<rho_work_state_digest>` 后仍无偏移地从头全量 `Read(\"project-notes.md\")`，造成缓存输入 Token 随步数二次方累积。",
+      "recommendation": "在启动摘要中附上各会话章节的起止行号索引，并在 `notesInstructions` 中引导使用尾部按需读取/追加或对历史已完成章节做紧凑折叠。",
+      "evidence": [
+        {
+          "notesBytes": 5846,
+          "notesLines": 94,
+          "notesSections": 4,
+          "notesFullReadCalls": 3,
+          "notesPostDigestFullReads": 3,
+          "notesReadTotalChars": 7113
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 4,
+      "affectedRunCount": 4,
+      "affectedRuns": [
+        "chip-exome-story-loop",
+        "merip-proteome-2step",
+        "bcg-corona-2step",
+        "silent-trap-bix-52"
+      ],
+      "affectedArms": [],
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
+      "evidence": [
+        {
+          "comparator": "rho-b3 vs rho-b0",
+          "overallWeightedTokenRatio": 1.07,
+          "dominantCostDriver": "multi_turn_cached_context_growth",
+          "attributionTau": {
+            "deltaUncachedInputTau": -2312,
+            "deltaCachedReadTau": 47135,
+            "deltaOutputTau": 12862
+          },
+          "controlTimeouts": 4,
+          "rhoTimeouts": 7,
+          "regressedSubgroups": [
+            {
+              "group": "chip-exome-story-loop",
+              "weightedTokenRatio": 1.038,
+              "controlMeanWeightedTokens": 2696340,
+              "rhoMeanWeightedTokens": 2799216,
+              "controlTimeouts": 3,
+              "rhoTimeouts": 4
+            },
+            {
+              "group": "merip-proteome-2step",
+              "weightedTokenRatio": 1.345,
+              "controlMeanWeightedTokens": 162687,
+              "rhoMeanWeightedTokens": 218804,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "bcg-corona-2step",
+              "weightedTokenRatio": 1.006,
+              "controlMeanWeightedTokens": 994180,
+              "rhoMeanWeightedTokens": 1000223,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 2
+            },
+            {
+              "group": "silent-trap-bix-52",
+              "weightedTokenRatio": 1.649,
+              "controlMeanWeightedTokens": 205711,
+              "rhoMeanWeightedTokens": 339255,
+              "controlTimeouts": 1,
+              "rhoTimeouts": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-007",
+      "severity": "P2",
+      "category": "runtime-adoption",
+      "title": "重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 95,
+      "affectedRunCount": 3,
+      "affectedRuns": [
+        "chip-exome-story-loop/run-1-rho-b0",
+        "merip-proteome-2step/run-1-rho-b0",
+        "bcg-corona-2step/run-1-rho-b3"
+      ],
+      "affectedArms": [
+        "rho-b0",
+        "rho-b3"
+      ],
+      "mechanism": "调用 `Bash` 仅需一步，而 `kernel.run` 隐藏在二级 `rho_call` 契约之后；面对数十个 `.xlsx`/大表时 Agent 倾向在多次 `Bash` `python3 -c` 中重复冷加载解析，增加单步计算时延。",
+      "recommendation": "考虑将高频驻留执行提升为一等直达工具或在检测到多 `.xlsx`/大表工作区时在启动摘要内联预种子 `kernel.run` 调用示例，引导落盘紧凑 `.parquet`/`.pkl` 中间表。",
+      "evidence": [
+        {
+          "kernelRunCalls": 0,
+          "rhoCallOperations": {
+            "graph.digest": 1
+          },
+          "bashCalls": 173,
+          "coldComputeBashCalls": 122,
+          "heavyExcelLoopBashCalls": 82,
+          "timedOutSteps": 3
+        },
+        {
+          "kernelRunCalls": 0,
+          "rhoCallOperations": {},
+          "bashCalls": 21,
+          "coldComputeBashCalls": 16,
+          "heavyExcelLoopBashCalls": 11,
+          "timedOutSteps": 0
+        },
+        {
+          "kernelRunCalls": 0,
+          "rhoCallOperations": {},
+          "bashCalls": 64,
+          "coldComputeBashCalls": 53,
+          "heavyExcelLoopBashCalls": 2,
+          "timedOutSteps": 2
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 32,
+      "affectedRunCount": 5,
+      "affectedRuns": [
+        "chip-exome-story-loop/run-1-rho-b0",
+        "chip-exome-story-loop/run-1-rho-b3",
+        "merip-proteome-2step/run-1-rho-b0",
+        "silent-trap-bix-52/run-1-rho-b0",
+        "silent-trap-bix-19/run-1-rho-b0"
+      ],
+      "affectedArms": [
+        "rho-b0",
+        "rho-b3"
+      ],
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。",
+      "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
+      "evidence": [
+        {
+          "arm": "rho-b0",
+          "internalRhoScrapeCalls": 23,
+          "byKind": {
+            "rho_dir_probe": 6,
+            "rho_plugin_or_restored": 3,
+            "rho_internal_state": 4,
+            "claude_host_transcript": 10
+          },
+          "samples": [
+            {
+              "file": "step-1-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": ".rho"
+            },
+            {
+              "file": "step-1-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_plugin_or_restored",
+              "target": ".rho/plugins/resources.json"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-story-work/projects/chip-exome-trio-cohort/.rho"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/index.json"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/c-41179d2631f6f7c8.json"
+            }
+          ]
+        },
+        {
+          "arm": "rho-b3",
+          "internalRhoScrapeCalls": 3,
+          "byKind": {
+            "claude_host_transcript": 2,
+            "rho_dir_probe": 1
+          },
+          "samples": [
+            {
+              "file": "step-3-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "claude_host_transcript",
+              "target": "/tmp/rho-story-work/home/.claude/projects/-tmp-rho-story-work-projects-chip-exome-trio-coh"
+            },
+            {
+              "file": "step-4-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-story-work/.rho"
+            },
+            {
+              "file": "step-6-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "claude_host_transcript",
+              "target": "/tmp/rho-story-work/home/.claude/projects/-tmp-rho-story-work-projects-chip-exome-trio-coh"
+            }
+          ]
+        },
+        {
+          "arm": "rho-b0",
+          "internalRhoScrapeCalls": 3,
+          "byKind": {
+            "rho_dir_probe": 3
+          },
+          "samples": [
+            {
+              "file": "step-1-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-story-work/projects/merip-proteome-multiomics/.rho"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-story-work/projects/merip-proteome-multiomics/.rho/"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-story-work/projects/merip-proteome-multiomics/.rho"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

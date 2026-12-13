@@ -819,6 +819,9 @@ async function scanTranscriptsDir(transcriptsDir) {
               if (inferredOp === 'kernel.run') {
                 summary.kernelRunCalls++;
               }
+            } else if (name === 'mcp__rho__rho_kernel_run') {
+              summary.rhoCallOperations['kernel.run'] = (summary.rhoCallOperations['kernel.run'] || 0) + 1;
+              summary.kernelRunCalls++;
             }
           } else if (name === 'Bash') {
             summary.bashCalls++;

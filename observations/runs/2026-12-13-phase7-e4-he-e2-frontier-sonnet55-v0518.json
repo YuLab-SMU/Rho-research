@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase7-e4-he-e2-frontier-sonnet55-v0518",
+  "observedAt": "2026-12-13T08:18:14.500Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.18",
+  "imageTag": "rho-bench:0.5.18",
+  "pinnedModel": "group/auto-claude-sonnet-5-5",
+  "totalContainers": 24,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "12/12",
+    "rhoScore": "12/12",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 1.0896,
+    "weightedTokenRatio": 1.0381,
+    "deltaWeightedTokens": 3355,
+    "attributionTau": {
+      "deltaUncachedInputTau": 13,
+      "deltaCachedReadTau": 2192,
+      "deltaOutputTau": 1150
+    },
+    "dominantCostDriver": "net_token_savings_or_parity",
+    "deltaBashCallsPerRun": -0.17,
+    "rhoMcpCallsPerRun": 1,
+    "rhoMcpErrorsTotal": 0
+  },
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 12,
+      "total": 12,
+      "accuracyPct": 100,
+      "meanSeconds": 51,
+      "meanWeightedTokens": 88137,
+      "meanUncachedInput": 35813,
+      "meanCachedInput": 209476,
+      "meanOutputTokens": 2607,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 10,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 42,
+      "maxNotesBytes": 1030,
+      "notesFullReads": 0,
+      "internalScrapes": 1,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 12,
+      "total": 12,
+      "accuracyPct": 100,
+      "meanSeconds": 56,
+      "meanWeightedTokens": 91491,
+      "meanUncachedInput": 35826,
+      "meanCachedInput": 220435,
+      "meanOutputTokens": 2895,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 12,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 40,
+      "maxNotesBytes": 1052,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 1,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "deseq2-batch-chaos--alpha/run-2-text-only"
+      ],
+      "affectedArms": [
+        "text-only"
+      ],
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。",
+      "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
+      "evidence": [
+        {
+          "arm": "text-only",
+          "internalRhoScrapeCalls": 1,
+          "byKind": {
+            "rho_dir_probe": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "--ignore=.rho"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

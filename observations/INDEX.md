@@ -4,6 +4,12 @@
 
 | 观察时间 (UTC) | 测试标识 (`trialSlug`) | 协议类型 | Rho 版本 | 容器数 | 配对 τ 比 (`Rho/Ctrl`) | 触发缺陷数 | 命中缺陷编号 | 详细报告 |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| `2026-12-13T08:26:25Z` | `2026-12-13-phase7-e4-he-e2-frontier-opus55-v0518` | `revisability-v2-container` | `0.5.18` | 12 | `0.906×` | **1** | `RHO-DEF-001` | [查看报告](runs/2026-12-13-phase7-e4-he-e2-frontier-opus55-v0518.md) |
+| `2026-12-13T08:19:11Z` | `2026-12-13-phase7-e2-revisability-v2-v0518` | `revisability-v2-container` | `0.5.18` | 36 | `0.984×` | **1** | `RHO-DEF-001` | [查看报告](runs/2026-12-13-phase7-e2-revisability-v2-v0518.md) |
+| `2026-12-13T08:18:14Z` | `2026-12-13-phase7-e4-he-e2-frontier-sonnet55-v0518` | `revisability-v2-container` | `0.5.18` | 24 | `1.038×` | **1** | `RHO-DEF-008` | [查看报告](runs/2026-12-13-phase7-e4-he-e2-frontier-sonnet55-v0518.md) |
+| `2026-12-13T07:53:42Z` | `2026-12-13-phase7-e1-heldout-flash-v0518` | `story-loop-container` | `0.5.18` | 10 | `1.070×` | **5** | `RHO-DEF-014`⚠️, `RHO-DEF-004`, `RHO-DEF-012`, `RHO-DEF-007`, `RHO-DEF-008` | [查看报告](runs/2026-12-13-phase7-e1-heldout-flash-v0518.md) |
+| `2026-12-13T07:53:17Z` | `2026-12-13-phase7-e2-high-entropy-v0518` | `revisability-v2-container` | `0.5.18` | 36 | `1.278×` | **2** | `RHO-DEF-001`, `RHO-DEF-012` | [查看报告](runs/2026-12-13-phase7-e2-high-entropy-v0518.md) |
+| `2026-12-13T07:19:41Z` | `2026-12-13-phase7-e3-fault-matrix-r3-v0518` | `e3-fault-matrix` | `0.5.18` | 96 | `1.126×` | **2** | `RHO-DEF-012`, `RHO-DEF-008` | [查看报告](runs/2026-12-13-phase7-e3-fault-matrix-r3-v0518.md) |
 | `2026-12-13T04:04:56Z` | `2026-12-13-phase6-e1-heldout-flash-v0517` | `story-loop-container` | `0.5.17` | 10 | `1.019×` | **3** | `RHO-DEF-004`, `RHO-DEF-007`, `RHO-DEF-008` | [查看报告](runs/2026-12-13-phase6-e1-heldout-flash-v0517.md) |
 | `2026-12-13T03:03:12Z` | `2026-12-13-phase6-e3-fault-matrix-r3-v0517` | `e3-fault-matrix` | `0.5.17` | 96 | `1.768×` | **3** | `RHO-DEF-001`, `RHO-DEF-012`, `RHO-DEF-008` | [查看报告](runs/2026-12-13-phase6-e3-fault-matrix-r3-v0517.md) |
 | `2026-12-13T03:02:33Z` | `2026-12-13-phase6-e2-revisability-v2-v0517` | `revisability-v2-container` | `0.5.17` | 36 | `1.023×` | **1** | `RHO-DEF-001` | [查看报告](runs/2026-12-13-phase6-e2-revisability-v2-v0517.md) |

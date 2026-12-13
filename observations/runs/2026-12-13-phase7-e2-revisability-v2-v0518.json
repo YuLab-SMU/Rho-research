@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase7-e2-revisability-v2-v0518",
+  "observedAt": "2026-12-13T08:19:11.368Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.18",
+  "imageTag": "rho-bench:0.5.18",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 36,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "18/18",
+    "rhoScore": "18/18",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 0.949,
+    "weightedTokenRatio": 0.9842,
+    "deltaWeightedTokens": -1762,
+    "attributionTau": {
+      "deltaUncachedInputTau": -788,
+      "deltaCachedReadTau": 1207,
+      "deltaOutputTau": -2181
+    },
+    "dominantCostDriver": "net_token_savings_or_parity",
+    "deltaBashCallsPerRun": 0.06,
+    "rhoMcpCallsPerRun": 3.94,
+    "rhoMcpErrorsTotal": 0
+  },
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 18,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 18,
+      "total": 18,
+      "accuracyPct": 100,
+      "meanSeconds": 125,
+      "meanWeightedTokens": 111277,
+      "meanUncachedInput": 30013,
+      "meanCachedInput": 241234,
+      "meanOutputTokens": 8254,
+      "prefixMissSpikes": 0,
+      "graphReads": 12,
+      "mcpDiscoveryCalls": 34,
+      "mcpErrors": 1,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 164,
+      "maxNotesBytes": 1893,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 18,
+      "endpoints": {
+        "completed": 18,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 18,
+      "total": 18,
+      "accuracyPct": 100,
+      "meanSeconds": 119,
+      "meanWeightedTokens": 109515,
+      "meanUncachedInput": 29225,
+      "meanCachedInput": 247268,
+      "meanOutputTokens": 7709,
+      "prefixMissSpikes": 0,
+      "graphReads": 23,
+      "mcpDiscoveryCalls": 48,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 165,
+      "maxNotesBytes": 1902,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 6
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 1,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "scrna-pseudobulk-deg--beta/run-3-text-only"
+      ],
+      "affectedArms": [
+        "text-only"
+      ],
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "other_mcp_error": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_graph_read",
+              "kind": "other_mcp_error",
+              "inputKeys": [
+                "_raw"
+              ],
+              "errorSummary": "invalid: Invalid arguments for rho_graph_read (unknown field \"_raw\"). Allowed fields: mode, nodeId, claimId, path, query, before, limit, cursor."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

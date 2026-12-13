@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase7-e4-he-e2-frontier-opus55-v0518",
+  "observedAt": "2026-12-13T08:26:25.971Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.18",
+  "imageTag": "rho-bench:0.5.18",
+  "pinnedModel": "group/auto-claude-opus-5-5",
+  "totalContainers": 12,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "6/6",
+    "rhoScore": "6/6",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 0.8008,
+    "weightedTokenRatio": 0.9058,
+    "deltaWeightedTokens": -11576,
+    "attributionTau": {
+      "deltaUncachedInputTau": -12711,
+      "deltaCachedReadTau": 800,
+      "deltaOutputTau": 335
+    },
+    "dominantCostDriver": "net_token_savings_or_parity",
+    "deltaBashCallsPerRun": -0.83,
+    "rhoMcpCallsPerRun": 1.83,
+    "rhoMcpErrorsTotal": 3
+  },
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 6,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 6,
+      "total": 6,
+      "accuracyPct": 100,
+      "meanSeconds": 80,
+      "meanWeightedTokens": 122830,
+      "meanUncachedInput": 56831,
+      "meanCachedInput": 252991,
+      "meanOutputTokens": 3850,
+      "prefixMissSpikes": 0,
+      "graphReads": 2,
+      "mcpDiscoveryCalls": 5,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 29,
+      "maxNotesBytes": 1280,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 6,
+      "endpoints": {
+        "completed": 6,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 6,
+      "total": 6,
+      "accuracyPct": 100,
+      "meanSeconds": 64,
+      "meanWeightedTokens": 111254,
+      "meanUncachedInput": 44121,
+      "meanCachedInput": 256993,
+      "meanOutputTokens": 3934,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 11,
+      "mcpErrors": 3,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 24,
+      "maxNotesBytes": 1230,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.18",
+      "occurrences": 3,
+      "affectedRunCount": 3,
+      "affectedRuns": [
+        "deseq2-batch-chaos--alpha/run-1-version-bound",
+        "cox-biomarker-chaos--alpha/run-1-version-bound",
+        "cox-biomarker-chaos--beta/run-1-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "input",
+                "operation"
+              ],
+              "operation": "notes.append",
+              "errorSummary": "invalid: Input does not match contract \"notes.append\": missing required property \"expectedVersion\" at /replies/0."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "input",
+                "operation"
+              ],
+              "operation": "notes.append",
+              "errorSummary": "invalid: Input does not match contract \"notes.append\": missing required property \"expectedVersion\" at /replies/0."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "input",
+                "operation"
+              ],
+              "operation": "notes.append",
+              "errorSummary": "invalid: Input does not match contract \"notes.append\": missing required property \"expectedVersion\" at /replies/0."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}
