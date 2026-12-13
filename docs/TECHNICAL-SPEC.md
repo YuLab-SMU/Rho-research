@@ -13,7 +13,7 @@
 | [Rho](https://github.com/YuLab-SMU/Rho) | 应用层基线（`v0.5.14`）：`WorkLayersService`（L1 SQLite WAL + `inode/byte_offset` 增量尾读 + Tree-Sitter R/Python 静态路径提取 + 双哈希 `claim_birth_ledger` 防假新鲜 + L2 `graphology`/`MiniSearch` 热索引）、`≤ 350-tok` `<rho_work_state_digest>`（支持 `RHO_DISABLE_WORK_DIGEST=1` 单变量消融）、四模式只读 `graph.read`、双表面未保存文档缓冲、无草稿空间便签 `annotation.*` 与 `OPEN NOTES` 捎带、R/Python Notebook 保活检查点、`rho capture` 离线审计包导出。 |
 | [Rho-core](https://github.com/YuLab-SMU/Rho-core) | 托管执行基线（`8bed8ef`）：原始 caller/request 身份保留、退出码状态机（含 `exit 4` 断连查询契约，禁止触发新身份静默重跑）、常驻 Host 生命周期与有界输出流观察。 |
 | [Rho-plugins](https://github.com/YuLab-SMU/Rho-plugins) | 插件与契约基线（`a2ab813`）：14 项功能组件、表格行/列与图形键值协同投影、`@rho-workspace/plugin-kernel` 分离运行时 `observedFiles` 与静态 `named` 提及、`@rho-workspace/plugin-agent` `SessionStart` 钩子与 `rho_graph_read` 暴露。 |
-| `Rho-paper`（兄弟仓） | 论文手稿与定盘台账：`perspective/`（*Science* Perspective 1,751 词终稿）与 `systems-article/`（`PAPER.md` 论证台账、`BLUEPRINT.md` 9 章 8 图 7 表施工蓝图）。 |
+| `Rho-paper`（兄弟仓） | 论文手稿与定盘台账：`perspective/`（*Science* Perspective 1,751 词终稿）与 `systems-article/`（`BLUEPRINT.md` v2 双柱故事框架与开放三阶演进蓝图、`PAPER.md` 论证台账）。 |
 | `Rho-research`（本仓） | 实验 Fixture 快照、多臂并行编排（[`harness/agent-trials.mjs`](../harness/agent-trials.mjs)）、统计与门禁复算账本（[`harness/trial-ledger.mjs`](../harness/trial-ledger.mjs)）、Docker 故障注入与公开基准评测（`.claude/skills/rho-benchmark-runner/`）、28 篇文献评估包（[`evaluation/`](../evaluation/evaluation-map.md)）及规划中的可复现图表。 |
 | `../rho-bio-eval`（外部只读挂载） | 已盘点核实的 9 个公开生信基准原始数据、一次性无泄题项目生成器（`scripts/make_quickcheck.py`）与确定性判分器（`scripts/check_quickcheck.py`）。运行时通过 `--eval-root ../rho-bio-eval` 只读挂载，**严禁将带 canary 的题目原文、参考 Notebook 或 `.gold.json` 提交至本仓 Git**。 |
 
