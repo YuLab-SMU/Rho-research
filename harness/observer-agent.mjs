@@ -623,8 +623,10 @@ export function classifyBashInternalScrape(rawCmd, apiReturnedRunIds = null) {
     .replace(/(?:\.\/)?\.rho\/README\.md\b/g, ' ')
     // find -path ./'.rho' -prune / -path '*/.rho*' / ! -path "./.rho/*"
     .replace(/(?:(?:-not|!)\s+)?-i?(?:path|name|wholename)\s+\S*\.rho\S*(?:\s+-prune)?/g, ' ')
-    // grep / rg / tar / rsync --exclude-dir=.rho / --exclude='.rho*' / --glob '!.rho/**'
-    .replace(/--(?:exclude-dir|exclude|glob)(?:=|\s+)(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
+    // grep / rg / tar / rsync / ls / tree / fd exclusion flags: --exclude-dir=.rho / --exclude='.rho*' / --ignore=.rho / --glob '!.rho/**' / -I .rho / -E .rho / -g '!.rho/**'
+    .replace(/--(?:exclude-dir|exclude|ignore|glob)(?:=|\s+)(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
+    .replace(/(?:^|\s)-(?:I|E)(?:=|\s+)(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
+    .replace(/(?:^|\s)-g(?:=|\s+)(?:"![^"]*\.rho[^"]*"|'![^']*\.rho[^']*'|!\S*\.rho\S*)/g, ' ')
     // piped inverse grep: `grep -v "^./.rho"` / `rg -v '\.rho'`
     .replace(/\b(?:e?grep|rg)\b(?:\s+-[A-Za-z]+)*\s+-v[A-Za-z]*\s+(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
     // inline python skip: `'.rho' in ...` / `!= '.rho'`
