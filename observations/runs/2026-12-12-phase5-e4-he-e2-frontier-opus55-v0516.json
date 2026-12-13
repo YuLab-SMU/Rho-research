@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "trialSlug": "2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516",
   "observedAt": "2026-12-12T23:29:06.403Z",
   "protocol": "rho-internal-revisability-v2",
@@ -8,6 +8,26 @@
   "imageTag": "rho-bench:0.5.16",
   "pinnedModel": "group/auto-claude-opus-5-5",
   "totalContainers": 12,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "5/6",
+    "rhoScore": "5/6",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 1.1885,
+    "weightedTokenRatio": 1.32,
+    "deltaWeightedTokens": 50229,
+    "attributionTau": {
+      "deltaUncachedInputTau": 35189,
+      "deltaCachedReadTau": 13363,
+      "deltaOutputTau": 1678
+    },
+    "dominantCostDriver": "uncached_prefix_and_tool_schema_overhead",
+    "deltaBashCallsPerRun": -0.67,
+    "rhoMcpCallsPerRun": 2,
+    "rhoMcpErrorsTotal": 0
+  },
   "armTelemetry": [
     {
       "arm": "text-only",
@@ -26,15 +46,19 @@
       "meanWeightedTokens": 156982,
       "meanUncachedInput": 66506,
       "meanCachedInput": 365340,
+      "meanOutputTokens": 4352,
       "prefixMissSpikes": 0,
       "graphReads": 0,
       "mcpDiscoveryCalls": 0,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
       "bashCalls": 32,
       "maxNotesBytes": 2316,
       "notesFullReads": 0,
-      "internalScrapes": 0
+      "internalScrapes": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "version-bound",
@@ -53,15 +77,19 @@
       "meanWeightedTokens": 207211,
       "meanUncachedInput": 101695,
       "meanCachedInput": 432154,
+      "meanOutputTokens": 4771,
       "prefixMissSpikes": 0,
       "graphReads": 6,
       "mcpDiscoveryCalls": 6,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
       "bashCalls": 28,
       "maxNotesBytes": 2278,
       "notesFullReads": 0,
-      "internalScrapes": 0
+      "internalScrapes": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     }
   ],
   "defects": [
@@ -78,7 +106,7 @@
       ],
       "lifecycleStatus": "open",
       "fixedInVersion": null,
-      "targetVersion": "0.5.16",
+      "targetVersion": "0.5.17",
       "occurrences": 5,
       "affectedRunCount": 5,
       "affectedRuns": [
@@ -89,12 +117,18 @@
         "cox-biomarker-chaos--noop"
       ],
       "affectedArms": [],
-      "mechanism": "综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。",
-      "recommendation": "结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。",
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
       "evidence": [
         {
           "comparator": "version-bound vs text-only",
           "overallWeightedTokenRatio": 1.32,
+          "dominantCostDriver": "uncached_prefix_and_tool_schema_overhead",
+          "attributionTau": {
+            "deltaUncachedInputTau": 35189,
+            "deltaCachedReadTau": 13363,
+            "deltaOutputTau": 1678
+          },
           "controlTimeouts": 0,
           "rhoTimeouts": 0,
           "regressedSubgroups": [

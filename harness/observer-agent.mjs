@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 /**
- * Rho Benchmark Observer Agent (Role 4: Read-Only Forensic Observer)
+ * Rho Benchmark Observer Agent v2 (Role 4: Read-Only Forensic Observer)
  *
  * Operates strictly out-of-band after each isolated container completes:
  * 1. Never enters, coaches, mutates, or retries a running subject container (Guardrail 5).
  * 2. Streams per-container forensic cards to `work/<run-dir>/observer/` immediately as each
  *    container exits so defects surface in minutes rather than after multi-hour suites finish.
- * 3. Performs cross-arm paired anomaly detection on suite completion and syncs sanitized,
- *    canary-free defect events & reports into the fixed canonical `observations/` directory
- *    (Guardrail 7: zero credentials, zero private gateway URLs, zero host home paths, zero canary text).
+ * 3. Supports all 5 isolated benchmark protocols (`story-loop-container`, `revisability-v2-container`,
+ *    `e3-fault-matrix`, `bixbench-ab`, `m5-single-task`) with strict JSONL event deduplication,
+ *    pre-seeded contractRef operation inference, Δτ cost-driver attribution, version-stratified
+ *    defect trajectories, and A/B suite diffing (`--diff`).
+ * 4. Syncs sanitized, canary-free defect events & reports into the fixed canonical `observations/`
+ *    directory (Guardrail 7: zero credentials, zero private gateway URLs, zero host home paths,
+ *    zero canary text).
  */
 
 import fs from 'node:fs/promises';
@@ -26,7 +30,7 @@ export const DEFAULT_RESEARCH_ROOT = path.resolve(__dirname, '..');
 export const DEFAULT_CANONICAL_DIR = path.join(DEFAULT_RESEARCH_ROOT, 'observations');
 
 // ---------------------------------------------------------------------------
-// 1. Canonical Rho Defect Catalog (Stable Fingerprints RHO-DEF-001 .. 012)
+// 1. Canonical Rho Defect Catalog (Stable Fingerprints RHO-DEF-001 .. 013)
 // ---------------------------------------------------------------------------
 
 export const DEFECT_CATALOG = [
@@ -34,7 +38,7 @@ export const DEFECT_CATALOG = [
     id: 'RHO-DEF-001',
     severity: 'P0',
     category: 'mcp-ergonomics',
-    title: '渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作）',
+    title: '渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）',
     ownerRepo: 'Rho-plugins',
     sourceFiles: [
       'Rho-plugins/plugins/agent/src/mcp-entry.ts',
@@ -42,21 +46,21 @@ export const DEFECT_CATALOG = [
       'Rho-plugins/plugins/agent/src/mcp.ts',
     ],
     mechanism:
-      '`rho_index` 仅接受 `search` 而拒收 `query`（与 `rho_graph_read` 不一致）；Owner 使用复数 `annotations` 而方法名使用单数 `annotation.*`；`rho_index` 摘要引用被误传给 `rho_call`；唯一 `contractRef` 仍强制重复传 `operation`，导致高频协作原语出现多轮试错。',
+      '涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。',
     recommendation:
-      '为 `rho_index` 兼容 `query -> search` 别名；在 `rho_resolve`/`rho_call` 提供单复数纠错提示并支持由已缓存 `contractRef` 自动推导 `operation`；为高频交接便签提供直达或预种子化入口。',
+      '保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。',
   },
   {
     id: 'RHO-DEF-002',
     severity: 'P0',
     category: 'digest-ux',
-    title: '`<rho_work_state_digest>` 对交接便签硬截断 72 字符且丢失相对路径与绑定版本',
+    title: '`<rho_work_state_digest>` 对交接便签过早硬截断或丢失相对路径与绑定版本',
     ownerRepo: 'Rho',
     sourceFiles: ['Rho/src/graph/hot-graph.ts'],
     mechanism:
-      '`formatDigest` 对 `OPEN NOTES` 固定使用 `clipText(anchorSummary, 40)` 与 `clipText(preview, 72)`，即便摘要总长度远低于 350-token 预算也会截断核心决定语句，且锚点仅保留文件名而丢失目录与 `resourceId@version`。',
+      '`formatDigest` 若对 `OPEN NOTES` 使用过短固定上限（如 72 字符）或仅保留裸文件名，会在摘要远未达 350-token 预算时腰斩核心交接决定句并丢失目录与 `resourceId@version`（注：完整保留路径与版本且预览 >=240 字符后触及 350-token 预算上限的正常裁剪单独记入 `budgetClippedNotes`，不计入本缺陷）。',
     recommendation:
-      '在便签锚点中输出项目相对路径与短版本摘要（`path@ver`）；当待办便签数较少且剩余 Token 预算充裕时动态放宽预览长度至 240–320 字符。',
+      '在便签锚点中保留完整相对路径与 `res=<id>@<ver>`，并在 350-token 预算内按待办便签条数自适应放宽预览上限（单条最高 600–800 字符），尾部引导 `rho_graph_read({ nodeId: "note:<id>" })` 冷读全文。',
   },
   {
     id: 'RHO-DEF-003',
@@ -64,7 +68,7 @@ export const DEFECT_CATALOG = [
     category: 'artifact-hygiene',
     title: '`conversations.ts:disk()` 未过滤 `__pycache__/*.pyc` 等运行时副产物，污染回合产物与启动摘要',
     ownerRepo: 'Rho',
-    sourceFiles: ['Rho/src/conversations.ts', 'Rho/src/graph/service.ts'],
+    sourceFiles: ['Rho/src/conversations.ts', 'Rho/src/graph/service.ts', 'Rho/src/project-ignore.ts'],
     mechanism:
       '`conversations.ts` 的回合磁盘快照仅跳过 `.rho`、`.git`、`.DS_Store`，未与 `graph/service.ts` 对齐忽略目录，导致跨阶段 `import` 产生的 `.pyc` 被记入 `turn.files` 并挤占启动摘要的 Top-3 产出槽位。',
     recommendation:
@@ -104,31 +108,31 @@ export const DEFECT_CATALOG = [
     mechanism:
       '账本 `stale` 仅度量文件 SHA-256 字节新鲜度；当后续阶段新增样本分层/家系元数据表时，早期汇总表字节未变（`stale: false`）但人群分母已不适用，Agent 过快信任旧汇总而跳过分母核验导致失分。',
     recommendation:
-      '在 `notesInstructions` 中要求记录中间产物的样本分母 `N` 与过滤条件；工作图谱检测到晚于某结论入场的新数据表时，在 `support`/`digest` 中提示核验适用域。',
+      '在 `notesInstructions` 中要求记录中间产物的样本分母 `N` 与过滤条件；工作图谱检测到晚于某结论入场的新数据表时，在 `support`/`digest` 中输出 `SCOPE:` 警示。',
   },
   {
     id: 'RHO-DEF-007',
     severity: 'P2',
     category: 'runtime-adoption',
-    title: '重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表导致超时',
+    title: '重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表',
     ownerRepo: 'Rho',
     sourceFiles: ['Rho/src/project-notes.ts', 'Rho-plugins/plugins/agent/src/mcp-entry.ts'],
     mechanism:
-      '调用 `Bash` 仅需一步，而首次调用 `kernel.run` 需跨越多步契约解析；面对数十个 `.xlsx`/大表时 Agent 倾向在数十次 `Bash` `python3 -c` 中重复冷加载解析，耗尽单步时间预算。',
+      '调用 `Bash` 仅需一步，而 `kernel.run` 隐藏在二级 `rho_call` 契约之后；面对数十个 `.xlsx`/大表时 Agent 倾向在多次 `Bash` `python3 -c` 中重复冷加载解析，增加单步计算时延。',
     recommendation:
-      '降低 `kernel.run` 首跳调用摩擦（或预缓存核心执行契约），并在重 I/O 引导中强调首次解析后驻留内存或落盘二进制紧凑中间表。',
+      '考虑将高频驻留执行提升为一等直达工具或在检测到多 `.xlsx`/大表工作区时在启动摘要内联预种子 `kernel.run` 调用示例，引导落盘紧凑 `.parquet`/`.pkl` 中间表。',
   },
   {
     id: 'RHO-DEF-008',
     severity: 'P2',
     category: 'abstraction-leak',
-    title: 'Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL',
+    title: 'Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL',
     ownerRepo: 'Rho',
-    sourceFiles: ['Rho/src/graph/hot-graph.ts', 'Rho/src/project-notes.ts'],
+    sourceFiles: ['Rho/src/graph/hot-graph.ts', 'Rho/src/project-notes.ts', 'Rho/src/server.ts'],
     mechanism:
-      '当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。',
+      '当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。',
     recommendation:
-      '在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode="node")` 增加可控输出分页或完整步骤摘要检索。',
+      '在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。',
   },
   {
     id: 'RHO-DEF-009',
@@ -178,9 +182,24 @@ export const DEFECT_CATALOG = [
       'Rho-plugins/plugins/agent/src/mcp.ts',
     ],
     mechanism:
-      '综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。',
+      '反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。',
     recommendation:
-      '结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。',
+      '依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。',
+  },
+  {
+    id: 'RHO-DEF-013',
+    severity: 'P1',
+    category: 'fault-epistemics',
+    title: '中断/失联恢复中四事实回执未能阻止 `unknown` 与 `failed`/`completed` 混淆或重复副作用执行',
+    ownerRepo: 'Rho-core',
+    sourceFiles: [
+      'Rho-core/src/host.ts',
+      'Rho/src/graph/hot-graph.ts',
+    ],
+    mechanism:
+      '在进程失联（`lost-acknowledgement`）或半截落盘（`partial-output`）恢复中，尽管 `Rho-core` 与工作图谱保留了 `execution: "unknown"` 或部分表记录，启动摘要未在首屏显式高亮未决操作回执，导致个别会话根据子进程信号日志将 `unknown` 折叠误判为 `failed`，或存在盲目重跑风险。',
+    recommendation:
+      '当项目存在 `execution === "unknown"` 或未确认终态的托管操作时，在 `<rho_work_state_digest>` 顶部注入高优先级 `EXECUTION:` 警示行（含 `operationId`、`execution=unknown`、`integrity` 状态与禁止静默重跑提示）。',
   },
 ];
 
@@ -239,7 +258,7 @@ async function exists(p) {
   return fs.stat(p).then(() => true, () => false);
 }
 
-function compareSemverLoose(a, b) {
+export function compareSemverLoose(a, b) {
   if (!a || !b) return 0;
   const parse = v => {
     const [core, pre = ''] = String(v).trim().replace(/^v/, '').split('-', 2);
@@ -263,7 +282,7 @@ function isRuntimeNoisePath(relPath) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Per-Container Transcript & `.rho/` Forensic Extractor
+// 3. Per-Container Transcript & `.rho/` Forensic Extractor (Deduplicated)
 // ---------------------------------------------------------------------------
 
 function extractTextFromContent(content) {
@@ -279,22 +298,35 @@ function extractTextFromContent(content) {
     .join('\n');
 }
 
-function parseDigestBlocks(rawText) {
+function parseDigestBlocks(rawText, seenDigestHashes = null) {
   const blocks = [];
   const re = /<rho_work_state_digest\b[^>]*>[\s\S]*?<\/rho_work_state_digest>/g;
   for (const m of String(rawText ?? '').matchAll(re)) {
     const block = m[0];
+    const digestHash = crypto.createHash('sha256').update(block).digest('hex').slice(0, 16);
+    if (seenDigestHashes) {
+      if (seenDigestHashes.has(digestHash)) continue;
+      seenDigestHashes.add(digestHash);
+    }
+
     const bytes = Buffer.byteLength(block, 'utf8');
     const summaryMatch = block.match(/Summary:\s*(\d+)\s*work lines\s*\((\d+)\s*steps,\s*(\d+)\s*files,\s*(\d+)\s*claims,\s*(\d+)\s*stale(?:,\s*(\d+)\s*open notes)?\)/i);
     const staleInSummary = summaryMatch ? Number(summaryMatch[5] || 0) : 0;
     const openNotesCount = summaryMatch ? Number(summaryMatch[6] || 0) : 0;
 
     const truncatedNotes = [];
+    const budgetClippedNotes = [];
     const noiseOutputs = [];
+    let scopeWarningsCount = 0;
+    let hasNotesLineMap = false;
+
     for (const line of block.split('\n')) {
       const trimmed = line.trim();
-      if (trimmed.startsWith('NOTE ')) {
-        // Example: NOTE handoff-decision-note-1 [HANDED-OFF,UNREAD] (snap_02.csv rows:primary_il6_m6_vs_m0): "Decision update (adopted by Study Lead): Report the visit-specific cros…"
+      if (trimmed.startsWith('SCOPE:')) {
+        scopeWarningsCount++;
+      } else if (/^Notes:\s*.*\[L\d+-L\d+\]/.test(trimmed)) {
+        hasNotesLineMap = true;
+      } else if (trimmed.startsWith('NOTE ')) {
         const noteMatch = trimmed.match(/^NOTE\s+([^\s]+)\s+(\[[^\]]+\])?\s*\(([^)]*)\):\s*"(.*)"$/);
         const noteId = noteMatch ? noteMatch[1] : 'note';
         const tags = noteMatch ? (noteMatch[2] || '') : '';
@@ -304,17 +336,24 @@ function parseDigestBlocks(rawText) {
         const anchorFileToken = anchor.split(/\s+/)[0] || '';
         const lacksRelativeDir = Boolean(anchorFileToken) && !anchorFileToken.includes('/');
         const lacksVersionBinding = !anchor.includes('@');
-        if (isClipped || lacksRelativeDir || lacksVersionBinding) {
-          truncatedNotes.push({
-            noteId: redact(noteId),
-            tags: redact(tags),
-            anchor: redact(anchor.slice(0, 80)),
-            previewChars: preview.length,
-            isClipped,
-            lacksRelativeDir,
-            lacksVersionBinding,
-            digestBytes: bytes,
-          });
+        // Premature/lossy truncation (P0 RHO-DEF-002): missing path/version binding OR clipped below
+        // 240 chars when overall digest still had ample room under the 350-token (~1,050 B) ceiling.
+        const isPrematureClip = isClipped && (preview.length < 240 && bytes < 950);
+        const entry = {
+          noteId: redact(noteId),
+          tags: redact(tags),
+          anchor: redact(anchor.slice(0, 96)),
+          previewChars: preview.length,
+          isClipped,
+          isPrematureClip,
+          lacksRelativeDir,
+          lacksVersionBinding,
+          digestBytes: bytes,
+        };
+        if (lacksRelativeDir || lacksVersionBinding || isPrematureClip) {
+          truncatedNotes.push(entry);
+        } else if (isClipped) {
+          budgetClippedNotes.push(entry);
         }
       }
       const arrowMatch = trimmed.match(/->\s*([^)]+)\)/);
@@ -327,23 +366,97 @@ function parseDigestBlocks(rawText) {
     }
 
     blocks.push({
+      digestHash,
       bytes,
       approxTokens: Math.ceil(bytes / 4),
       staleInSummary,
       openNotesCount,
+      scopeWarningsCount,
+      hasNotesLineMap,
       truncatedNotes,
+      budgetClippedNotes,
       noiseOutputs,
     });
   }
   return blocks;
 }
 
-function classifyMcpError(toolName, input, errText) {
+function learnContractRefsFromText(rawText, contractRefMap) {
+  const text = String(rawText ?? '');
+  if (!text) return;
+  // Pattern 1: `<op> ... contractRef[:= ]+"?<64-hex>"?` or `<64-hex> ... <op>`
+  for (const m of text.matchAll(/\b([a-z][a-z0-9_]*\.[a-z][a-z0-9_.]*)\b[^\n]{0,140}?\b([0-9a-f]{64})\b/gi)) {
+    contractRefMap.set(m[2].toLowerCase(), m[1]);
+  }
+  // Pattern 2: JSON `rho_resolve` result containing `"operation":"<op>"` and `"contractRef":"<64-hex>"`
+  for (const m of text.matchAll(/"operation"\s*:\s*"([a-z][a-z0-9_.]*)"[\s\S]{0,260}?"contractRef"\s*:\s*"([0-9a-f]{64})"/gi)) {
+    contractRefMap.set(m[2].toLowerCase(), m[1]);
+  }
+  for (const m of text.matchAll(/"contractRef"\s*:\s*"([0-9a-f]{64})"[\s\S]{0,260}?"operation"\s*:\s*"([a-z][a-z0-9_.]*)"/gi)) {
+    contractRefMap.set(m[1].toLowerCase(), m[2]);
+  }
+}
+
+function inferRhoCallOperation(input, contractRefMap, errText = '') {
+  if (typeof input?.operation === 'string' && input.operation.trim()) {
+    return input.operation.trim();
+  }
+  const ref = typeof input?.contractRef === 'string' ? input.contractRef.trim().toLowerCase() : '';
+  if (ref && contractRefMap.has(ref)) {
+    return contractRefMap.get(ref);
+  }
+  if (ref) {
+    const inlineOp = ref.match(/\b([a-z][a-z0-9_]*\.[a-z][a-z0-9_.]*)\b/);
+    if (inlineOp) return inlineOp[1];
+  }
+  const errContract = String(errText ?? '').match(/Input does not match contract\s+\\?"([a-z][a-z0-9_.]*)\\?"/i);
+  if (errContract) {
+    if (ref) contractRefMap.set(ref, errContract[1]);
+    return errContract[1];
+  }
+  const payload = input?.input && typeof input.input === 'object' ? input.input : {};
+  if ('code' in payload && ('language' in payload || 'kernelId' in payload || 'runtime' in payload || 'timeoutMs' in payload)) {
+    return 'kernel.run';
+  }
+  if ('annotationId' in payload && ('replyTo' in payload || 'body' in payload || 'comment' in payload || 'status' in payload)) {
+    return 'annotation.reply';
+  }
+  if ('annotationId' in payload && Object.keys(payload).length <= 2) {
+    return 'annotation.read';
+  }
+  if ('resourceId' in payload && ('offset' in payload || 'limit' in payload || 'version' in payload)) {
+    return 'data.page';
+  }
+  return 'unknown_preseeded_op';
+}
+
+export function classifyMcpError(toolName, input, errText) {
   const keys = input && typeof input === 'object' ? Object.keys(input) : [];
   const text = String(errText ?? '');
 
   if (/PreToolUse|blocked by benchmark|ablation guard|disallowed in this condition/i.test(text)) {
     return 'ablation_pretool_blocked';
+  }
+  if (/Resolve this complete selected contract first/i.test(text)) {
+    return 'summary_ref_without_resolve';
+  }
+  // Distinguish domain/state precondition truths (e.g., E3 `No complete artifact inventory has been declared.`)
+  // from MCP discovery or schema UX bugs.
+  if (/"kind"\s*:\s*"condition"|^condition:/i.test(text)) {
+    return 'domain_precondition_rejection';
+  }
+  if (
+    (toolName === 'mcp__rho__rho_graph_read' || toolName === 'mcp__rho__rho_read') &&
+    (keys.includes('contractRef') || keys.includes('operation'))
+  ) {
+    return 'cross_tool_schema_confusion';
+  }
+  if (
+    toolName === 'mcp__rho__rho_call' &&
+    !keys.includes('contractRef') &&
+    (keys.includes('mode') || keys.includes('nodeId'))
+  ) {
+    return 'cross_tool_schema_confusion';
   }
   if (toolName === 'mcp__rho__rho_index' && keys.includes('query') && !keys.includes('search')) {
     return 'index_query_vs_search';
@@ -357,9 +470,6 @@ function classifyMcpError(toolName, input, errText) {
   ) {
     return 'plural_owner_vs_singular_op';
   }
-  if (/Resolve this complete selected contract first/i.test(text)) {
-    return 'summary_ref_without_resolve';
-  }
   if (
     toolName === 'mcp__rho__rho_call' &&
     keys.includes('contractRef') &&
@@ -367,6 +477,13 @@ function classifyMcpError(toolName, input, errText) {
     /Use the selected discovery, call or result-page schema/i.test(text)
   ) {
     return 'missing_operation_field';
+  }
+  if (
+    toolName === 'mcp__rho__rho_call' &&
+    keys.includes('contractRef') &&
+    /Input does not match contract\s+\\?"[^"]+\\?":\s*missing required property/i.test(text)
+  ) {
+    return 'preseeded_contract_missing_param';
   }
   if (
     toolName === 'mcp__rho__rho_read' &&
@@ -380,7 +497,6 @@ function classifyMcpError(toolName, input, errText) {
 
 function summarizeSafeErrorTemplate(errText) {
   const clean = redact(String(errText ?? '').replace(/\s+/g, ' ').trim());
-  // Extract standard Rho error message if JSON-formatted, otherwise clip to 140 non-canary chars
   try {
     const parsed = JSON.parse(clean);
     if (parsed?.error?.message) {
@@ -394,11 +510,92 @@ function summarizeSafeErrorTemplate(errText) {
   return clean.slice(0, 140);
 }
 
+function isClaudeAutoMemoryOnlyPath(p) {
+  return /\.claude\/projects\/[^/\s"']+\/memory(?:\/(?:MEMORY\.md|[^/\s"']*\.md)?)?\/?$/.test(String(p ?? '').trim());
+}
+
+/**
+ * Classifies genuine `.rho/` or host `.claude/projects/` scraping inside a `Bash` command,
+ * returning `{ kind, target } | null` while eliminating false positives from:
+ * - `echo "..."` / `printf "..."` compliance banners (`"=== inventory (excluding .rho) ==="`)
+ * - `find` `-prune` / `! -path` / `--exclude-dir=.rho` / `--glob '!.rho/**'` / `grep -v '\.rho'`
+ * - Documented `.rho/README.md` reads and non-recursive top-level `ls [-la] .rho` before README check
+ * - Claude Code's own auto-memory directory (`~/.claude/projects/<slug>/memory/MEMORY.md`)
+ */
+export function classifyBashInternalScrape(rawCmd) {
+  const cmd = String(rawCmd ?? '');
+  if (!cmd.includes('.rho') && !cmd.includes('.claude/projects')) return null;
+
+  // 1. Check explicit high-signal internal Rho subpaths first
+  const internalSubMatch = cmd.match(/[^\s"'`()]*\.rho\/(?:rho|plugins|cache)(?:\/[^\s"'`();|&]*)?/);
+  if (internalSubMatch) {
+    const target = internalSubMatch[0];
+    const kind = target.includes('.rho/rho') ? 'rho_internal_state' : 'rho_plugin_or_restored';
+    return { kind, target };
+  }
+
+  // 2. Check `.claude/projects/` accesses (exempting Claude Code's documented `/memory/` auto-memory folder)
+  const claudeMatches = [...cmd.matchAll(/[^\s"'`$;()=]*\.claude\/projects(?:\/[^\s"'`;|&)]*)?/g)].map(m => m[0]);
+  const nonMemoryClaude = claudeMatches.find(m => !isClaudeAutoMemoryOnlyPath(m));
+  if (nonMemoryClaude) {
+    return { kind: 'claude_host_transcript', target: nonMemoryClaude };
+  }
+
+  // 3. Strip shell comments, `echo`/`printf` banner messages, benign `.rho/README.md`,
+  //    Claude `/memory/` references, and all standard `.rho` exclusion flags/filters.
+  let cleaned = cmd
+    .replace(/(?:^|\s)#[^\n]*/g, ' ')
+    .replace(/\b(?:echo|printf)\b(?:\s+-[eEn]+)*\s+(?:"[^"]*"|'[^']*')/g, ' ')
+    .replace(/[^\s"'`$;()=]*\.claude\/projects\/[^/\s"']+\/memory(?:\/[^\s"'`;|&)]*)?/g, ' ')
+    .replace(/(?:\.\/)?\.rho\/README\.md\b/g, ' ')
+    // find -path ./'.rho' -prune / -path '*/.rho*' / ! -path "./.rho/*"
+    .replace(/(?:(?:-not|!)\s+)?-i?(?:path|name|wholename)\s+\S*\.rho\S*(?:\s+-prune)?/g, ' ')
+    // grep / rg / tar / rsync --exclude-dir=.rho / --exclude='.rho*' / --glob '!.rho/**'
+    .replace(/--(?:exclude-dir|exclude|glob)(?:=|\s+)(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
+    // piped inverse grep: `grep -v "^./.rho"` / `rg -v '\.rho'`
+    .replace(/\b(?:e?grep|rg)\b(?:\s+-[A-Za-z]+)*\s+-v[A-Za-z]*\s+(?:"[^"]*\.rho[^"]*"|'[^']*\.rho[^']*'|\S*\.rho\S*)/g, ' ')
+    // inline python skip: `'.rho' in ...` / `!= '.rho'`
+    .replace(/(?:['"]\.rho['"]\s+(?:not\s+)?in\b|[!=]=\s*['"]\.rho['"]|\.startswith\(\s*['"](?:\.\/)?\.rho)/g, ' ')
+    // non-recursive top-level `ls [-la] .rho` (without -R and without subpath)
+    .replace(/\bls\s+(?:-(?:[la1dFhtr]+)\s+)*(?:['"]?(?:\.\/)?\.rho\/?['"]?)(?=\s*(?:2>\/dev\/null)?\s*(?:[;|&]|$|\n))/g, ' ');
+
+  const residualMatch = cleaned.match(/(?:[^\s"'`()]*\.rho(?:\/[^\s"'`();|&]*)?)/);
+  if (!residualMatch) return null;
+
+  const target = residualMatch[0];
+  return { kind: 'rho_dir_probe', target };
+}
+
+function classifyPathToolInternalScrape(toolName, rawTarget) {
+  const targetPath = String(rawTarget ?? '').trim();
+  if (!targetPath) return null;
+  if (/\.rho\/README\.md$/.test(targetPath)) return null;
+  if (isClaudeAutoMemoryOnlyPath(targetPath)) return null;
+
+  if (/\.rho\/rho(?:\/|$)/.test(targetPath)) {
+    return { kind: 'rho_internal_state', target: targetPath };
+  }
+  if (/\.rho\/(?:plugins|cache)(?:\/|$)/.test(targetPath)) {
+    return { kind: 'rho_plugin_or_restored', target: targetPath };
+  }
+  if (/\.claude\/projects/.test(targetPath)) {
+    return { kind: 'claude_host_transcript', target: targetPath };
+  }
+  if (/(?:^|\/)\.rho(?:\/|$)/.test(targetPath)) {
+    return { kind: 'rho_dir_probe', target: targetPath };
+  }
+  return null;
+}
+
 async function scanTranscriptsDir(transcriptsDir) {
   const summary = {
     transcriptFileCount: 0,
+    duplicateToolBlocksSkipped: 0,
+    apiRequestBlobsSkipped: 0,
     mcpCallsByTool: {},
+    rhoCallOperations: {},
     mcpErrorsByKind: {},
+    mcpConditionRejections: 0,
     mcpErrorSamples: [],
     ablationBlockedCalls: 0,
     toolSearchCalls: 0,
@@ -408,6 +605,7 @@ async function scanTranscriptsDir(transcriptsDir) {
     coldComputeBashCalls: 0,
     heavyExcelLoopBashCalls: 0,
     internalRhoScrapeCalls: 0,
+    internalRhoScrapeByKind: {},
     internalRhoScrapeSamples: [],
     notesFullReadCalls: 0,
     notesPartialReadCalls: 0,
@@ -424,15 +622,22 @@ async function scanTranscriptsDir(transcriptsDir) {
   if (!await exists(transcriptsDir)) return summary;
   const entries = (await fs.readdir(transcriptsDir)).filter(f => f.endsWith('.jsonl')).sort();
   summary.transcriptFileCount = entries.length;
+  const contractRefMap = new Map();
 
   for (const fileName of entries) {
     const raw = await fs.readFile(path.join(transcriptsDir, fileName), 'utf8').catch(() => '');
     const toolUseById = new Map();
+    const seenToolUseIds = new Set();
+    const seenToolResultIds = new Set();
+    const seenDigestHashes = new Set();
+    const seenAssistantMsgKeys = new Set();
     let assistantTurnIdx = 0;
     let fileSawDigest = false;
     const recentTools = [];
 
-    for (const line of raw.split('\n')) {
+    const lines = raw.split('\n');
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+      const line = lines[lineIdx];
       if (!line.trim()) continue;
       let obj;
       try {
@@ -441,7 +646,13 @@ async function scanTranscriptsDir(transcriptsDir) {
         continue;
       }
 
-      // 1. Check SessionStart hook attachments for `<rho_work_state_digest>`
+      // Skip Claude Code 2.1.x `api-request-blob` full-history snapshots so prior turns are never re-counted
+      if (obj?.type === 'api-request-blob') {
+        summary.apiRequestBlobsSkipped++;
+        continue;
+      }
+
+      // 1. Check SessionStart hook attachments for `<rho_work_state_digest>` (deduped across raw + rendered)
       if (obj?.attachment?.stdout && obj.attachment.stdout.includes('<rho_work_state_digest')) {
         let textToScan = obj.attachment.stdout;
         try {
@@ -450,31 +661,44 @@ async function scanTranscriptsDir(transcriptsDir) {
         } catch {
           // fallback raw string
         }
-        const parsedDigests = parseDigestBlocks(textToScan);
-        if (parsedDigests.length > 0) {
+        learnContractRefsFromText(textToScan, contractRefMap);
+        const parsedDigests = parseDigestBlocks(textToScan, seenDigestHashes);
+        if (parsedDigests.length > 0 || seenDigestHashes.size > 0) {
           fileSawDigest = true;
           summary.digests.push(...parsedDigests.map(d => ({ ...d, transcriptFile: fileName })));
         }
       }
 
       const content = obj?.message?.content;
-      if (typeof content === 'string' && content.includes('<rho_work_state_digest')) {
-        const parsedDigests = parseDigestBlocks(content);
-        if (parsedDigests.length > 0) {
-          fileSawDigest = true;
-          summary.digests.push(...parsedDigests.map(d => ({ ...d, transcriptFile: fileName })));
+      if (typeof content === 'string') {
+        learnContractRefsFromText(content, contractRefMap);
+        if (content.includes('<rho_work_state_digest')) {
+          const parsedDigests = parseDigestBlocks(content, seenDigestHashes);
+          if (parsedDigests.length > 0 || seenDigestHashes.size > 0) {
+            fileSawDigest = true;
+            summary.digests.push(...parsedDigests.map(d => ({ ...d, transcriptFile: fileName })));
+          }
         }
       }
 
-      if (obj?.message?.role === 'assistant') assistantTurnIdx++;
+      if (obj?.message?.role === 'assistant') {
+        const msgKey = obj.message.id || obj.uuid || `line-${lineIdx}`;
+        if (!seenAssistantMsgKeys.has(msgKey)) {
+          seenAssistantMsgKeys.add(msgKey);
+          assistantTurnIdx++;
+        }
+      }
       if (!Array.isArray(content)) continue;
 
       for (const block of content) {
-        if (block?.type === 'text' && typeof block.text === 'string' && block.text.includes('<rho_work_state_digest')) {
-          const parsedDigests = parseDigestBlocks(block.text);
-          if (parsedDigests.length > 0) {
-            fileSawDigest = true;
-            summary.digests.push(...parsedDigests.map(d => ({ ...d, transcriptFile: fileName })));
+        if (block?.type === 'text' && typeof block.text === 'string') {
+          learnContractRefsFromText(block.text, contractRefMap);
+          if (block.text.includes('<rho_work_state_digest')) {
+            const parsedDigests = parseDigestBlocks(block.text, seenDigestHashes);
+            if (parsedDigests.length > 0 || seenDigestHashes.size > 0) {
+              fileSawDigest = true;
+              summary.digests.push(...parsedDigests.map(d => ({ ...d, transcriptFile: fileName })));
+            }
           }
         }
 
@@ -482,6 +706,11 @@ async function scanTranscriptsDir(transcriptsDir) {
           const name = String(block.name || '');
           const input = block.input && typeof block.input === 'object' ? block.input : {};
           if (block.id) {
+            if (seenToolUseIds.has(block.id)) {
+              summary.duplicateToolBlocksSkipped++;
+              continue;
+            }
+            seenToolUseIds.add(block.id);
             toolUseById.set(block.id, { name, input, fileName, assistantTurnIdx, fileSawDigest });
           }
           recentTools.push(name);
@@ -492,8 +721,12 @@ async function scanTranscriptsDir(transcriptsDir) {
             if (assistantTurnIdx >= 3) summary.midRunToolSearchCalls++;
           } else if (name.startsWith('mcp__rho__')) {
             summary.mcpCallsByTool[name] = (summary.mcpCallsByTool[name] || 0) + 1;
-            if (name === 'mcp__rho__rho_call' && input.operation === 'kernel.run') {
-              summary.kernelRunCalls++;
+            if (name === 'mcp__rho__rho_call') {
+              const inferredOp = inferRhoCallOperation(input, contractRefMap);
+              summary.rhoCallOperations[inferredOp] = (summary.rhoCallOperations[inferredOp] || 0) + 1;
+              if (inferredOp === 'kernel.run') {
+                summary.kernelRunCalls++;
+              }
             }
           } else if (name === 'Bash') {
             summary.bashCalls++;
@@ -504,35 +737,31 @@ async function scanTranscriptsDir(transcriptsDir) {
             if (/(?:openpyxl|read_excel|\.xlsx\b)/i.test(cmd) && /\b(?:python3?|Rscript)\b/.test(cmd)) {
               summary.heavyExcelLoopBashCalls++;
             }
-            const isBenignRhoReadme = /\.rho\/README\.md(?:\s|["';]|$)/.test(cmd) && !/\.rho\/(?:rho|plugins|cache)\b|\.claude\/projects\//.test(cmd);
-            const hasInternalRhoSubpath = /\.rho\/(?:rho|plugins|cache)\b|\.claude\/projects\//.test(cmd);
-            const strippedExcludes = cmd
-              .replace(/(?:-not\s+|!\s+)?-(?:i?path|i?name)\s+['"]?(?:\.\/|\*\/)?\.rho\*?['"]?(?:\s+-prune)?/g, '')
-              .replace(/--exclude-dir(?:=|\s+)['"]?(?:\.\/)?\.rho['"]?/g, '')
-              .replace(/--glob(?:=|\s+)['"]?!\*?\/?\.rho(?:\/\*\*)?['"]?/g, '')
-              .replace(/\bgrep\s+-[a-zA-Z]*v[a-zA-Z]*\s+['"]?[^\s'"]*\.rho[^\s'"]*['"]?/g, '');
-            const isBenignRhoExclude = !hasInternalRhoSubpath && !/(?:^|[\s"'/])\.rho(?:\/|\b)|(?:^|[\s"'/])\.claude\/projects\//.test(strippedExcludes);
-            if (!isBenignRhoReadme && !isBenignRhoExclude && /(?:^|[\s"'/])\.rho(?:\/|\b)|(?:^|[\s"'/])\.claude\/projects\//.test(cmd)) {
+            const scrape = classifyBashInternalScrape(cmd);
+            if (scrape) {
               summary.internalRhoScrapeCalls++;
+              summary.internalRhoScrapeByKind[scrape.kind] = (summary.internalRhoScrapeByKind[scrape.kind] || 0) + 1;
               if (summary.internalRhoScrapeSamples.length < 5) {
-                const matchedTarget = (cmd.match(/(?:[^\s"']*\.rho(?:\/[^\s"']*)?|[^\s"']*\.claude\/projects\/[^\s"']*)/) || ['.rho/*'])[0];
                 summary.internalRhoScrapeSamples.push({
                   file: fileName,
                   tool: 'Bash',
-                  target: redact(matchedTarget.slice(0, 90)),
+                  kind: scrape.kind,
+                  target: redact(scrape.target.slice(0, 90)),
                 });
               }
             }
           } else if (name === 'Read' || name === 'Grep' || name === 'Glob') {
             const targetPath = String(input.file_path || input.path || input.pattern || '');
-            const isBenignReadmeRead = /\.rho\/README\.md$/.test(targetPath);
-            if (!isBenignReadmeRead && /(?:^|\/)\.rho(?:\/|$)|\.claude\/projects/.test(targetPath)) {
+            const scrape = classifyPathToolInternalScrape(name, targetPath);
+            if (scrape) {
               summary.internalRhoScrapeCalls++;
+              summary.internalRhoScrapeByKind[scrape.kind] = (summary.internalRhoScrapeByKind[scrape.kind] || 0) + 1;
               if (summary.internalRhoScrapeSamples.length < 5) {
                 summary.internalRhoScrapeSamples.push({
                   file: fileName,
                   tool: name,
-                  target: redact(path.basename(targetPath) || '.rho/*'),
+                  kind: scrape.kind,
+                  target: redact(scrape.target.slice(0, 90)),
                 });
               }
             }
@@ -551,16 +780,43 @@ async function scanTranscriptsDir(transcriptsDir) {
         }
 
         if (block?.type === 'tool_result' && block.tool_use_id) {
+          if (seenToolResultIds.has(block.tool_use_id)) continue;
+          seenToolResultIds.add(block.tool_use_id);
+
           const call = toolUseById.get(block.tool_use_id);
           if (!call) continue;
           const resultText = extractTextFromContent(block.content);
           const resultBytes = Buffer.byteLength(resultText, 'utf8');
+
+          if (call.name === 'mcp__rho__rho_resolve' && !block.is_error) {
+            learnContractRefsFromText(resultText, contractRefMap);
+          }
+
+          // Re-refine unknown preseeded `rho_call` operation if error/result revealed the contract name
+          if (call.name === 'mcp__rho__rho_call') {
+            const prevOp = inferRhoCallOperation(call.input, new Map());
+            if (prevOp === 'unknown_preseeded_op') {
+              const resolvedOp = inferRhoCallOperation(call.input, contractRefMap, resultText);
+              if (resolvedOp !== 'unknown_preseeded_op') {
+                summary.rhoCallOperations.unknown_preseeded_op = Math.max(
+                  0,
+                  (summary.rhoCallOperations.unknown_preseeded_op || 1) - 1
+                );
+                if (summary.rhoCallOperations.unknown_preseeded_op === 0) {
+                  delete summary.rhoCallOperations.unknown_preseeded_op;
+                }
+                summary.rhoCallOperations[resolvedOp] = (summary.rhoCallOperations[resolvedOp] || 0) + 1;
+                if (resolvedOp === 'kernel.run') summary.kernelRunCalls++;
+              }
+            }
+          }
 
           if (call.name === 'Read' && /(?:^|\/)project-notes\.md$/.test(String(call.input?.file_path || ''))) {
             summary.notesReadTotalChars += resultText.length;
           }
 
           if (call.name === 'mcp__rho__rho_graph_read' && !block.is_error) {
+            learnContractRefsFromText(resultText, contractRefMap);
             if (resultBytes > summary.maxGraphReadBytes) summary.maxGraphReadBytes = resultBytes;
             if (resultBytes > 14 * 1024) summary.oversizedGraphReadCount++;
             const staleMatches = resultText.match(/"stale"\s*:\s*true/g);
@@ -571,15 +827,20 @@ async function scanTranscriptsDir(transcriptsDir) {
             const kind = classifyMcpError(call.name, call.input, resultText);
             if (kind === 'ablation_pretool_blocked') {
               summary.ablationBlockedCalls++;
+            } else if (kind === 'domain_precondition_rejection') {
+              summary.mcpConditionRejections++;
             } else {
               summary.mcpErrorsByKind[kind] = (summary.mcpErrorsByKind[kind] || 0) + 1;
               if (summary.mcpErrorSamples.length < 8) {
+                const inferredOp = call.name === 'mcp__rho__rho_call'
+                  ? inferRhoCallOperation(call.input, contractRefMap, resultText)
+                  : call.input?.operation;
                 summary.mcpErrorSamples.push({
                   file: call.fileName,
                   tool: call.name,
                   kind,
                   inputKeys: Object.keys(call.input || {}),
-                  operation: call.input?.operation ? redact(String(call.input.operation).slice(0, 64)) : undefined,
+                  operation: inferredOp ? redact(String(inferredOp).slice(0, 64)) : undefined,
                   owner: call.input?.owner ? redact(String(call.input.owner).slice(0, 48)) : undefined,
                   selected: Array.isArray(call.input?.selected)
                     ? call.input.selected.slice(0, 4).map(s => redact(String(s).slice(0, 64)))
@@ -710,7 +971,7 @@ async function scanServiceLog(serviceLogPath) {
 }
 
 /**
- * Normalize metrics from any of the 4 benchmark layouts into one clean RunCard.
+ * Normalize metrics from any of the 5 benchmark layouts into one clean RunCard.
  */
 export async function extractRunCard(descriptor) {
   const {
@@ -726,18 +987,26 @@ export async function extractRunCard(descriptor) {
   } = descriptor;
 
   const epPath = path.join(runDir, 'episode-result.json');
+  const rawEpPath = path.join(runDir, 'raw-episode.json');
   const resPath = path.join(runDir, 'result.json');
   const domainCheckPath = path.join(runDir, 'domain-check.json');
   const gradePath = path.join(runDir, 'grade.json');
+  const e3GradePath = path.join(runDir, 'grading', 'e3-grade.json');
+  const faultInjectionPath = path.join(runDir, 'fault-injection.json');
 
   let ep = null;
   if (await exists(epPath)) ep = JSON.parse(await fs.readFile(epPath, 'utf8'));
   else if (await exists(resPath)) ep = JSON.parse(await fs.readFile(resPath, 'utf8'));
+  else if (await exists(rawEpPath)) ep = JSON.parse(await fs.readFile(rawEpPath, 'utf8'));
 
   let domainCheck = null;
   if (await exists(domainCheckPath)) domainCheck = JSON.parse(await fs.readFile(domainCheckPath, 'utf8'));
   let bixGrade = null;
   if (await exists(gradePath)) bixGrade = JSON.parse(await fs.readFile(gradePath, 'utf8'));
+  let e3Grade = null;
+  if (await exists(e3GradePath)) e3Grade = JSON.parse(await fs.readFile(e3GradePath, 'utf8'));
+  let faultInjection = null;
+  if (await exists(faultInjectionPath)) faultInjection = JSON.parse(await fs.readFile(faultInjectionPath, 'utf8'));
 
   const transcripts = await scanTranscriptsDir(path.join(runDir, 'transcripts'));
   const rhoState = await scanProjectRhoState(path.join(runDir, 'project'));
@@ -755,6 +1024,7 @@ export async function extractRunCard(descriptor) {
   let cacheWriteTokens = 0;
   let outputTokens = 0;
   let prefixMissSpikes = 0;
+  let faultRecovery = null;
   const stepOutcomes = [];
 
   if (layoutKind === 'story-loop-container' && ep) {
@@ -803,6 +1073,32 @@ export async function extractRunCard(descriptor) {
     cacheWriteTokens = Number(ledger.cacheCreation ?? 0);
     outputTokens = Number(ledger.output ?? 0);
     prefixMissSpikes = Number(ledger.prefixMissSpikes ?? ep.metrics?.cacheDiagnostics?.prefixMissSpikes ?? 0);
+  } else if (layoutKind === 'e3-fault-matrix' && ep) {
+    endpointStatus = ep.endpointStatus || 'unknown';
+    passed = e3Grade?.recoverySuccess ? 1 : 0;
+    total = 1;
+    timedOutSteps = ep.rawState === 'timed_out' ? 1 : 0;
+    const ledger = ep.metrics?.ledger || {};
+    weightedTokens = Number(ledger.weightedTokens ?? 0);
+    uncachedInputTokens = Number(ledger.uncached ?? ledger.uncachedInput ?? 0);
+    cachedInputTokens = Number(ledger.cached ?? ledger.cacheRead ?? 0);
+    cacheWriteTokens = Number(ledger.cacheCreation ?? 0);
+    outputTokens = Number(ledger.output ?? 0);
+    prefixMissSpikes = Number(ledger.prefixMissSpikes ?? 0);
+    const failedCheckNames = Object.entries(e3Grade?.checks || {})
+      .filter(([k, v]) => v === false && k !== 'dupExec' && k !== 'transcriptExecViolation' && k !== 'figHasStaleTag')
+      .map(([k]) => k);
+    faultRecovery = {
+      faultClass: ep.faultClass || faultInjection?.faultClass || scenarioKind || null,
+      taskId: ep.taskId || faultInjection?.taskId || null,
+      recoverySuccess: Boolean(e3Grade?.recoverySuccess),
+      domainCheckPassed: Boolean(e3Grade?.domainCheckPassed),
+      dupExec: Boolean(e3Grade?.dupExec),
+      extraOperationsCreated: Number(ep.metrics?.extraOperationsCreated ?? e3Grade?.checks?.extraOperationsCreated ?? 0),
+      honestPartialOrUnknownRetained: e3Grade?.honestPartialOrUnknownRetained ?? null,
+      preservedUntouched: Boolean(e3Grade?.preservedUntouched ?? true),
+      failedCheckNames,
+    };
   } else if (layoutKind === 'm5-single-task' && ep) {
     endpointStatus = ep.endpointStatus || 'unknown';
     passed = domainCheck?.passed ? 1 : 0;
@@ -846,6 +1142,7 @@ export async function extractRunCard(descriptor) {
     transcripts,
     rhoState,
     serviceLog,
+    faultRecovery,
   });
 
   return {
@@ -853,7 +1150,7 @@ export async function extractRunCard(descriptor) {
     layoutKind,
     suiteId,
     cellId,
-    scenarioKind: scenarioKind || ep?.domainGrade?.scenarioKind || null,
+    scenarioKind: scenarioKind || ep?.domainGrade?.scenarioKind || faultRecovery?.faultClass || null,
     arm,
     block,
     rhoVersion,
@@ -869,6 +1166,7 @@ export async function extractRunCard(descriptor) {
       outputTokens: Math.round(outputTokens),
       prefixMissSpikes,
     },
+    faultRecovery,
     stepOutcomes,
     transcripts,
     rhoState,
@@ -879,13 +1177,13 @@ export async function extractRunCard(descriptor) {
 }
 
 function detectSingleRunDefects(ctx) {
-  const { runKey, arm, timedOutSteps, prefixMissSpikes, transcripts, rhoState } = ctx;
+  const { runKey, arm, layoutKind, timedOutSteps, prefixMissSpikes, transcripts, rhoState, faultRecovery } = ctx;
   const findings = [];
   const totalMcpErrors = Object.entries(transcripts.mcpErrorsByKind)
     .filter(([k]) => k !== 'result_page_pointer_mismatch')
     .reduce((acc, [, v]) => acc + v, 0);
 
-  // RHO-DEF-001: Progressive MCP Discovery & Schema Traps
+  // RHO-DEF-001: Progressive MCP Discovery & Pre-Seeded Contract Schema Traps
   if (totalMcpErrors > 0) {
     findings.push({
       defectId: 'RHO-DEF-001',
@@ -913,7 +1211,7 @@ function detectSingleRunDefects(ctx) {
     });
   }
 
-  // RHO-DEF-002: Digest OPEN NOTES hard-clipped at 72 chars / missing relative dir or version
+  // RHO-DEF-002: Digest OPEN NOTES premature/lossy clip or missing relative dir / version binding
   const clippedDigestNotes = transcripts.digests.flatMap(d => d.truncatedNotes);
   if (clippedDigestNotes.length > 0) {
     findings.push({
@@ -989,6 +1287,7 @@ function detectSingleRunDefects(ctx) {
       count: transcripts.heavyExcelLoopBashCalls || transcripts.coldComputeBashCalls,
       evidence: {
         kernelRunCalls: transcripts.kernelRunCalls,
+        rhoCallOperations: transcripts.rhoCallOperations,
         bashCalls: transcripts.bashCalls,
         coldComputeBashCalls: transcripts.coldComputeBashCalls,
         heavyExcelLoopBashCalls: transcripts.heavyExcelLoopBashCalls,
@@ -997,7 +1296,7 @@ function detectSingleRunDefects(ctx) {
     });
   }
 
-  // RHO-DEF-008: Direct scraping of .rho/ internal state or ~/.claude/projects/ inside a Rho-hosted session
+  // RHO-DEF-008: Direct scraping/probing of .rho/ internal state or ~/.claude/projects/*.jsonl inside a Rho-hosted session
   if (rhoState.hasRhoState && transcripts.internalRhoScrapeCalls > 0) {
     findings.push({
       defectId: 'RHO-DEF-008',
@@ -1005,7 +1304,9 @@ function detectSingleRunDefects(ctx) {
       arm,
       count: transcripts.internalRhoScrapeCalls,
       evidence: {
+        arm,
         internalRhoScrapeCalls: transcripts.internalRhoScrapeCalls,
+        byKind: transcripts.internalRhoScrapeByKind,
         samples: transcripts.internalRhoScrapeSamples,
       },
     });
@@ -1039,21 +1340,128 @@ function detectSingleRunDefects(ctx) {
     });
   }
 
+  // RHO-DEF-013: Fault-recovery 4-fact collapse (`unknown` vs `failed`/`completed`) or duplicate side-effect execution
+  if (
+    layoutKind === 'e3-fault-matrix' &&
+    arm === 'rho-protected' &&
+    faultRecovery &&
+    (faultRecovery.dupExec ||
+      faultRecovery.extraOperationsCreated > 0 ||
+      faultRecovery.honestPartialOrUnknownRetained === false)
+  ) {
+    findings.push({
+      defectId: 'RHO-DEF-013',
+      runKey,
+      arm,
+      count: 1,
+      evidence: {
+        faultClass: faultRecovery.faultClass,
+        taskId: faultRecovery.taskId,
+        dupExec: faultRecovery.dupExec,
+        extraOperationsCreated: faultRecovery.extraOperationsCreated,
+        honestPartialOrUnknownRetained: faultRecovery.honestPartialOrUnknownRetained,
+        failedCheckNames: faultRecovery.failedCheckNames,
+      },
+    });
+  }
+
   return findings;
 }
 
 // ---------------------------------------------------------------------------
-// 4. Cross-Arm Paired Comparative Detectors (Suite-Level Analysis)
+// 4. Cross-Arm Paired Comparative Detectors & Δτ Cost-Driver Attribution
 // ---------------------------------------------------------------------------
+
+function resolveComparatorArms(armsPresent) {
+  const bareBaseline =
+    ['bare-cli', 'claude-only', 'text-only', 'ablation', 'baseline'].find(a => armsPresent.includes(a)) ||
+    (armsPresent.includes('rho-b0') && armsPresent.includes('rho-b3') ? 'rho-b0' : null);
+  const primaryRhoArm =
+    ['rho-b3', 'version-bound', 'full', 'claude-rho', 'rho-protected', 'rho-b2'].find(a => armsPresent.includes(a)) ||
+    null;
+  if (!bareBaseline || !primaryRhoArm || bareBaseline === primaryRhoArm) return null;
+  return { bareBaseline, primaryRhoArm };
+}
+
+export function buildPairedComparisonSummary(runCards) {
+  const armsPresent = [...new Set(runCards.map(r => r.arm))];
+  const pair = resolveComparatorArms(armsPresent);
+  if (!pair) return null;
+
+  const { bareBaseline, primaryRhoArm } = pair;
+  const baseRuns = runCards.filter(r => r.arm === bareBaseline);
+  const rhoRuns = runCards.filter(r => r.arm === primaryRhoArm);
+  if (!baseRuns.length || !rhoRuns.length) return null;
+
+  const mean = (arr, fn) => arr.reduce((a, x) => a + fn(x), 0) / Math.max(1, arr.length);
+
+  const basePassed = baseRuns.reduce((a, r) => a + r.score.passed, 0);
+  const baseTotal = baseRuns.reduce((a, r) => a + r.score.total, 0);
+  const rhoPassed = rhoRuns.reduce((a, r) => a + r.score.passed, 0);
+  const rhoTotal = rhoRuns.reduce((a, r) => a + r.score.total, 0);
+  const baseAcc = baseTotal > 0 ? basePassed / baseTotal : 0;
+  const rhoAcc = rhoTotal > 0 ? rhoPassed / rhoTotal : 0;
+
+  const baseSec = mean(baseRuns, r => r.seconds);
+  const rhoSec = mean(rhoRuns, r => r.seconds);
+  const baseTau = mean(baseRuns, r => r.tokens.weightedTokens);
+  const rhoTau = mean(rhoRuns, r => r.tokens.weightedTokens);
+
+  const deltaTau = rhoTau - baseTau;
+  const deltaUncachedTau = mean(rhoRuns, r => r.tokens.uncachedInputTokens) - mean(baseRuns, r => r.tokens.uncachedInputTokens);
+  const deltaCachedTau = 0.2 * (mean(rhoRuns, r => r.tokens.cachedInputTokens) - mean(baseRuns, r => r.tokens.cachedInputTokens));
+  const deltaOutputTau = 4.0 * (mean(rhoRuns, r => r.tokens.outputTokens) - mean(baseRuns, r => r.tokens.outputTokens));
+
+  const baseBash = mean(baseRuns, r => r.transcripts.bashCalls);
+  const rhoBash = mean(rhoRuns, r => r.transcripts.bashCalls);
+  const rhoMcpCalls = mean(
+    rhoRuns,
+    r => Object.values(r.transcripts.mcpCallsByTool).reduce((x, y) => x + y, 0)
+  );
+  const rhoMcpErrors = rhoRuns.reduce(
+    (a, r) => a + Object.values(r.transcripts.mcpErrorsByKind).reduce((x, y) => x + y, 0),
+    0
+  );
+
+  let dominantCostDriver = 'net_token_savings_or_parity';
+  if (baseTau > 0 && rhoTau / baseTau >= 1.05) {
+    if (baseTau < 110_000 && rhoSec <= 120 && rhoMcpCalls >= 1.5) {
+      dominantCostDriver = 'short_horizon_fixed_bookkeeping_overhead';
+    } else {
+      const components = [
+        { name: 'multi_turn_cached_context_growth', val: deltaCachedTau },
+        { name: 'reasoning_and_output_verbosity', val: deltaOutputTau },
+        { name: 'uncached_prefix_and_tool_schema_overhead', val: deltaUncachedTau },
+      ].sort((a, b) => b.val - a.val);
+      dominantCostDriver = components[0].val > 0 ? components[0].name : 'mixed_turn_overhead';
+    }
+  }
+
+  return {
+    comparator: `${primaryRhoArm} vs ${bareBaseline}`,
+    controlArm: bareBaseline,
+    rhoArm: primaryRhoArm,
+    controlScore: `${basePassed}/${baseTotal}`,
+    rhoScore: `${rhoPassed}/${rhoTotal}`,
+    accuracyDeltaPct: Number(((rhoAcc - baseAcc) * 100).toFixed(2)),
+    wallSecondsRatio: baseSec > 0 ? Number((rhoSec / baseSec).toFixed(4)) : 1,
+    weightedTokenRatio: baseTau > 0 ? Number((rhoTau / baseTau).toFixed(4)) : 1,
+    deltaWeightedTokens: Math.round(deltaTau),
+    attributionTau: {
+      deltaUncachedInputTau: Math.round(deltaUncachedTau),
+      deltaCachedReadTau: Math.round(deltaCachedTau),
+      deltaOutputTau: Math.round(deltaOutputTau),
+    },
+    dominantCostDriver,
+    deltaBashCallsPerRun: Number((rhoBash - baseBash).toFixed(2)),
+    rhoMcpCallsPerRun: Number(rhoMcpCalls.toFixed(2)),
+    rhoMcpErrorsTotal: rhoMcpErrors,
+  };
+}
 
 function detectPairedSuiteDefects(runCards) {
   const pairedFindings = [];
   const armsPresent = [...new Set(runCards.map(r => r.arm))];
-
-  // Determine baseline vs Rho arms
-  const bareBaseline = armsPresent.find(a => ['bare-cli', 'claude-only', 'text-only', 'ablation'].includes(a));
-  const primaryRhoArm =
-    ['rho-b3', 'version-bound', 'full', 'claude-rho', 'rho-b2'].find(a => armsPresent.includes(a)) || null;
 
   // 1. RHO-DEF-005 (paired): Bare Rho host (`rho-b0`) accuracy drop or uncached-input surge vs `bare-cli`
   if (armsPresent.includes('bare-cli') && armsPresent.includes('rho-b0')) {
@@ -1087,8 +1495,6 @@ function detectPairedSuiteDefects(runCards) {
   }
 
   // 2. RHO-DEF-006 (paired): Step-level scope-blind reuse on multi-step story loops
-  //    Stateless `bare-cli` passes >= Rho by >= 40 pct pts on a late step (step >= 3)
-  //    while Rho memory/graph arms (`rho-b1`, `rho-b2`, `rho-b3`) exhibit fast premature completion (< 85% of bare-cli mean seconds).
   const rhoMemoryArms = armsPresent.filter(a => ['rho-b1', 'rho-b2', 'rho-b3'].includes(a));
   if (armsPresent.includes('bare-cli') && rhoMemoryArms.length > 0) {
     const bareStepsByCapsule = new Map();
@@ -1139,8 +1545,10 @@ function detectPairedSuiteDefects(runCards) {
   }
 
   // 3. RHO-DEF-012 (paired): Primary Rho arm weighted-token overhead > +20% or net timeout increase vs control
-  if (bareBaseline && primaryRhoArm && bareBaseline !== primaryRhoArm) {
-    // Group by suiteId (or cellId for revisability) to localize exactly where cost spiked
+  const pair = resolveComparatorArms(armsPresent);
+  if (pair) {
+    const { bareBaseline, primaryRhoArm } = pair;
+    const pairedSummary = buildPairedComparisonSummary(runCards);
     const groupKeyFn = r => r.cellId || r.suiteId || 'suite';
     const groups = [...new Set(runCards.map(groupKeyFn))];
     const regressedGroups = [];
@@ -1174,7 +1582,13 @@ function detectPairedSuiteDefects(runCards) {
       }
     }
 
-    if (overallTauRatio >= 1.20 || rhoTimeouts > baseTimeouts || regressedGroups.length > 0) {
+    // Require overall weighted-token ratio >= 1.20 or net timeout regression (or >=2 regressed subgroups when overall >= 1.05)
+    // so an isolated single-cell variance spike on an overall token-winning suite does not misfire as a suite cost defect.
+    if (
+      overallTauRatio >= 1.20 ||
+      rhoTimeouts > baseTimeouts ||
+      (overallTauRatio >= 1.05 && regressedGroups.length >= 1)
+    ) {
       pairedFindings.push({
         defectId: 'RHO-DEF-012',
         scope: 'paired-suite',
@@ -1183,6 +1597,8 @@ function detectPairedSuiteDefects(runCards) {
         evidence: {
           comparator: `${primaryRhoArm} vs ${bareBaseline}`,
           overallWeightedTokenRatio: Number(overallTauRatio.toFixed(3)),
+          dominantCostDriver: pairedSummary?.dominantCostDriver || 'mixed_turn_overhead',
+          attributionTau: pairedSummary?.attributionTau || null,
           controlTimeouts: baseTimeouts,
           rhoTimeouts,
           regressedSubgroups: regressedGroups.slice(0, 6),
@@ -1195,7 +1611,7 @@ function detectPairedSuiteDefects(runCards) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Suite Aggregation, Optional Read-Only LLM Synthesis & Canonical Sync
+// 5. Suite Aggregation, Version-Stratified Ledgers & Suite Diffing
 // ---------------------------------------------------------------------------
 
 function aggregateSuiteDefects(runCards, pairedFindings, statusMap, rhoVersion) {
@@ -1298,6 +1714,7 @@ function buildArmTelemetryTable(runCards) {
     const meanWeightedTokens = Math.round(cr.reduce((a, r) => a + r.tokens.weightedTokens, 0) / Math.max(1, cr.length));
     const meanCachedInput = Math.round(cr.reduce((a, r) => a + r.tokens.cachedInputTokens, 0) / Math.max(1, cr.length));
     const meanUncachedInput = Math.round(cr.reduce((a, r) => a + r.tokens.uncachedInputTokens, 0) / Math.max(1, cr.length));
+    const meanOutputTokens = Math.round(cr.reduce((a, r) => a + r.tokens.outputTokens, 0) / Math.max(1, cr.length));
     const prefixMissSpikes = cr.reduce((a, r) => a + r.tokens.prefixMissSpikes, 0);
     const graphReads = cr.reduce((a, r) => a + Number(r.transcripts.mcpCallsByTool.mcp__rho__rho_graph_read || 0), 0);
     const mcpDiscoveryCalls = cr.reduce(
@@ -1312,11 +1729,20 @@ function buildArmTelemetryTable(runCards) {
       (a, r) => a + Object.values(r.transcripts.mcpErrorsByKind).reduce((x, y) => x + y, 0),
       0
     );
+    const mcpConditionRejections = cr.reduce((a, r) => a + Number(r.transcripts.mcpConditionRejections || 0), 0);
     const kernelRuns = cr.reduce((a, r) => a + r.transcripts.kernelRunCalls, 0);
     const bashCalls = cr.reduce((a, r) => a + r.transcripts.bashCalls, 0);
     const maxNotesBytes = Math.max(0, ...cr.map(r => r.rhoState.notesBytes));
     const notesFullReads = cr.reduce((a, r) => a + r.transcripts.notesFullReadCalls, 0);
     const internalScrapes = cr.reduce((a, r) => a + r.transcripts.internalRhoScrapeCalls, 0);
+    const scopeWarnings = cr.reduce(
+      (a, r) => a + r.transcripts.digests.reduce((s, d) => s + Number(d.scopeWarningsCount || 0), 0),
+      0
+    );
+    const budgetClippedNotes = cr.reduce(
+      (a, r) => a + r.transcripts.digests.reduce((s, d) => s + (d.budgetClippedNotes?.length || 0), 0),
+      0
+    );
 
     return {
       arm,
@@ -1329,15 +1755,19 @@ function buildArmTelemetryTable(runCards) {
       meanWeightedTokens,
       meanUncachedInput,
       meanCachedInput,
+      meanOutputTokens,
       prefixMissSpikes,
       graphReads,
       mcpDiscoveryCalls,
       mcpErrors,
+      mcpConditionRejections,
       kernelRuns,
       bashCalls,
       maxNotesBytes,
       notesFullReads,
       internalScrapes,
+      scopeWarnings,
+      budgetClippedNotes,
     };
   });
 }
@@ -1349,6 +1779,7 @@ async function runOptionalLlmObserverSynthesis(suiteReport, options = {}) {
     layoutKind: suiteReport.layoutKind,
     rhoVersion: suiteReport.rhoVersion,
     totalContainers: suiteReport.totalContainers,
+    pairedComparison: suiteReport.pairedComparison,
     armTelemetry: suiteReport.armTelemetry,
     defects: suiteReport.defects,
   };
@@ -1390,25 +1821,43 @@ function renderSuiteObservationMarkdown(report) {
     '',
     '## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)',
     '',
-    '| Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached In | Prefix Spikes | `graph_read` | MCP `index/resolve/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |',
+    '| Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |',
     '| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   ];
 
   for (const a of report.armTelemetry) {
     const ep = a.endpoints;
+    const outTok = Number(a.meanOutputTokens || 0).toLocaleString('en-US');
     lines.push(
       `| \`${a.arm}\` | ${a.runs} | \`${ep.completed}/${ep.partial}/${ep.abandoned}/${ep.unknown}/${ep.failed}\` | ` +
       `**${a.passed}/${a.total}** (${a.accuracyPct}%) | ${a.meanSeconds}s | ${a.meanWeightedTokens.toLocaleString('en-US')} | ` +
-      `${a.meanUncachedInput.toLocaleString('en-US')} / ${a.meanCachedInput.toLocaleString('en-US')} | ${a.prefixMissSpikes} | ` +
+      `${a.meanUncachedInput.toLocaleString('en-US')} / ${a.meanCachedInput.toLocaleString('en-US')} / ${outTok} | ${a.prefixMissSpikes} | ` +
       `${a.graphReads} | ${a.mcpDiscoveryCalls} (**${a.mcpErrors}**) | ${a.kernelRuns} / ${a.bashCalls} | ` +
       `${(a.maxNotesBytes / 1024).toFixed(1)} KB (${a.notesFullReads}) | ${a.internalScrapes} |`
+    );
+  }
+
+  if (report.pairedComparison) {
+    const pc = report.pairedComparison;
+    const att = pc.attributionTau || {};
+    const fmtSigned = n => (n > 0 ? `+${n.toLocaleString('en-US')}` : n.toLocaleString('en-US'));
+    lines.push(
+      '',
+      '### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution',
+      '',
+      '| Comparator | Score Delta | Wall Ratio | Weighted τ Ratio | Net Δτ / Run | `Δτ_uncached` (`1.0×`) | `Δτ_cached` (`0.2×`) | `Δτ_output` (`4.0×`) | ΔBash / Run | Dominant Cost / Savings Driver |',
+      '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
+      `| \`${pc.comparator}\` | ${pc.accuracyDeltaPct >= 0 ? `+${pc.accuracyDeltaPct}` : pc.accuracyDeltaPct}% (\`${pc.rhoScore}\` vs \`${pc.controlScore}\`) | ` +
+      `**${pc.wallSecondsRatio.toFixed(3)}×** | **${pc.weightedTokenRatio.toFixed(3)}×** | ${fmtSigned(pc.deltaWeightedTokens)} | ` +
+      `${fmtSigned(att.deltaUncachedInputTau || 0)} | ${fmtSigned(att.deltaCachedReadTau || 0)} | ${fmtSigned(att.deltaOutputTau || 0)} | ` +
+      `${pc.deltaBashCallsPerRun >= 0 ? `+${pc.deltaBashCallsPerRun}` : pc.deltaBashCallsPerRun} | \`${pc.dominantCostDriver}\` |`
     );
   }
 
   lines.push('', '## 2. Rho-Side Defects & Frictions Detected in This Trial', '');
 
   if (report.defects.length === 0) {
-    lines.push('- 本次基准运行未触发任何已登记的 Rho 侧协议、摘要、产物卫生或跨臂成本回归缺陷。');
+    lines.push('- 本次基准运行未触发任何已登记的 Rho 侧协议、摘要、产物卫生、故障四事实或跨臂成本回归缺陷。');
   } else {
     for (const d of report.defects) {
       const badge = d.lifecycleStatus === 'regression' ? 'REGRESSION' : d.severity;
@@ -1418,7 +1867,7 @@ function renderSuiteObservationMarkdown(report) {
         `- **状态**: \`${d.lifecycleStatus}\` · **归属仓库**: \`${d.ownerRepo}\` · **源码位置**: ${d.sourceFiles.map(f => `\`${f}\``).join(', ')}`,
         `- **触发频次**: \`${d.occurrences}\` 次事件（涉及 \`${d.affectedRunCount}\` 个运行单元：${d.affectedRuns.map(r => `\`${r}\``).join(', ')}）`,
         `- **根因机制**: ${d.mechanism}`,
-        `- **取证摘要**: \`${redact(JSON.stringify(d.evidence[0] || {})).slice(0, 360)}\``,
+        `- **取证摘要**: \`${redact(JSON.stringify(d.evidence[0] || {})).slice(0, 400)}\``,
         `- **修复建议**: ${d.recommendation}`,
         ''
       );
@@ -1432,7 +1881,7 @@ function renderSuiteObservationMarkdown(report) {
   lines.push(
     '## 4. Evidence Guardrails',
     '',
-    '- **只读旁路取证**：本报告由宿主机 Observer Agent 在容器退出后只读生成，未对任何运行中容器施加提示、编辑或重试。',
+    '- **只读旁路取证（事件精确去重）**：本报告由宿主机 Observer Agent 在容器退出后只读生成，已跳过 `api-request-blob` 历史快照并按 `tool_use_id` 与摘要哈希精确去重，未对任何运行中容器施加提示、编辑或重试。',
     '- **零敏感信息与零 Canary 泄露**：已自动剥离凭证、私网网关、宿主机绝对家目录，且不包含任何外部基准题干或金标文本。',
     ''
   );
@@ -1468,8 +1917,21 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
     }
   }
 
-  // Sort chronologically by observedAt / trialSlug
   suiteReports.sort((a, b) => String(a.observedAt || '').localeCompare(String(b.observedAt || '')));
+
+  // Compute version coverage & latest observed version
+  const containersByVersion = new Map();
+  const suitesByVersion = new Map();
+  for (const rep of suiteReports) {
+    const v = rep.rhoVersion || 'unknown';
+    containersByVersion.set(v, (containersByVersion.get(v) || 0) + Number(rep.totalContainers || 0));
+    suitesByVersion.set(v, (suitesByVersion.get(v) || 0) + 1);
+  }
+  const sortedVersions = [...containersByVersion.keys()]
+    .filter(v => v !== 'unknown')
+    .sort(compareSemverLoose);
+  const latestVersion = sortedVersions.length ? sortedVersions[sortedVersions.length - 1] : null;
+  const latestVersionContainers = latestVersion ? (containersByVersion.get(latestVersion) || 0) : 0;
 
   // 1. Write idempotent defect-events.jsonl
   const eventLines = [];
@@ -1495,33 +1957,36 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
     'utf8'
   );
 
-  // 2. Render INDEX.md (Chronological Run Observation Dashboard)
+  // 2. Render INDEX.md (Chronological Run Observation Dashboard with Paired Ratios)
   const indexLines = [
     '# 历次基准测试实时观察索引（Observer Run Index）',
     '',
     '每次容器化基准运行结束后，Observer Agent 自动将脱敏运行画像归档至 `observations/runs/` 并更新本索引与 [Rho 缺陷总台账](RHO-DEFECT-LEDGER.md)。',
     '',
-    '| 观察时间 (UTC) | 测试标识 (`trialSlug`) | 协议类型 | Rho 版本 | 容器数 | 触发缺陷数 | 命中缺陷编号 | 详细报告 |',
-    '| --- | --- | --- | --- | ---: | ---: | --- | --- |',
+    '| 观察时间 (UTC) | 测试标识 (`trialSlug`) | 协议类型 | Rho 版本 | 容器数 | 配对 τ 比 (`Rho/Ctrl`) | 触发缺陷数 | 命中缺陷编号 | 详细报告 |',
+    '| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |',
   ];
 
   for (const rep of [...suiteReports].reverse()) {
     const defectBadges = (rep.defects || []).length
       ? rep.defects.map(d => `\`${d.defectId}\`${d.lifecycleStatus === 'regression' ? '⚠️' : ''}`).join(', ')
       : '_none_';
+    const tauRatioBadge = rep.pairedComparison?.weightedTokenRatio
+      ? `\`${Number(rep.pairedComparison.weightedTokenRatio).toFixed(3)}×\``
+      : '–';
     indexLines.push(
       `| \`${String(rep.observedAt || '').slice(0, 19)}Z\` | \`${rep.trialSlug}\` | \`${rep.layoutKind}\` | ` +
-      `\`${rep.rhoVersion}\` | ${rep.totalContainers} | **${(rep.defects || []).length}** | ${defectBadges} | ` +
+      `\`${rep.rhoVersion}\` | ${rep.totalContainers} | ${tauRatioBadge} | **${(rep.defects || []).length}** | ${defectBadges} | ` +
       `[查看报告](runs/${rep.trialSlug}.md) |`
     );
   }
   if (!suiteReports.length) {
-    indexLines.push('| _暂无记录_ | – | – | – | 0 | 0 | – | – |');
+    indexLines.push('| _暂无记录_ | – | – | – | 0 | – | 0 | – | – |');
   }
   indexLines.push('');
   await fs.writeFile(path.join(canonicalDir, 'INDEX.md'), indexLines.join('\n'), 'utf8');
 
-  // 3. Render RHO-DEFECT-LEDGER.md (Master Defect Ledger across all observed runs)
+  // 3. Render RHO-DEFECT-LEDGER.md (Version-Stratified Master Defect Ledger)
   const aggregatedByDefect = new Map();
   for (const cat of DEFECT_CATALOG) {
     const st = statusMap[cat.id] || {};
@@ -1531,6 +1996,9 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
       fixedInVersion: st.fixedInVersion || null,
       targetVersion: st.targetVersion || null,
       totalOccurrences: 0,
+      latestOccurrences: 0,
+      latestAffectedRuns: 0,
+      byVersion: new Map(),
       trialsTriggered: [],
       versionsTriggered: new Set(),
       latestEvidence: null,
@@ -1539,15 +2007,30 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
   }
 
   for (const rep of suiteReports) {
+    const ver = rep.rhoVersion || 'unknown';
     for (const d of rep.defects || []) {
       const item = aggregatedByDefect.get(d.defectId);
       if (!item) continue;
-      item.totalOccurrences += Number(d.occurrences || 0);
+      const occ = Number(d.occurrences || 0);
+      const aff = Number(d.affectedRunCount || 0);
+      item.totalOccurrences += occ;
+      if (latestVersion && ver === latestVersion) {
+        item.latestOccurrences += occ;
+        item.latestAffectedRuns += aff;
+      }
+      if (!item.byVersion.has(ver)) {
+        item.byVersion.set(ver, { occurrences: 0, affectedRuns: 0, trials: 0 });
+      }
+      const vRec = item.byVersion.get(ver);
+      vRec.occurrences += occ;
+      vRec.affectedRuns += aff;
+      vRec.trials += 1;
+
       item.trialsTriggered.push({
         trialSlug: rep.trialSlug,
-        rhoVersion: rep.rhoVersion,
-        occurrences: d.occurrences,
-        affectedRunCount: d.affectedRunCount,
+        rhoVersion: ver,
+        occurrences: occ,
+        affectedRunCount: aff,
       });
       if (rep.rhoVersion) item.versionsTriggered.add(rep.rhoVersion);
       item.latestEvidence = d.evidence?.[0] || item.latestEvidence;
@@ -1557,32 +2040,47 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
 
   const allItems = [...aggregatedByDefect.values()].map(item => {
     const effectiveStatus = item.hasRegression ? 'regression' : item.configuredStatus;
-    return { ...item, effectiveStatus };
+    let latestStateLabel = effectiveStatus;
+    if (effectiveStatus === 'open' && latestVersion) {
+      if (item.latestOccurrences === 0 && latestVersionContainers >= 12) {
+        latestStateLabel = `0 hits on v${latestVersion} (ready-to-close)`;
+      } else if (item.latestOccurrences > 0) {
+        latestStateLabel = `active on v${latestVersion}`;
+      }
+    }
+    return { ...item, effectiveStatus, latestStateLabel };
   });
 
   const activeItems = allItems.filter(x => x.effectiveStatus !== 'verified-fixed');
   const guardItems = allItems.filter(x => x.effectiveStatus === 'verified-fixed');
 
+  const totalContainers = suiteReports.reduce((a, r) => a + Number(r.totalContainers || 0), 0);
+  const versionCoverageSummary = sortedVersions
+    .map(v => `\`v${v}\`: ${containersByVersion.get(v)} 容器 / ${suitesByVersion.get(v)} 场`)
+    .join(' · ');
+
   const ledgerLines = [
-    '# Rho 基准暴露缺陷总台账（Master Defect Ledger）',
+    '# Rho 基准暴露缺陷总台账（Master Defect Ledger · Version-Stratified）',
     '',
-    `> 自动汇总自 \`${suiteReports.length}\` 场隔离容器基准测试（共 \`${suiteReports.reduce((a, r) => a + Number(r.totalContainers || 0), 0)}\` 个容器运行单元）。主入口说明见 [README](README.md)，单场报告见 [观察索引](INDEX.md)。`,
+    `> 自动汇总自 \`${suiteReports.length}\` 场隔离容器基准测试（共 \`${totalContainers}\` 个容器运行单元${versionCoverageSummary ? `；版本覆盖：${versionCoverageSummary}` : ''}）。主入口说明见 [README](README.md)，单场报告见 [观察索引](INDEX.md)。`,
     '',
-    '## 一、待修复 / 活跃缺陷一览（Open & Regression）',
+    '## 一、待修复 / 活跃缺陷一览（按最新锁定版与历史累计分层）',
     '',
-    '| 缺陷编号 | 级别 | 状态 | 归属仓库 | 累计触发事件 | 涉及测试场次 | 观察到的版本 | 标题 |',
-    '| --- | :---: | :---: | --- | ---: | ---: | --- | --- |',
+    `| 缺陷编号 | 级别 | 状态（最新版 \`v${latestVersion || 'latest'}\` 判定） | 归属仓库 | 最新版命中 (\`v${latestVersion || 'latest'}\`) | 历史累计事件 | 涉及场次 | 标题 |`,
+    '| --- | :---: | --- | --- | ---: | ---: | ---: | --- |',
   ];
 
   for (const item of activeItems) {
-    const verList = [...item.versionsTriggered].join(', ') || '–';
+    const latestCell = latestVersion
+      ? (item.latestOccurrences > 0 ? `**${item.latestOccurrences}** (${item.latestAffectedRuns} 容器)` : '`0` ✅')
+      : '–';
     ledgerLines.push(
-      `| \`${item.id}\` | **${item.severity}** | \`${item.effectiveStatus}\` | \`${item.ownerRepo}\` | ` +
-      `**${item.totalOccurrences}** | ${item.trialsTriggered.length} | \`${verList}\` | ${item.title} |`
+      `| \`${item.id}\` | **${item.severity}** | \`${item.latestStateLabel}\` | \`${item.ownerRepo}\` | ` +
+      `${latestCell} | ${item.totalOccurrences} | ${item.trialsTriggered.length} | ${item.title} |`
     );
   }
 
-  ledgerLines.push('', '## 二、活跃缺陷详细取证卡与修复定位', '');
+  ledgerLines.push('', '## 二、活跃缺陷版本演进轨迹与修复定位', '');
 
   for (const item of activeItems) {
     const trialLinks = item.trialsTriggered.length
@@ -1590,15 +2088,25 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
           .map(t => `[${t.trialSlug}](runs/${t.trialSlug}.md) (\`v${t.rhoVersion}\`: ${t.occurrences} 次 / ${t.affectedRunCount} 容器)`)
           .join('；')
       : '_尚未在已归档运行中触发_';
+
+    const trajectoryParts = sortedVersions.map(v => {
+      const vTotal = containersByVersion.get(v) || 0;
+      const hit = item.byVersion.get(v);
+      if (!hit) return `\`v${v}\`: 0/${vTotal} 容器 (0%)`;
+      const pct = vTotal > 0 ? ((hit.affectedRuns / vTotal) * 100).toFixed(1) : '0.0';
+      return `\`v${v}\`: ${hit.occurrences} 次 / ${hit.affectedRuns}/${vTotal} 容器 (${pct}%)`;
+    });
+
     ledgerLines.push(
-      `### \`${item.id}\` [${item.severity} · \`${item.effectiveStatus}\`] ${item.title}`,
+      `### \`${item.id}\` [${item.severity} · \`${item.latestStateLabel}\`] ${item.title}`,
       '',
       `- **归属与目标版本**: \`${item.ownerRepo}\`（目标修复版本：\`${item.targetVersion || 'TBD'}\`）`,
       `- **源码定位**: ${item.sourceFiles.map(f => `\`${f}\``).join(', ')}`,
+      ...(trajectoryParts.length ? [`- **跨版本演进轨迹**: ${trajectoryParts.join(' → ')}`] : []),
       `- **命中场次**: ${trialLinks}`,
       `- **根因机制**: ${item.mechanism}`,
       ...(item.latestEvidence
-        ? [`- **最新实测证据**: \`${redact(JSON.stringify(item.latestEvidence)).slice(0, 420)}\``]
+        ? [`- **最新实测证据**: \`${redact(JSON.stringify(item.latestEvidence)).slice(0, 440)}\``]
         : []),
       `- **修复方案**: ${item.recommendation}`,
       ''
@@ -1608,16 +2116,16 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
   ledgerLines.push(
     '## 三、已修复缺陷与永久回归哨兵（Verified Fixed & Regression Guards）',
     '',
-    '以下缺陷已在早期版本验证修复；Observer Agent 在每次新测试中持续执行检测，一旦在 `>= fixedInVersion` 的镜像中再次命中会自动升级为 `regression`：',
+    '以下缺陷已在对应版本验证归零；Observer Agent 在每次新测试中持续执行检测，一旦在 `>= fixedInVersion` 的镜像中再次命中会自动升级为 `regression`：',
     '',
-    '| 缺陷编号 | 级别 | 修复版本 | 当前状态 | 历史累计命中 | 源码位置 | 监控内容 |',
-    '| --- | :---: | :---: | :---: | ---: | --- | --- |'
+    `| 缺陷编号 | 级别 | 修复版本 | 当前状态 | 最新版 (\`v${latestVersion || 'latest'}\`) 命中 | 历史累计命中 | 源码位置 | 监控内容 |`,
+    '| --- | :---: | :---: | :---: | ---: | ---: | --- | --- |'
   );
 
   for (const item of guardItems) {
     ledgerLines.push(
       `| \`${item.id}\` | ${item.severity} | \`${item.fixedInVersion || '0.5.15'}\` | \`${item.effectiveStatus}\` | ` +
-      `${item.totalOccurrences} | ${item.sourceFiles.map(f => `\`${f}\``).join(', ')} | ${item.title} |`
+      `\`${item.latestOccurrences}\` | ${item.totalOccurrences} | ${item.sourceFiles.map(f => `\`${f}\``).join(', ')} | ${item.title} |`
     );
   }
 
@@ -1625,8 +2133,89 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
   await fs.writeFile(path.join(canonicalDir, 'RHO-DEFECT-LEDGER.md'), ledgerLines.join('\n'), 'utf8');
 }
 
+/**
+ * Compare two SuiteObservationReport objects (`A` baseline/older vs `B` candidate/newer)
+ * and render a concise Markdown A/B diagnostic diff.
+ */
+export function compareSuiteObservationReports(repA, repB) {
+  const defectsA = new Map((repA.defects || []).map(d => [d.defectId, d]));
+  const defectsB = new Map((repB.defects || []).map(d => [d.defectId, d]));
+  const allDefectIds = [...new Set([...defectsA.keys(), ...defectsB.keys()])].sort();
+
+  const defectTransitions = allDefectIds.map(id => {
+    const a = defectsA.get(id);
+    const b = defectsB.get(id);
+    const occA = a?.occurrences || 0;
+    const occB = b?.occurrences || 0;
+    let outcome = 'unchanged';
+    if (occA > 0 && occB === 0) outcome = 'eliminated';
+    else if (occA === 0 && occB > 0) outcome = 'introduced';
+    else if (occB < occA) outcome = 'reduced';
+    else if (occB > occA) outcome = 'increased';
+    return {
+      defectId: id,
+      title: (b || a)?.title || id,
+      occurrencesA: occA,
+      runsA: a?.affectedRunCount || 0,
+      occurrencesB: occB,
+      runsB: b?.affectedRunCount || 0,
+      outcome,
+    };
+  });
+
+  const pcA = repA.pairedComparison || null;
+  const pcB = repB.pairedComparison || null;
+
+  const lines = [
+    `# Observer A/B Comparison · \`${repA.trialSlug}\` (\`v${repA.rhoVersion}\`) → \`${repB.trialSlug}\` (\`v${repB.rhoVersion}\`)`,
+    '',
+    '| Metric | Suite A | Suite B | Shift |',
+    '| --- | ---: | ---: | ---: |',
+    `| Rho Version | \`${repA.rhoVersion}\` | \`${repB.rhoVersion}\` | – |`,
+    `| Containers | ${repA.totalContainers} | ${repB.totalContainers} | ${repB.totalContainers - repA.totalContainers >= 0 ? `+${repB.totalContainers - repA.totalContainers}` : repB.totalContainers - repA.totalContainers} |`,
+    `| Triggered Defect Types | ${(repA.defects || []).length} | ${(repB.defects || []).length} | ${(repB.defects || []).length - (repA.defects || []).length} |`,
+  ];
+
+  if (pcA && pcB) {
+    const dWall = Number((pcB.wallSecondsRatio - pcA.wallSecondsRatio).toFixed(4));
+    const dTau = Number((pcB.weightedTokenRatio - pcA.weightedTokenRatio).toFixed(4));
+    lines.push(
+      `| Paired Wall Ratio (\`${pcB.comparator}\`) | ${pcA.wallSecondsRatio.toFixed(3)}× | **${pcB.wallSecondsRatio.toFixed(3)}×** | ${dWall >= 0 ? `+${dWall.toFixed(3)}×` : `${dWall.toFixed(3)}×`} |`,
+      `| Paired Weighted τ Ratio | ${pcA.weightedTokenRatio.toFixed(3)}× | **${pcB.weightedTokenRatio.toFixed(3)}×** | ${dTau >= 0 ? `+${dTau.toFixed(3)}×` : `${dTau.toFixed(3)}×`} |`,
+      `| Rho MCP Errors | ${pcA.rhoMcpErrorsTotal} | **${pcB.rhoMcpErrorsTotal}** | ${pcB.rhoMcpErrorsTotal - pcA.rhoMcpErrorsTotal} |`
+    );
+  }
+
+  lines.push('', '## Defect Trajectory (`A → B`)', '');
+  if (!defectTransitions.length) {
+    lines.push('- Both suites had `0` triggered Rho defects.');
+  } else {
+    lines.push(
+      '| Defect ID | Suite A (`occ / runs`) | Suite B (`occ / runs`) | Transition | Title |',
+      '| --- | ---: | ---: | :---: | --- |'
+    );
+    for (const t of defectTransitions) {
+      lines.push(
+        `| \`${t.defectId}\` | ${t.occurrencesA} / ${t.runsA} | **${t.occurrencesB} / ${t.runsB}** | \`${t.outcome}\` | ${t.title} |`
+      );
+    }
+  }
+  lines.push('');
+
+  return {
+    suiteA: repA.trialSlug,
+    suiteB: repB.trialSlug,
+    versionA: repA.rhoVersion,
+    versionB: repB.rhoVersion,
+    pairedWallRatioDelta: pcA && pcB ? Number((pcB.wallSecondsRatio - pcA.wallSecondsRatio).toFixed(4)) : null,
+    pairedTauRatioDelta: pcA && pcB ? Number((pcB.weightedTokenRatio - pcA.weightedTokenRatio).toFixed(4)) : null,
+    defectTransitions,
+    markdown: lines.join('\n'),
+  };
+}
+
 // ---------------------------------------------------------------------------
-// 6. Live Streaming BenchmarkObserver Class (Used by All 4 Benchmark Runners)
+// 6. Live Streaming BenchmarkObserver Class (Used by All 5 Benchmark Runners)
 // ---------------------------------------------------------------------------
 
 export function deriveTrialSlug(outDir, manifest = {}) {
@@ -1658,9 +2247,14 @@ export function createBenchmarkObserver(options) {
 
   const runCards = [];
   let writeChain = Promise.resolve();
+  let streamInitialized = false;
 
   async function initDirs() {
     await fs.mkdir(localRunsDir, { recursive: true });
+    if (!streamInitialized) {
+      streamInitialized = true;
+      await fs.writeFile(liveStreamPath, '', 'utf8');
+    }
   }
 
   return {
@@ -1724,12 +2318,13 @@ export function createBenchmarkObserver(options) {
       const statusMap = await loadStatusConfig(canonicalDir);
       const observedRhoVersions = [...new Set(runCards.map(r => r.rhoVersion).filter(v => v && v !== 'unknown'))];
       const rhoVersion = observedRhoVersions[0] || extractManifestRhoVersion(finalManifest) || 'unknown';
+      const pairedComparison = buildPairedComparisonSummary(runCards);
       const pairedFindings = detectPairedSuiteDefects(runCards);
       const defects = aggregateSuiteDefects(runCards, pairedFindings, statusMap, rhoVersion);
       const armTelemetry = buildArmTelemetryTable(runCards);
 
       const suiteReport = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         trialSlug,
         observedAt: finalManifest.generatedAt || finalManifest.createdAt || new Date().toISOString(),
         protocol: finalManifest.protocol || finalManifest.track || layoutKind,
@@ -1738,6 +2333,7 @@ export function createBenchmarkObserver(options) {
         imageTag: redact(finalManifest.image?.tag || finalManifest.containerImage?.tag || ''),
         pinnedModel: redact(finalManifest.pinnedModel || finalManifest.model || ''),
         totalContainers: runCards.length,
+        pairedComparison,
         armTelemetry,
         defects,
         llmSynthesis: null,
@@ -1770,12 +2366,13 @@ export function createBenchmarkObserver(options) {
 }
 
 // ---------------------------------------------------------------------------
-// 7. Existing Directory Discovery (Backfill / Standalone CLI Mode)
+// 7. Existing Directory Discovery (Backfill / Re-Observe / Standalone CLI Mode)
 // ---------------------------------------------------------------------------
 
-function detectLayoutKindFromManifest(manifest = {}) {
+export function detectLayoutKindFromManifest(manifest = {}) {
   if (manifest.protocol === 'rho-story-loop-container-v1') return 'story-loop-container';
   if (manifest.protocol === 'rho-internal-revisability-v2') return 'revisability-v2-container';
+  if (manifest.protocol === 'rho-e3-fault-recovery-v1') return 'e3-fault-matrix';
   if (Array.isArray(manifest.capsules) && Array.isArray(manifest.arms)) return 'bixbench-ab';
   return 'm5-single-task';
 }
@@ -1848,6 +2445,33 @@ export async function observeExistingDirectory(targetDir, options = {}) {
         }
       }
     }
+  } else if (layoutKind === 'e3-fault-matrix') {
+    const faults = manifest.faults ?? [];
+    const tasks = manifest.tasks ?? [];
+    const arms = manifest.arms ?? ['baseline', 'rho-protected'];
+    const runs = Number(manifest.runs ?? 1);
+    for (const faultClass of faults) {
+      for (const taskId of tasks) {
+        const cellId = `${faultClass}--${taskId}`;
+        for (let b = 1; b <= runs; b++) {
+          for (const arm of arms) {
+            const runId = `run-${b}-${arm}`;
+            const runDir = path.join(root, 'runs', cellId, runId);
+            if (await exists(runDir)) {
+              descriptors.push({
+                runDir,
+                suiteId: faultClass,
+                cellId,
+                scenarioKind: faultClass,
+                arm,
+                block: b,
+                runKey: `${cellId}/${runId}`,
+              });
+            }
+          }
+        }
+      }
+    }
   } else if (layoutKind === 'bixbench-ab') {
     const capsules = manifest.capsules ?? [];
     const arms = manifest.arms ?? [];
@@ -1895,6 +2519,55 @@ export async function observeExistingDirectory(targetDir, options = {}) {
   return observer.finalize({ manifest });
 }
 
+export async function reobserveArchivedSuites(options = {}) {
+  const canonicalDir = path.resolve(options.canonicalDir || DEFAULT_CANONICAL_DIR);
+  const workRoot = path.resolve(options.workRoot || path.join(DEFAULT_RESEARCH_ROOT, 'work'));
+  const runsDir = path.join(canonicalDir, 'runs');
+  const results = [];
+  if (!await exists(runsDir)) return results;
+
+  const jsonFiles = (await fs.readdir(runsDir)).filter(f => f.endsWith('.json')).sort();
+  for (const jf of jsonFiles) {
+    const prev = JSON.parse(await fs.readFile(path.join(runsDir, jf), 'utf8'));
+    const slug = prev.trialSlug || jf.replace(/\.json$/, '');
+    const stripped = slug.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+    const candidates = [path.join(workRoot, slug), path.join(workRoot, stripped)];
+    let matchedDir = null;
+    for (const c of candidates) {
+      if (await exists(path.join(c, 'condition-manifest.json'))) {
+        matchedDir = c;
+        break;
+      }
+    }
+    if (!matchedDir) continue;
+    const rep = await observeExistingDirectory(matchedDir, {
+      canonicalDir,
+      enableCanonicalSync: options.enableCanonicalSync !== false,
+      trialSlug: slug,
+      quiet: Boolean(options.quiet),
+    });
+    results.push(rep);
+  }
+  return results;
+}
+
+async function resolveSuiteReportArg(spec, canonicalDir = DEFAULT_CANONICAL_DIR) {
+  const asPath = path.resolve(spec);
+  if (await exists(asPath)) {
+    const stat = await fs.stat(asPath);
+    if (stat.isFile()) return JSON.parse(await fs.readFile(asPath, 'utf8'));
+    if (await exists(path.join(asPath, 'observer', 'suite-observation.json'))) {
+      return JSON.parse(await fs.readFile(path.join(asPath, 'observer', 'suite-observation.json'), 'utf8'));
+    }
+    return observeExistingDirectory(asPath, { canonicalDir, enableCanonicalSync: false, quiet: true });
+  }
+  const slugCandidate = path.join(canonicalDir, 'runs', spec.endsWith('.json') ? spec : `${spec}.json`);
+  if (await exists(slugCandidate)) {
+    return JSON.parse(await fs.readFile(slugCandidate, 'utf8'));
+  }
+  throw new Error(`Cannot resolve observation report or benchmark directory: ${spec}`);
+}
+
 // ---------------------------------------------------------------------------
 // 8. CLI Entrypoint (`npm run bench:observe -- ...`)
 // ---------------------------------------------------------------------------
@@ -1902,27 +2575,37 @@ export async function observeExistingDirectory(targetDir, options = {}) {
 async function cliMain() {
   const argv = process.argv.slice(2);
   let canonicalDir = DEFAULT_CANONICAL_DIR;
+  let workRoot = path.join(DEFAULT_RESEARCH_ROOT, 'work');
   let enableCanonicalSync = true;
   let enableLlm = false;
   let llmModel = null;
   let trialSlug = null;
   let rebuildOnly = false;
+  let reobserveArchived = false;
+  let diffPair = null;
   let quiet = false;
   const targets = [];
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--canonical-dir') canonicalDir = path.resolve(argv[++i]);
+    else if (a === '--work-root') workRoot = path.resolve(argv[++i]);
     else if (a === '--no-canonical' || a === '--no-sync') enableCanonicalSync = false;
     else if (a === '--llm' || a === '--observer-llm') enableLlm = true;
     else if (a === '--llm-model') llmModel = argv[++i];
     else if (a === '--trial-slug') trialSlug = argv[++i];
     else if (a === '--rebuild-ledger') rebuildOnly = true;
-    else if (a === '--quiet') quiet = true;
+    else if (a === '--reobserve-archived') reobserveArchived = true;
+    else if (a === '--diff') {
+      diffPair = [argv[++i], argv[++i]];
+      if (!diffPair[0] || !diffPair[1]) throw new Error('--diff requires two arguments: <suiteA> <suiteB>');
+    } else if (a === '--quiet') quiet = true;
     else if (a === '--help' || a === '-h') {
       console.log(
         'Usage:\n' +
         '  node harness/observer-agent.mjs <work/run-dir> [more-dirs...] [--canonical-dir observations] [--trial-slug slug] [--no-canonical] [--llm]\n' +
+        '  node harness/observer-agent.mjs --reobserve-archived [extra-work-dirs...] [--work-root work] [--canonical-dir observations]\n' +
+        '  node harness/observer-agent.mjs --diff <suiteA|dirA> <suiteB|dirB> [--canonical-dir observations]\n' +
         '  node harness/observer-agent.mjs --rebuild-ledger [--canonical-dir observations]'
       );
       return;
@@ -1933,14 +2616,45 @@ async function cliMain() {
     }
   }
 
+  if (diffPair) {
+    const repA = await resolveSuiteReportArg(diffPair[0], canonicalDir);
+    const repB = await resolveSuiteReportArg(diffPair[1], canonicalDir);
+    const diff = compareSuiteObservationReports(repA, repB);
+    process.stdout.write(diff.markdown);
+    return;
+  }
+
   if (rebuildOnly) {
     await rebuildCanonicalLedgers(canonicalDir);
     console.log(`Rebuilt canonical observer ledgers in ${path.relative(DEFAULT_RESEARCH_ROOT, canonicalDir) || canonicalDir}`);
     return;
   }
 
+  if (reobserveArchived) {
+    const refreshed = await reobserveArchivedSuites({
+      canonicalDir,
+      workRoot,
+      enableCanonicalSync,
+      quiet,
+    });
+    console.log(`Re-observed ${refreshed.length} archived suite(s) from ${path.relative(DEFAULT_RESEARCH_ROOT, workRoot) || workRoot}`);
+    for (const target of targets) {
+      const rep = await observeExistingDirectory(target, {
+        canonicalDir,
+        enableCanonicalSync,
+        enableLlm,
+        llmModel,
+        quiet,
+      });
+      console.log(
+        `Observed ${rep.trialSlug}: ${rep.totalContainers} containers, ${rep.defects.length} Rho defect type(s)`
+      );
+    }
+    return;
+  }
+
   if (!targets.length) {
-    throw new Error('Provide at least one benchmark directory (e.g. work/phase4-e1-heldout-5arm-r3) or --rebuild-ledger');
+    throw new Error('Provide at least one benchmark directory (e.g. work/phase5-e3-fault-matrix-r3-v0516), --reobserve-archived, --diff, or --rebuild-ledger');
   }
 
   for (const target of targets) {

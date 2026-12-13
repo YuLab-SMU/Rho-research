@@ -33,25 +33,31 @@ Keep the **Observer Agent** strictly isolated from the Subject Agent and Indepen
 
 ### 1. Automatic Real-Time Streaming (Default in All Runners)
 
-`trial:story`, `trial:revisability`, `bench:run`, and `bench:bixbench` automatically invoke `createBenchmarkObserver()` (`harness/observer-agent.mjs`):
-- As each container exits, `observer.observeRun(...)` writes `work/<run-dir>/observer/runs/<run-key>.json` and emits `[Observer]` alerts on `stderr` whenever a container triggers a defect.
-- When the suite finishes, `observer.finalize(...)` runs paired cross-arm comparison (`bare-cli` vs `rho-b0..b3`, `text-only` vs `version-bound`, `ablation` vs `full`, `claude-only` vs `claude-rho`) and syncs `observations/`.
+`trial:story`, `trial:revisability`, `trial:e3`, `bench:run`, and `bench:bixbench` automatically invoke `createBenchmarkObserver()` (`harness/observer-agent.mjs`):
+- As each container exits, `observer.observeRun(...)` writes `work/<run-dir>/observer/runs/<run-key>.json` (with exact `api-request-blob` skipping, `tool_use_id` & digest-hash deduplication, and pre-seeded `contractRef` operation inference) and emits `[Observer]` alerts on `stderr` whenever a container triggers a defect.
+- When the suite finishes, `observer.finalize(...)` runs paired cross-arm comparison (`bare-cli` vs `rho-b0..b3`, `text-only` vs `version-bound`, `baseline` vs `rho-protected`, `ablation` vs `full`, `claude-only` vs `claude-rho`) with Δτ cost-driver attribution and syncs version-stratified ledgers in `observations/`.
 
-### 2. Standalone / Deep-Dive Observation Pass
+### 2. Standalone / Re-Observation / A/B Diff Pass
 
-When auditing a completed `work/<run-dir>` or performing deeper source-code localization as a dedicated Observer subagent:
+When auditing a completed `work/<run-dir>`, backfilling archived suites after upgrading detector rules, or comparing two versions:
 
 ```sh
 # Deterministic forensic extraction + canonical ledger sync
 npm run bench:observe -- work/<run-dir>
+
+# Re-observe all archived suites present in work/ + optional extra suites
+npm run bench:observe -- --reobserve-archived work/phase5-e3-fault-matrix-r3-v0516
+
+# Compare two observed suites or Rho versions side-by-side
+npm run bench:observe -- --diff 2026-12-12-phase4-e2-revisability-v2 2026-12-12-phase5-e2-revisability-v2-v0516
 
 # Optional read-only headless LLM synthesis section
 npm run bench:observe -- work/<run-dir> --llm
 ```
 
 Then inspect any newly opened or regressed `RHO-DEF-*` entries in `observations/RHO-DEFECT-LEDGER.md`:
-1. Verify exact line numbers in `../Rho/src/...` or `../Rho-plugins/plugins/...` for any newly surfaced failure pattern.
-2. If an unprecedented Rho defect pattern appears in `mcpErrorSamples`, `turn.files`, `<rho_work_state_digest>`, or paired step accuracy/latency diffs that is not yet covered by `DEFECT_CATALOG` (`RHO-DEF-001`..`012`), add a new permanent `RHO-DEF-0XX` detector rule to `harness/observer-agent.mjs` and `observations/defect-status.json`, then re-run `npm run bench:observe -- work/<run-dir>`.
+1. Verify exact line numbers in `../Rho/src/...`, `../Rho-core/src/...`, or `../Rho-plugins/plugins/...` for any newly surfaced failure pattern.
+2. If an unprecedented Rho defect pattern appears in `mcpErrorSamples`, `turn.files`, `<rho_work_state_digest>`, fault receipts, or paired step accuracy/latency diffs that is not yet covered by `DEFECT_CATALOG` (`RHO-DEF-001`..`013`), add a new permanent `RHO-DEF-0XX` detector rule to `harness/observer-agent.mjs` and `observations/defect-status.json`, then re-run `npm run bench:observe -- --reobserve-archived`.
 3. When a Rho version fixes a cataloged defect and passes regression containers with `0` occurrences, update `observations/defect-status.json` (`"status": "verified-fixed"`, `"fixedInVersion": "<ver>"`) and run:
    ```sh
    npm run bench:observe -- --rebuild-ledger

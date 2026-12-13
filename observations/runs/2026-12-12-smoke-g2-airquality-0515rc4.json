@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "trialSlug": "2026-12-12-smoke-g2-airquality-0515rc4",
   "observedAt": "2026-12-12T11:52:59.243Z",
   "protocol": "m5-single-task",
@@ -8,6 +8,7 @@
   "imageTag": "rho-bench:0.5.15-rc4",
   "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
   "totalContainers": 1,
+  "pairedComparison": null,
   "armTelemetry": [
     {
       "arm": "full",
@@ -26,15 +27,19 @@
       "meanWeightedTokens": 407182,
       "meanUncachedInput": 1314,
       "meanCachedInput": 916928,
+      "meanOutputTokens": 35619,
       "prefixMissSpikes": 0,
-      "graphReads": 4,
+      "graphReads": 2,
       "mcpDiscoveryCalls": 0,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
-      "bashCalls": 13,
+      "bashCalls": 11,
       "maxNotesBytes": 6793,
-      "notesFullReads": 2,
-      "internalScrapes": 0
+      "notesFullReads": 1,
+      "internalScrapes": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     }
   ],
   "defects": [],

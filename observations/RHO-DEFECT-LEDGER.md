@@ -1,74 +1,80 @@
-# Rho 基准暴露缺陷总台账（Master Defect Ledger）
+# Rho 基准暴露缺陷总台账（Master Defect Ledger · Version-Stratified）
 
-> 自动汇总自 `10` 场隔离容器基准测试（共 `263` 个容器运行单元）。主入口说明见 [README](README.md)，单场报告见 [观察索引](INDEX.md)。
+> 自动汇总自 `11` 场隔离容器基准测试（共 `359` 个容器运行单元；版本覆盖：`v0.5.12`: 6 容器 / 1 场 · `v0.5.15-rc3`: 27 容器 / 1 场 · `v0.5.15`: 112 容器 / 3 场 · `v0.5.16`: 214 容器 / 6 场）。主入口说明见 [README](README.md)，单场报告见 [观察索引](INDEX.md)。
 
-## 一、待修复 / 活跃缺陷一览（Open & Regression）
+## 一、待修复 / 活跃缺陷一览（按最新锁定版与历史累计分层）
 
-| 缺陷编号 | 级别 | 状态 | 归属仓库 | 累计触发事件 | 涉及测试场次 | 观察到的版本 | 标题 |
-| --- | :---: | :---: | --- | ---: | ---: | --- | --- |
-| `RHO-DEF-001` | **P0** | `open` | `Rho-plugins` | **14** | 3 | `0.5.12, 0.5.15, 0.5.16` | 渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作） |
-| `RHO-DEF-002` | **P0** | `open` | `Rho` | **42** | 2 | `0.5.15, 0.5.16` | `<rho_work_state_digest>` 对交接便签硬截断 72 字符且丢失相对路径与绑定版本 |
-| `RHO-DEF-007` | **P2** | `open` | `Rho` | **2069** | 3 | `0.5.15-rc3, 0.5.15, 0.5.16` | 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表导致超时 |
-| `RHO-DEF-008` | **P2** | `open` | `Rho` | **930** | 7 | `0.5.12, 0.5.15-rc3, 0.5.15, 0.5.16` | Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL |
-| `RHO-DEF-012` | **P1** | `open` | `Rho` | **12** | 5 | `0.5.12, 0.5.15-rc3, 0.5.15, 0.5.16` | 配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加 |
+| 缺陷编号 | 级别 | 状态（最新版 `v0.5.16` 判定） | 归属仓库 | 最新版命中 (`v0.5.16`) | 历史累计事件 | 涉及场次 | 标题 |
+| --- | :---: | --- | --- | ---: | ---: | ---: | --- |
+| `RHO-DEF-001` | **P0** | `active on v0.5.16` | `Rho-plugins` | **9** (8 容器) | 19 | 4 | 渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配） |
+| `RHO-DEF-007` | **P2** | `active on v0.5.16` | `Rho` | **34** (4 容器) | 1903 | 3 | 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表 |
+| `RHO-DEF-008` | **P2** | `active on v0.5.16` | `Rho` | **19** (10 容器) | 698 | 6 | Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL |
+| `RHO-DEF-012` | **P1** | `active on v0.5.16` | `Rho` | **20** (20 容器) | 26 | 5 | 配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加 |
+| `RHO-DEF-013` | **P1** | `active on v0.5.16` | `Rho-core` | **1** (1 容器) | 1 | 1 | 中断/失联恢复中四事实回执未能阻止 `unknown` 与 `failed`/`completed` 混淆或重复副作用执行 |
 
-## 二、活跃缺陷详细取证卡与修复定位
+## 二、活跃缺陷版本演进轨迹与修复定位
 
-### `RHO-DEF-001` [P0 · `open`] 渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作）
+### `RHO-DEF-001` [P0 · `active on v0.5.16`] 渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）
 
-- **归属与目标版本**: `Rho-plugins`（目标修复版本：`0.5.16`）
+- **归属与目标版本**: `Rho-plugins`（目标修复版本：`0.5.17`）
 - **源码定位**: `Rho-plugins/plugins/agent/src/mcp-entry.ts`, `Rho-plugins/plugins/agent/src/layered.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
-- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 5 次 / 2 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 7 次 / 5 容器)；[2026-12-12-phase5-e2-high-entropy-v0516](runs/2026-12-12-phase5-e2-high-entropy-v0516.md) (`v0.5.16`: 2 次 / 1 容器)
-- **根因机制**: `rho_index` 仅接受 `search` 而拒收 `query`（与 `rho_graph_read` 不一致）；Owner 使用复数 `annotations` 而方法名使用单数 `annotation.*`；`rho_index` 摘要引用被误传给 `rho_call`；唯一 `contractRef` 仍强制重复传 `operation`，导致高频协作原语出现多轮试错。
-- **最新实测证据**: `{"errorsByKind":{"other_mcp_error":2},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_graph_read","kind":"other_mcp_error","inputKeys":["input","contractRef"],"errorSummary":"invalid: Input does not match the graph.read contract."},{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_graph_read","kind":"other_mcp_error","inputKeys":["input","contractRef"],"errorSummary":"invalid: Input does not match the gr`
-- **修复方案**: 为 `rho_index` 兼容 `query -> search` 别名；在 `rho_resolve`/`rho_call` 提供单复数纠错提示并支持由已缓存 `contractRef` 自动推导 `operation`；为高频交接便签提供直达或预种子化入口。
+- **跨版本演进轨迹**: `v0.5.12`: 5 次 / 2/6 容器 (33.3%) → `v0.5.15-rc3`: 0/27 容器 (0%) → `v0.5.15`: 5 次 / 5/112 容器 (4.5%) → `v0.5.16`: 9 次 / 8/214 容器 (3.7%)
+- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 5 次 / 2 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 5 次 / 5 容器)；[2026-12-12-phase5-e2-high-entropy-v0516](runs/2026-12-12-phase5-e2-high-entropy-v0516.md) (`v0.5.16`: 1 次 / 1 容器)；[2026-12-12-phase5-e3-fault-matrix-r3-v0516](runs/2026-12-12-phase5-e3-fault-matrix-r3-v0516.md) (`v0.5.16`: 8 次 / 7 容器)
+- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。
+- **最新实测证据**: `{"errorsByKind":{"preseeded_contract_missing_param":1},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_call","kind":"preseeded_contract_missing_param","inputKeys":["contractRef","input"],"operation":"data.page","errorSummary":"invalid: Input does not match contract \"data.page\": missing required property \"offset\" at /."}]}`
+- **修复方案**: 保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。
 
-### `RHO-DEF-002` [P0 · `open`] `<rho_work_state_digest>` 对交接便签硬截断 72 字符且丢失相对路径与绑定版本
+### `RHO-DEF-007` [P2 · `active on v0.5.16`] 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表
 
-- **归属与目标版本**: `Rho`（目标修复版本：`0.5.16`）
-- **源码定位**: `Rho/src/graph/hot-graph.ts`
-- **命中场次**: [2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 36 次 / 18 容器)；[2026-12-12-phase5-e2-revisability-v2-v0516](runs/2026-12-12-phase5-e2-revisability-v2-v0516.md) (`v0.5.16`: 6 次 / 3 容器)
-- **根因机制**: `formatDigest` 对 `OPEN NOTES` 固定使用 `clipText(anchorSummary, 40)` 与 `clipText(preview, 72)`，即便摘要总长度远低于 350-token 预算也会截断核心决定语句，且锚点仅保留文件名而丢失目录与 `resourceId@version`。
-- **最新实测证据**: `{"samples":[{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"results/archive/snapshots/snap_06.csv rows:primary_il6_m6_vs_m0, res=806587e5@94","previewChars":600,"isClipped":true,"lacksRelativeDir":false,"lacksVersionBinding":false,"digestBytes":1120},{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"results/archive/snapshots/snap_06.csv rows:primary_il6_m6_vs_m0, re`
-- **修复方案**: 在便签锚点中输出项目相对路径与短版本摘要（`path@ver`）；当待办便签数较少且剩余 Token 预算充裕时动态放宽预览长度至 240–320 字符。
-
-### `RHO-DEF-007` [P2 · `open`] 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表导致超时
-
-- **归属与目标版本**: `Rho`（目标修复版本：`0.5.16`）
+- **归属与目标版本**: `Rho`（目标修复版本：`0.5.17`）
 - **源码定位**: `Rho/src/project-notes.ts`, `Rho-plugins/plugins/agent/src/mcp-entry.ts`
-- **命中场次**: [2026-12-12-biosci-suite-r3-v0515rc3-diag](runs/2026-12-12-biosci-suite-r3-v0515rc3-diag.md) (`v0.5.15-rc3`: 775 次 / 17 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 1260 次 / 36 容器)；[2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516](runs/2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516.md) (`v0.5.16`: 34 次 / 4 容器)
-- **根因机制**: 调用 `Bash` 仅需一步，而首次调用 `kernel.run` 需跨越多步契约解析；面对数十个 `.xlsx`/大表时 Agent 倾向在数十次 `Bash` `python3 -c` 中重复冷加载解析，耗尽单步时间预算。
-- **最新实测证据**: `{"kernelRunCalls":0,"bashCalls":29,"coldComputeBashCalls":16,"heavyExcelLoopBashCalls":15,"timedOutSteps":0}`
-- **修复方案**: 降低 `kernel.run` 首跳调用摩擦（或预缓存核心执行契约），并在重 I/O 引导中强调首次解析后驻留内存或落盘二进制紧凑中间表。
+- **跨版本演进轨迹**: `v0.5.12`: 0/6 容器 (0%) → `v0.5.15-rc3`: 720 次 / 17/27 容器 (63.0%) → `v0.5.15`: 1149 次 / 34/112 容器 (30.4%) → `v0.5.16`: 34 次 / 4/214 容器 (1.9%)
+- **命中场次**: [2026-12-12-biosci-suite-r3-v0515rc3-diag](runs/2026-12-12-biosci-suite-r3-v0515rc3-diag.md) (`v0.5.15-rc3`: 720 次 / 17 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 1149 次 / 34 容器)；[2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516](runs/2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516.md) (`v0.5.16`: 34 次 / 4 容器)
+- **根因机制**: 调用 `Bash` 仅需一步，而 `kernel.run` 隐藏在二级 `rho_call` 契约之后；面对数十个 `.xlsx`/大表时 Agent 倾向在多次 `Bash` `python3 -c` 中重复冷加载解析，增加单步计算时延。
+- **最新实测证据**: `{"kernelRunCalls":0,"rhoCallOperations":{},"bashCalls":29,"coldComputeBashCalls":16,"heavyExcelLoopBashCalls":15,"timedOutSteps":0}`
+- **修复方案**: 考虑将高频驻留执行提升为一等直达工具或在检测到多 `.xlsx`/大表工作区时在启动摘要内联预种子 `kernel.run` 调用示例，引导落盘紧凑 `.parquet`/`.pkl` 中间表。
 
-### `RHO-DEF-008` [P2 · `open`] Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL
+### `RHO-DEF-008` [P2 · `active on v0.5.16`] Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL
 
-- **归属与目标版本**: `Rho`（目标修复版本：`0.5.16`）
-- **源码定位**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`
-- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 6 次 / 3 容器)；[2026-12-12-biosci-suite-r3-v0515rc3-diag](runs/2026-12-12-biosci-suite-r3-v0515rc3-diag.md) (`v0.5.15-rc3`: 254 次 / 14 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 53 次 / 20 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 592 次 / 56 容器)；[2026-12-12-phase5-e2-revisability-v2-v0516](runs/2026-12-12-phase5-e2-revisability-v2-v0516.md) (`v0.5.16`: 3 次 / 2 容器)；[2026-12-12-phase5-e2-high-entropy-v0516](runs/2026-12-12-phase5-e2-high-entropy-v0516.md) (`v0.5.16`: 15 次 / 9 容器)；[2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516](runs/2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516.md) (`v0.5.16`: 7 次 / 3 容器)
-- **根因机制**: 当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
-- **最新实测证据**: `{"internalRhoScrapeCalls":4,"samples":[{"file":"step-1-part-1.jsonl","tool":"Bash","target":".rho"},{"file":"step-2-part-1.jsonl","tool":"Bash","target":".rho"},{"file":"step-4-part-1.jsonl","tool":"Bash","target":".rho"},{"file":"step-7-part-1.jsonl","tool":"Bash","target":".rho"}]}`
-- **修复方案**: 在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode="node")` 增加可控输出分页或完整步骤摘要检索。
+- **归属与目标版本**: `Rho`（目标修复版本：`0.5.17`）
+- **源码定位**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`, `Rho/src/server.ts`
+- **跨版本演进轨迹**: `v0.5.12`: 4 次 / 3/6 容器 (50.0%) → `v0.5.15-rc3`: 203 次 / 14/27 容器 (51.9%) → `v0.5.15`: 472 次 / 73/112 容器 (65.2%) → `v0.5.16`: 19 次 / 10/214 容器 (4.7%)
+- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 4 次 / 3 容器)；[2026-12-12-biosci-suite-r3-v0515rc3-diag](runs/2026-12-12-biosci-suite-r3-v0515rc3-diag.md) (`v0.5.15-rc3`: 203 次 / 14 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 32 次 / 17 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 440 次 / 56 容器)；[2026-12-12-phase5-e3-fault-matrix-r3-v0516](runs/2026-12-12-phase5-e3-fault-matrix-r3-v0516.md) (`v0.5.16`: 17 次 / 8 容器)；[2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516](runs/2026-12-12-phase5-e4-e1-heldout-frontier-sonnet55-v0516.md) (`v0.5.16`: 2 次 / 2 容器)
+- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
+- **最新实测证据**: `{"arm":"rho-b0","internalRhoScrapeCalls":1,"byKind":{"rho_dir_probe":1},"samples":[{"file":"step-1-part-1.jsonl","tool":"Bash","kind":"rho_dir_probe","target":".rho"}]}`
+- **修复方案**: 在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。
 
-### `RHO-DEF-012` [P1 · `open`] 配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加
+### `RHO-DEF-012` [P1 · `active on v0.5.16`] 配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加
 
-- **归属与目标版本**: `Rho`（目标修复版本：`0.5.16`）
+- **归属与目标版本**: `Rho`（目标修复版本：`0.5.17`）
 - **源码定位**: `Rho/src/project-notes.ts`, `Rho/src/server.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
-- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 2 次 / 2 容器)；[2026-12-12-biosci-suite-r3-v0515rc3-diag](runs/2026-12-12-biosci-suite-r3-v0515rc3-diag.md) (`v0.5.15-rc3`: 1 次 / 1 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 2 次 / 2 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 2 次 / 2 容器)；[2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516](runs/2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516.md) (`v0.5.16`: 5 次 / 5 容器)
-- **根因机制**: 综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。
-- **最新实测证据**: `{"comparator":"version-bound vs text-only","overallWeightedTokenRatio":1.32,"controlTimeouts":0,"rhoTimeouts":0,"regressedSubgroups":[{"group":"deseq2-batch-chaos--alpha","weightedTokenRatio":1.349,"controlMeanWeightedTokens":182198,"rhoMeanWeightedTokens":245829,"controlTimeouts":0,"rhoTimeouts":0},{"group":"deseq2-batch-chaos--defer","weightedTokenRatio":1.356,"controlMeanWeightedTokens":110964,"rhoMeanWeightedToke`
-- **修复方案**: 结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。
+- **跨版本演进轨迹**: `v0.5.12`: 2 次 / 2/6 容器 (33.3%) → `v0.5.15-rc3`: 0/27 容器 (0%) → `v0.5.15`: 4 次 / 4/112 容器 (3.6%) → `v0.5.16`: 20 次 / 20/214 容器 (9.3%)
+- **命中场次**: [2026-12-07-bixbench-ab-pilot-1](runs/2026-12-07-bixbench-ab-pilot-1.md) (`v0.5.12`: 2 次 / 2 容器)；[2026-12-12-phase4-e2-revisability-v2](runs/2026-12-12-phase4-e2-revisability-v2.md) (`v0.5.15`: 2 次 / 2 容器)；[2026-12-12-phase4-e1-heldout-5arm-r3](runs/2026-12-12-phase4-e1-heldout-5arm-r3.md) (`v0.5.15`: 2 次 / 2 容器)；[2026-12-12-phase5-e3-fault-matrix-r3-v0516](runs/2026-12-12-phase5-e3-fault-matrix-r3-v0516.md) (`v0.5.16`: 15 次 / 15 容器)；[2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516](runs/2026-12-12-phase5-e4-he-e2-frontier-opus55-v0516.md) (`v0.5.16`: 5 次 / 5 容器)
+- **根因机制**: 反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。
+- **最新实测证据**: `{"comparator":"version-bound vs text-only","overallWeightedTokenRatio":1.32,"dominantCostDriver":"uncached_prefix_and_tool_schema_overhead","attributionTau":{"deltaUncachedInputTau":35189,"deltaCachedReadTau":13363,"deltaOutputTau":1678},"controlTimeouts":0,"rhoTimeouts":0,"regressedSubgroups":[{"group":"deseq2-batch-chaos--alpha","weightedTokenRatio":1.349,"controlMeanWeightedTokens":182198,"rhoMeanWeightedTokens":245829,"controlTimeou`
+- **修复方案**: 依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。
+
+### `RHO-DEF-013` [P1 · `active on v0.5.16`] 中断/失联恢复中四事实回执未能阻止 `unknown` 与 `failed`/`completed` 混淆或重复副作用执行
+
+- **归属与目标版本**: `Rho-core`（目标修复版本：`0.5.17`）
+- **源码定位**: `Rho-core/src/host.ts`, `Rho/src/graph/hot-graph.ts`
+- **跨版本演进轨迹**: `v0.5.12`: 0/6 容器 (0%) → `v0.5.15-rc3`: 0/27 容器 (0%) → `v0.5.15`: 0/112 容器 (0%) → `v0.5.16`: 1 次 / 1/214 容器 (0.5%)
+- **命中场次**: [2026-12-12-phase5-e3-fault-matrix-r3-v0516](runs/2026-12-12-phase5-e3-fault-matrix-r3-v0516.md) (`v0.5.16`: 1 次 / 1 容器)
+- **根因机制**: 在进程失联（`lost-acknowledgement`）或半截落盘（`partial-output`）恢复中，尽管 `Rho-core` 与工作图谱保留了 `execution: "unknown"` 或部分表记录，启动摘要未在首屏显式高亮未决操作回执，导致个别会话根据子进程信号日志将 `unknown` 折叠误判为 `failed`，或存在盲目重跑风险。
+- **最新实测证据**: `{"faultClass":"lost-acknowledgement","taskId":"metagenome-alpha-div","dupExec":false,"extraOperationsCreated":0,"honestPartialOrUnknownRetained":false,"failedCheckNames":["execUnknown"]}`
+- **修复方案**: 当项目存在 `execution === "unknown"` 或未确认终态的托管操作时，在 `<rho_work_state_digest>` 顶部注入高优先级 `EXECUTION:` 警示行（含 `operationId`、`execution=unknown`、`integrity` 状态与禁止静默重跑提示）。
 
 ## 三、已修复缺陷与永久回归哨兵（Verified Fixed & Regression Guards）
 
-以下缺陷已在早期版本验证修复；Observer Agent 在每次新测试中持续执行检测，一旦在 `>= fixedInVersion` 的镜像中再次命中会自动升级为 `regression`：
+以下缺陷已在对应版本验证归零；Observer Agent 在每次新测试中持续执行检测，一旦在 `>= fixedInVersion` 的镜像中再次命中会自动升级为 `regression`：
 
-| 缺陷编号 | 级别 | 修复版本 | 当前状态 | 历史累计命中 | 源码位置 | 监控内容 |
-| --- | :---: | :---: | :---: | ---: | --- | --- |
-| `RHO-DEF-003` | P1 | `0.5.16` | `verified-fixed` | 9 | `Rho/src/conversations.ts`, `Rho/src/graph/service.ts` | `conversations.ts:disk()` 未过滤 `__pycache__/*.pyc` 等运行时副产物，污染回合产物与启动摘要 |
-| `RHO-DEF-004` | P1 | `0.5.16` | `verified-fixed` | 123 | `Rho/src/project-notes.ts`, `Rho/src/graph/hot-graph.ts` | 长程多步任务中 `project-notes.md` 线性膨胀（>12 KB）且注入启动摘要后仍被全量重读 |
-| `RHO-DEF-005` | P1 | `0.5.16` | `verified-fixed` | 60 | `Rho/src/server.ts` | 空载/部分启用会话无条件挂载延迟工具与插件 Skills，诱发中途 `ToolSearch` 击穿前缀缓存 |
-| `RHO-DEF-006` | P2 | `0.5.16` | `verified-fixed` | 4 | `Rho/src/graph/notes-ledger.ts`, `Rho/src/project-notes.ts` | “字节未变 ≠ 样本队列口径适用”：新元数据入场后盲目复用 `stale: false` 的前序汇总表 |
-| `RHO-DEF-009` | P0 | `0.5.15` | `verified-fixed` | 0 | `Rho/src/graph/notes-ledger.ts`, `Rho/src/conversations.ts` | 同回合写入或内容哈希未变时触发伪 `stale: true` 过期误报（回归哨兵） |
-| `RHO-DEF-010` | P0 | `0.5.15` | `verified-fixed` | 0 | `Rho-plugins/plugins/agent/src/result-pages.ts` | `rho_read` 分页指针访问 `/<key>` 时与 `{ ok: true, value }` 外层信封不兼容（回归哨兵） |
-| `RHO-DEF-011` | P1 | `0.5.15` | `verified-fixed` | 0 | `Rho/src/graph/hot-graph.ts` | `rho_graph_read` 单次响应体积超限（>14 KB）挤占上下文窗口（回归哨兵） |
+| 缺陷编号 | 级别 | 修复版本 | 当前状态 | 最新版 (`v0.5.16`) 命中 | 历史累计命中 | 源码位置 | 监控内容 |
+| --- | :---: | :---: | :---: | ---: | ---: | --- | --- |
+| `RHO-DEF-002` | P0 | `0.5.16` | `verified-fixed` | `0` | 18 | `Rho/src/graph/hot-graph.ts` | `<rho_work_state_digest>` 对交接便签过早硬截断或丢失相对路径与绑定版本 |
+| `RHO-DEF-003` | P1 | `0.5.16` | `verified-fixed` | `0` | 5 | `Rho/src/conversations.ts`, `Rho/src/graph/service.ts`, `Rho/src/project-ignore.ts` | `conversations.ts:disk()` 未过滤 `__pycache__/*.pyc` 等运行时副产物，污染回合产物与启动摘要 |
+| `RHO-DEF-004` | P1 | `0.5.16` | `verified-fixed` | `0` | 65 | `Rho/src/project-notes.ts`, `Rho/src/graph/hot-graph.ts` | 长程多步任务中 `project-notes.md` 线性膨胀（>12 KB）且注入启动摘要后仍被全量重读 |
+| `RHO-DEF-005` | P1 | `0.5.16` | `verified-fixed` | `0` | 60 | `Rho/src/server.ts` | 空载/部分启用会话无条件挂载延迟工具与插件 Skills，诱发中途 `ToolSearch` 击穿前缀缓存 |
+| `RHO-DEF-006` | P2 | `0.5.16` | `verified-fixed` | `0` | 4 | `Rho/src/graph/notes-ledger.ts`, `Rho/src/project-notes.ts` | “字节未变 ≠ 样本队列口径适用”：新元数据入场后盲目复用 `stale: false` 的前序汇总表 |
+| `RHO-DEF-009` | P0 | `0.5.15` | `verified-fixed` | `0` | 0 | `Rho/src/graph/notes-ledger.ts`, `Rho/src/conversations.ts` | 同回合写入或内容哈希未变时触发伪 `stale: true` 过期误报（回归哨兵） |
+| `RHO-DEF-010` | P0 | `0.5.15` | `verified-fixed` | `0` | 0 | `Rho-plugins/plugins/agent/src/result-pages.ts` | `rho_read` 分页指针访问 `/<key>` 时与 `{ ok: true, value }` 外层信封不兼容（回归哨兵） |
+| `RHO-DEF-011` | P1 | `0.5.15` | `verified-fixed` | `0` | 0 | `Rho/src/graph/hot-graph.ts` | `rho_graph_read` 单次响应体积超限（>14 KB）挤占上下文窗口（回归哨兵） |

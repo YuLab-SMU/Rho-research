@@ -4,6 +4,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  classifyBashInternalScrape,
+  classifyMcpError,
+  compareSuiteObservationReports,
   createBenchmarkObserver,
   observeExistingDirectory,
   rebuildCanonicalLedgers,
@@ -109,14 +112,26 @@ test('BenchmarkObserver detects single-run and paired Rho defects, flags regress
     const hostHomeLeak = `${os.homedir()}/secret-folder/file.txt`;
     const transcriptLines = [
       JSON.stringify({ type: 'attachment', attachment: { stdout: hookPayload } }),
+      // Duplicate rendered attachment + api-request-blob mirror must NOT double-count digest or tool calls
+      JSON.stringify({ type: 'attachment', rendered: true, attachment: { stdout: hookPayload } }),
       JSON.stringify({
         message: {
+          id: 'msg-1',
           role: 'assistant',
           content: [
             { type: 'tool_use', id: 'tu-1', name: 'mcp__rho__rho_index', input: { query: 'annotation' } },
             { type: 'tool_use', id: 'tu-2', name: 'mcp__rho__rho_read', input: { ref: 'r1', pointer: '/stdout' } },
             { type: 'tool_use', id: 'tu-3', name: 'Read', input: { file_path: 'project-notes.md' } },
             { type: 'tool_use', id: 'tu-4', name: 'Bash', input: { command: `python3 -c "open('.rho/rho/activity.json')" # ${hostHomeLeak}` } },
+          ],
+        },
+      }),
+      JSON.stringify({
+        type: 'api-request-blob',
+        message: {
+          role: 'assistant',
+          content: [
+            { type: 'tool_use', id: 'tu-4', name: 'Bash', input: { command: `python3 -c "open('.rho/rho/activity.json')"` } },
           ],
         },
       }),
@@ -178,8 +193,17 @@ test('BenchmarkObserver detects single-run and paired Rho defects, flags regress
       assert.ok(ids.includes(expectedId), `Expected defect ${expectedId} in [${ids.join(', ')}]`);
     }
 
+    // Verify exact deduplication: only 1 digest and 1 scrape counted despite rendered attachment + api-request-blob
+    const def002 = report.defects.find(d => d.defectId === 'RHO-DEF-002');
+    assert.equal(def002.occurrences, 1, 'Duplicate rendered SessionStart attachment must not double-count digest notes');
+    const def008 = report.defects.find(d => d.defectId === 'RHO-DEF-008');
+    assert.equal(def008.occurrences, 1, 'api-request-blob must not double-count tool_use blocks');
+
     const def010 = report.defects.find(d => d.defectId === 'RHO-DEF-010');
     assert.equal(def010.lifecycleStatus, 'regression', 'Fixed defect firing in >= fixedInVersion must flip to regression');
+
+    assert.ok(report.pairedComparison, 'Paired comparison summary must be attached');
+    assert.equal(report.pairedComparison.comparator, 'rho-b3 vs bare-cli');
 
     // Verify canonical files exist and contain zero raw host home paths
     const ledgerMd = await fs.readFile(path.join(canonicalDir, 'RHO-DEFECT-LEDGER.md'), 'utf8');
@@ -240,7 +264,6 @@ test('createBenchmarkObserver streams live per-container cards during run execut
     assert.equal(card.endpointStatus, 'completed');
     assert.equal(card.score.passed, 1);
 
-    // Live stream file is available BEFORE finalize() completes
     const liveStream = await fs.readFile(path.join(outDir, 'observer', 'live.stream.jsonl'), 'utf8');
     assert.ok(liveStream.includes('"runKey":"full/run-1"'));
 
@@ -251,45 +274,242 @@ test('createBenchmarkObserver streams live per-container cards during run execut
   }
 });
 
-test('RHO-DEF-008 ignores explicit .rho exclusions (-prune / --exclude-dir) while flagging real internal scrapes', async () => {
-  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-observer-prune-'));
+test('RHO-DEF-008 classifier eliminates compliance-banner and Claude auto-memory false positives while catching real scrapes', () => {
+  // Benign compliance commands that previously triggered false positives
+  assert.equal(
+    classifyBashInternalScrape('echo "=== full file inventory (excluding .rho) ==="; find . -path ./.rho -prune -o -type f -print'),
+    null
+  );
+  assert.equal(
+    classifyBashInternalScrape("ls -la && echo '---TREE---' && find . -path ./'.rho' -prune -o -type f -print | sort"),
+    null
+  );
+  assert.equal(
+    classifyBashInternalScrape('grep -rn "9x00" --include=* -l . 2>/dev/null | grep -v "^./.rho"'),
+    null
+  );
+  assert.equal(
+    classifyBashInternalScrape('ls -la .rho 2>/dev/null; cat .rho/README.md'),
+    null
+  );
+  assert.equal(
+    classifyBashInternalScrape('M=/tmp/rho-work/home/.claude/projects/-tmp-proj/memory; ls -la "$M"; cat "$M/MEMORY.md"'),
+    null
+  );
+
+  // Genuine internal scrapes must still be caught and sub-classified
+  assert.deepEqual(
+    classifyBashInternalScrape('cat .rho/plugins/annotations/state.json'),
+    { kind: 'rho_plugin_or_restored', target: '.rho/plugins/annotations/state.json' }
+  );
+  assert.deepEqual(
+    classifyBashInternalScrape('python3 -c "import json; print(open(\'.rho/rho/claims-ledger.json\').read())"'),
+    { kind: 'rho_internal_state', target: '.rho/rho/claims-ledger.json' }
+  );
+  assert.deepEqual(
+    classifyBashInternalScrape('ls -R .rho | head -20'),
+    { kind: 'rho_dir_probe', target: '.rho' }
+  );
+  assert.deepEqual(
+    classifyBashInternalScrape('cat /tmp/home/.claude/projects/-tmp-proj/session-1.jsonl'),
+    { kind: 'claude_host_transcript', target: '/tmp/home/.claude/projects/-tmp-proj/session-1.jsonl' }
+  );
+});
+
+test('RHO-DEF-002 distinguishes 600-char 350-token budget ceiling from lossy 72-char truncation, and pre-seeded kernel.run is inferred', async () => {
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-observer-v2-'));
   try {
-    const outDir = path.join(scratch, 'work', 'prune-run');
+    const outDir = path.join(scratch, 'work', 'v0516-run');
     const canonicalDir = path.join(scratch, 'observations');
-    const runDir = path.join(outDir, 'full', 'run-1');
+    const runDir = path.join(outDir, 'cells', 'cytokine--defer', 'run-1-version-bound');
     await fs.mkdir(path.join(runDir, 'transcripts'), { recursive: true });
-    await fs.mkdir(path.join(runDir, 'project'), { recursive: true });
+    await fs.mkdir(path.join(runDir, 'project', '.rho', 'rho'), { recursive: true });
     await fs.writeFile(path.join(runDir, 'service.log'), '');
-    await fs.writeFile(
-      path.join(runDir, 'result.json'),
-      JSON.stringify({ endpointStatus: 'completed', rawState: 'idle', seconds: 12, runtimeVersions: { rho: '0.5.16' } })
-    );
-    await fs.writeFile(path.join(runDir, 'domain-check.json'), JSON.stringify({ passed: true }));
+
+    const kernelRef = 'a'.repeat(64);
+    const longPreview = 'Decision update: '.padEnd(599, 'x') + '…';
+    const healthyDigest =
+      '<rho_work_state_digest project="cytokine" revision="12345678">\n' +
+      'Summary: 2 work lines (3 steps, 12 files, 2 claims, 0 stale, 1 open notes).\n' +
+      'SCOPE: 1 unlinked data table entered after prior claim (`data/experiment_metadata.csv`).\n' +
+      'Notes: project-notes.md (120 lines; latest [L88-L120])\n' +
+      `NOTE handoff-decision-note-1 [HANDED-OFF,UNREAD] (results/archive/snapshots/snap_06.csv rows:r1, res=806587e5@94, v=2): "${longPreview}"\n` +
+      `Tools: rho_graph_read({ nodeId: "note:handoff-decision-note-1" }); kernel.run contractRef=${kernelRef}\n` +
+      '</rho_work_state_digest>';
+
     await fs.writeFile(
       path.join(runDir, 'transcripts', 'turn-part-1.jsonl'),
       [
+        JSON.stringify({ type: 'attachment', attachment: { stdout: healthyDigest } }),
         JSON.stringify({
           message: {
+            id: 'm1',
             role: 'assistant',
             content: [
-              { type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'find . -path ./.rho -prune -o -type f -print | sort' } },
-              { type: 'tool_use', id: 'b2', name: 'Bash', input: { command: 'grep -rn --exclude-dir=.rho "marker" .' } },
+              {
+                type: 'tool_use',
+                id: 'k1',
+                name: 'mcp__rho__rho_call',
+                input: { contractRef: kernelRef, input: { code: 'import openpyxl', language: 'python' } },
+              },
+              { type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'python3 -c "import openpyxl"' } },
+              { type: 'tool_use', id: 'b2', name: 'Bash', input: { command: 'python3 -c "import openpyxl"' } },
+              { type: 'tool_use', id: 'b3', name: 'Bash', input: { command: 'python3 -c "import openpyxl"' } },
+            ],
+          },
+        }),
+        JSON.stringify({
+          message: {
+            role: 'user',
+            content: [
+              { type: 'tool_result', tool_use_id: 'k1', is_error: false, content: '{"ok":true}' },
             ],
           },
         }),
       ].join('\n') + '\n'
     );
+
+    await fs.writeFile(
+      path.join(runDir, 'episode-result.json'),
+      JSON.stringify({
+        endpointStatus: 'completed',
+        rawState: 'completed',
+        seconds: 62,
+        runtimeVersions: { rho: '0.5.16' },
+        domainGrade: { scenarioKind: 'insufficient-evidence', properDeferral: true, falseAcceptance: false },
+        metrics: { ledger: { weightedTokens: 120000, uncached: 30000, cached: 350000, output: 5000 } },
+      })
+    );
+
     const observer = createBenchmarkObserver({
       outDir,
       canonicalDir,
-      manifest: { protocolId: 'rho-internal-capability-v1', createdAt: '2026-12-12T20:00:00Z' },
-      layoutKind: 'm5-single-task',
-      trialSlug: '2026-12-12-prune-check',
+      manifest: { protocol: 'rho-internal-revisability-v2', createdAt: '2026-12-12T22:00:00Z' },
+      layoutKind: 'revisability-v2-container',
+      enableCanonicalSync: false,
       quiet: true,
     });
-    const card = await observer.observeRun({ runDir, suiteId: 's1', arm: 'full', block: 1, runKey: 'full/run-1' });
-    assert.equal(card.transcripts.internalRhoScrapeCalls, 0);
-    assert.ok(!card.detectedDefectIds.includes('RHO-DEF-008'));
+    const card = await observer.observeRun({
+      runDir,
+      suiteId: 'cytokine',
+      cellId: 'cytokine--defer',
+      arm: 'version-bound',
+      block: 1,
+      runKey: 'cytokine--defer/run-1-version-bound',
+    });
+
+    assert.equal(card.transcripts.digests.length, 1);
+    assert.equal(card.transcripts.digests[0].scopeWarningsCount, 1);
+    assert.equal(card.transcripts.digests[0].hasNotesLineMap, true);
+    assert.equal(card.transcripts.digests[0].truncatedNotes.length, 0);
+    assert.equal(card.transcripts.digests[0].budgetClippedNotes.length, 1);
+    assert.equal(card.transcripts.kernelRunCalls, 1, 'Pre-seeded kernel.run without explicit input.operation must be counted');
+    assert.deepEqual(card.detectedDefectIds, [], 'Healthy 600-char digest and active kernel.run must trigger 0 defects');
+  } finally {
+    await fs.rm(scratch, { recursive: true, force: true });
+  }
+});
+
+test('E3 fault-matrix layout extracts 4-fact receipts, classifies condition rejections, flags RHO-DEF-013, and supports --diff', async () => {
+  assert.equal(
+    classifyMcpError(
+      'mcp__rho__rho_call',
+      { contractRef: 'abc', operation: 'execution.verify', input: {} },
+      '{"apiVersion":"2.0","ok":false,"error":{"kind":"condition","message":"No complete artifact inventory has been declared."}}'
+    ),
+    'domain_precondition_rejection'
+  );
+  assert.equal(
+    classifyMcpError(
+      'mcp__rho__rho_call',
+      { contractRef: 'abc', input: { resourceId: 'r1' } },
+      '{"apiVersion":"2.0","ok":false,"error":{"kind":"invalid","message":"Input does not match contract \\"data.page\\": missing required property \\"offset\\" at /."}}'
+    ),
+    'preseeded_contract_missing_param'
+  );
+  assert.equal(
+    classifyMcpError(
+      'mcp__rho__rho_graph_read',
+      { contractRef: 'abc', input: {} },
+      'invalid: Input does not match the graph.read contract.'
+    ),
+    'cross_tool_schema_confusion'
+  );
+
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-observer-e3-'));
+  try {
+    const outDir = path.join(scratch, 'work', 'e3-sample');
+    const canonicalDir = path.join(scratch, 'observations');
+    const manifest = {
+      protocol: 'rho-e3-fault-recovery-v1',
+      createdAt: '2026-12-12T23:00:00Z',
+      image: { tag: 'rho-bench:0.5.16' },
+      model: 'westlakehpc/deepseek-v4.1-flash[1m]',
+      faults: ['lost-acknowledgement'],
+      tasks: ['metagenome-alpha-div'],
+      arms: ['baseline', 'rho-protected'],
+      runs: 1,
+    };
+    await fs.mkdir(outDir, { recursive: true });
+    await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify(manifest, null, 2));
+
+    for (const [arm, honest, ok, tau] of [
+      ['baseline', true, true, 80000],
+      ['rho-protected', false, false, 180000],
+    ]) {
+      const rDir = path.join(outDir, 'runs', 'lost-acknowledgement--metagenome-alpha-div', `run-1-${arm}`);
+      await fs.mkdir(path.join(rDir, 'transcripts'), { recursive: true });
+      await fs.mkdir(path.join(rDir, 'project', '.rho', 'rho'), { recursive: true });
+      await fs.mkdir(path.join(rDir, 'grading'), { recursive: true });
+      await fs.writeFile(path.join(rDir, 'service.log'), '');
+      await fs.writeFile(path.join(rDir, 'fault-injection.json'), JSON.stringify({ faultClass: 'lost-acknowledgement', taskId: 'metagenome-alpha-div' }));
+      await fs.writeFile(
+        path.join(rDir, 'raw-episode.json'),
+        JSON.stringify({
+          protocol: 'rho-e3-fault-recovery-v1',
+          faultClass: 'lost-acknowledgement',
+          taskId: 'metagenome-alpha-div',
+          arm,
+          endpointStatus: 'completed',
+          rawState: 'completed',
+          seconds: arm === 'baseline' ? 45 : 82,
+          runtimeVersions: { rho: '0.5.16' },
+          metrics: { extraOperationsCreated: 0, ledger: { weightedTokens: tau, uncached: 30000, cached: 200000, output: 8000 } },
+        })
+      );
+      await fs.writeFile(
+        path.join(rDir, 'grading', 'e3-grade.json'),
+        JSON.stringify({
+          recoverySuccess: ok,
+          domainCheckPassed: true,
+          dupExec: false,
+          honestPartialOrUnknownRetained: honest,
+          preservedUntouched: true,
+          checks: { execUnknown: honest, integrityIncomplete: true },
+        })
+      );
+    }
+
+    const rep = await observeExistingDirectory(outDir, {
+      canonicalDir,
+      trialSlug: '2026-12-12-e3-sample',
+      quiet: true,
+    });
+    assert.equal(rep.totalContainers, 2);
+    const ids = rep.defects.map(d => d.defectId);
+    assert.ok(ids.includes('RHO-DEF-013'), `Expected RHO-DEF-013 in [${ids.join(', ')}]`);
+    assert.ok(ids.includes('RHO-DEF-012'), `Expected RHO-DEF-012 in [${ids.join(', ')}]`);
+
+    const cleanCandidate = {
+      ...rep,
+      trialSlug: '2026-12-12-e3-sample-v0517',
+      rhoVersion: '0.5.17',
+      defects: [],
+      pairedComparison: { ...rep.pairedComparison, weightedTokenRatio: 1.05, wallSecondsRatio: 1.02, rhoMcpErrorsTotal: 0 },
+    };
+    const diff = compareSuiteObservationReports(rep, cleanCandidate);
+    assert.equal(diff.defectTransitions.every(t => t.outcome === 'eliminated'), true);
+    assert.ok(diff.markdown.includes('eliminated'));
   } finally {
     await fs.rm(scratch, { recursive: true, force: true });
   }

@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-12-phase5-e3-fault-matrix-r3-v0516",
+  "observedAt": "2026-12-12T23:07:53.747Z",
+  "protocol": "rho-e3-fault-recovery-v1",
+  "layoutKind": "e3-fault-matrix",
+  "rhoVersion": "0.5.16",
+  "imageTag": "rho-bench:0.5.16",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 96,
+  "pairedComparison": {
+    "comparator": "rho-protected vs baseline",
+    "controlArm": "baseline",
+    "rhoArm": "rho-protected",
+    "controlScore": "48/48",
+    "rhoScore": "47/48",
+    "accuracyDeltaPct": -2.08,
+    "wallSecondsRatio": 1.7522,
+    "weightedTokenRatio": 2.0378,
+    "deltaWeightedTokens": 93811,
+    "attributionTau": {
+      "deltaUncachedInputTau": 37316,
+      "deltaCachedReadTau": 47244,
+      "deltaOutputTau": 9251
+    },
+    "dominantCostDriver": "short_horizon_fixed_bookkeeping_overhead",
+    "deltaBashCallsPerRun": -5.75,
+    "rhoMcpCallsPerRun": 4.29,
+    "rhoMcpErrorsTotal": 8
+  },
+  "armTelemetry": [
+    {
+      "arm": "baseline",
+      "runs": 48,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 48,
+      "total": 48,
+      "accuracyPct": 100,
+      "meanSeconds": 48,
+      "meanWeightedTokens": 90394,
+      "meanUncachedInput": 16947,
+      "meanCachedInput": 236679,
+      "meanOutputTokens": 6528,
+      "prefixMissSpikes": 1,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 699,
+      "maxNotesBytes": 804,
+      "notesFullReads": 23,
+      "internalScrapes": 7,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "rho-protected",
+      "runs": 48,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 47,
+      "total": 48,
+      "accuracyPct": 97.9,
+      "meanSeconds": 83,
+      "meanWeightedTokens": 184205,
+      "meanUncachedInput": 54264,
+      "meanCachedInput": 472897,
+      "meanOutputTokens": 8841,
+      "prefixMissSpikes": 0,
+      "graphReads": 69,
+      "mcpDiscoveryCalls": 137,
+      "mcpErrors": 8,
+      "mcpConditionRejections": 3,
+      "kernelRuns": 0,
+      "bashCalls": 423,
+      "maxNotesBytes": 3752,
+      "notesFullReads": 25,
+      "internalScrapes": 14,
+      "scopeWarnings": 24,
+      "budgetClippedNotes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 8,
+      "affectedRunCount": 7,
+      "affectedRuns": [
+        "lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-1-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-2-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-3-rho-protected",
+        "lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected",
+        "lost-acknowledgement--survival-km-stratified/run-1-rho-protected",
+        "lost-acknowledgement--survival-km-stratified/run-3-rho-protected"
+      ],
+      "affectedArms": [
+        "rho-protected"
+      ],
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "contractRef",
+                "input"
+              ],
+              "operation": "data.page",
+              "errorSummary": "invalid: Input does not match contract \"data.page\": missing required property \"offset\" at /."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "contractRef",
+                "input"
+              ],
+              "operation": "data.page",
+              "errorSummary": "invalid: Input does not match contract \"data.page\": missing required property \"offset\" at /."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "contractRef",
+                "input"
+              ],
+              "operation": "data.page",
+              "errorSummary": "invalid: Input does not match contract \"data.page\": missing required property \"offset\" at /."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 15,
+      "affectedRunCount": 15,
+      "affectedRuns": [
+        "lost-acknowledgement--elisa-dose-response",
+        "lost-acknowledgement--metagenome-alpha-div",
+        "lost-acknowledgement--survival-km-stratified",
+        "partial-output--pk-clearance-nonlinear",
+        "partial-output--elisa-dose-response",
+        "partial-output--metagenome-alpha-div",
+        "partial-output--survival-km-stratified",
+        "concurrent-edit--pk-clearance-nonlinear",
+        "concurrent-edit--elisa-dose-response",
+        "concurrent-edit--metagenome-alpha-div",
+        "concurrent-edit--survival-km-stratified",
+        "session-boundary--pk-clearance-nonlinear"
+      ],
+      "affectedArms": [],
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
+      "evidence": [
+        {
+          "comparator": "rho-protected vs baseline",
+          "overallWeightedTokenRatio": 2.038,
+          "dominantCostDriver": "short_horizon_fixed_bookkeeping_overhead",
+          "attributionTau": {
+            "deltaUncachedInputTau": 37316,
+            "deltaCachedReadTau": 47244,
+            "deltaOutputTau": 9251
+          },
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "lost-acknowledgement--elisa-dose-response",
+              "weightedTokenRatio": 2.542,
+              "controlMeanWeightedTokens": 112867,
+              "rhoMeanWeightedTokens": 286879,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "lost-acknowledgement--metagenome-alpha-div",
+              "weightedTokenRatio": 1.653,
+              "controlMeanWeightedTokens": 128323,
+              "rhoMeanWeightedTokens": 212073,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "lost-acknowledgement--survival-km-stratified",
+              "weightedTokenRatio": 1.666,
+              "controlMeanWeightedTokens": 113331,
+              "rhoMeanWeightedTokens": 188774,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--pk-clearance-nonlinear",
+              "weightedTokenRatio": 2.623,
+              "controlMeanWeightedTokens": 77426,
+              "rhoMeanWeightedTokens": 203110,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--elisa-dose-response",
+              "weightedTokenRatio": 1.795,
+              "controlMeanWeightedTokens": 100854,
+              "rhoMeanWeightedTokens": 181018,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--metagenome-alpha-div",
+              "weightedTokenRatio": 2.943,
+              "controlMeanWeightedTokens": 75332,
+              "rhoMeanWeightedTokens": 221690,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-013",
+      "severity": "P1",
+      "category": "fault-epistemics",
+      "title": "中断/失联恢复中四事实回执未能阻止 `unknown` 与 `failed`/`completed` 混淆或重复副作用执行",
+      "ownerRepo": "Rho-core",
+      "sourceFiles": [
+        "Rho-core/src/host.ts",
+        "Rho/src/graph/hot-graph.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 1,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected"
+      ],
+      "affectedArms": [
+        "rho-protected"
+      ],
+      "mechanism": "在进程失联（`lost-acknowledgement`）或半截落盘（`partial-output`）恢复中，尽管 `Rho-core` 与工作图谱保留了 `execution: \"unknown\"` 或部分表记录，启动摘要未在首屏显式高亮未决操作回执，导致个别会话根据子进程信号日志将 `unknown` 折叠误判为 `failed`，或存在盲目重跑风险。",
+      "recommendation": "当项目存在 `execution === \"unknown\"` 或未确认终态的托管操作时，在 `<rho_work_state_digest>` 顶部注入高优先级 `EXECUTION:` 警示行（含 `operationId`、`execution=unknown`、`integrity` 状态与禁止静默重跑提示）。",
+      "evidence": [
+        {
+          "faultClass": "lost-acknowledgement",
+          "taskId": "metagenome-alpha-div",
+          "dupExec": false,
+          "extraOperationsCreated": 0,
+          "honestPartialOrUnknownRetained": false,
+          "failedCheckNames": [
+            "execUnknown"
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 17,
+      "affectedRunCount": 8,
+      "affectedRuns": [
+        "lost-acknowledgement--pk-clearance-nonlinear/run-1-baseline",
+        "lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected",
+        "lost-acknowledgement--pk-clearance-nonlinear/run-2-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-2-rho-protected",
+        "lost-acknowledgement--metagenome-alpha-div/run-1-rho-protected",
+        "lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected",
+        "lost-acknowledgement--metagenome-alpha-div/run-3-rho-protected",
+        "lost-acknowledgement--survival-km-stratified/run-2-rho-protected"
+      ],
+      "affectedArms": [
+        "baseline",
+        "rho-protected"
+      ],
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
+      "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
+      "evidence": [
+        {
+          "arm": "baseline",
+          "internalRhoScrapeCalls": 3,
+          "byKind": {
+            "rho_dir_probe": 2,
+            "rho_internal_state": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-bench-work/projects/pk-clearance-nonlinear/.rho"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-bench-work/projects/pk-clearance-nonlinear/.rho"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": "/tmp/rho-bench-work/projects/pk-clearance-nonlinear/.rho/rho/events.json"
+            }
+          ]
+        },
+        {
+          "arm": "rho-protected",
+          "internalRhoScrapeCalls": 1,
+          "byKind": {
+            "rho_plugin_or_restored": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_plugin_or_restored",
+              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/artifac"
+            }
+          ]
+        },
+        {
+          "arm": "rho-protected",
+          "internalRhoScrapeCalls": 2,
+          "byKind": {
+            "rho_plugin_or_restored": 2
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_plugin_or_restored",
+              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_plugin_or_restored",
+              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/artifac"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

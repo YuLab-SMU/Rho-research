@@ -618,7 +618,9 @@ async function main() {
     if (observer) {
       await observer.observeRun({
         runDir: res.runOutDir,
-        suiteId: `${job.faultClass}--${job.taskId}`,
+        suiteId: job.faultClass,
+        cellId: res.cellId,
+        scenarioKind: job.faultClass,
         arm: job.arm,
         block: job.block,
         runKey: `${res.cellId}/${res.runId}`,

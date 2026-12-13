@@ -8,32 +8,38 @@
 
 ## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)
 
-| Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached In | Prefix Spikes | `graph_read` | MCP `index/resolve/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
+| Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `text-only` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 159,915 | 49,605 / 343,264 | 0 | 40 | 0 (**0**) | 0 / 296 | 4.8 KB (3) | 23 |
-| `version-bound` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 175,215 | 55,018 / 390,393 | 8 | 35 | 41 (**7**) | 0 / 322 | 4.4 KB (2) | 30 |
+| `text-only` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 159,915 | 49,605 / 343,264 / 10,414 | 0 | 23 | 0 (**0**) | 0 / 239 | 4.8 KB (2) | 15 |
+| `version-bound` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 175,215 | 55,018 / 390,393 / 10,530 | 8 | 21 | 39 (**5**) | 0 / 235 | 4.4 KB (1) | 17 |
+
+### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution
+
+| Comparator | Score Delta | Wall Ratio | Weighted τ Ratio | Net Δτ / Run | `Δτ_uncached` (`1.0×`) | `Δτ_cached` (`0.2×`) | `Δτ_output` (`4.0×`) | ΔBash / Run | Dominant Cost / Savings Driver |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `version-bound vs text-only` | +0% (`15/18` vs `15/18`) | **1.000×** | **1.096×** | +15,300 | +5,413 | +9,426 | +461 | -0.22 | `multi_turn_cached_context_growth` |
 
 ## 2. Rho-Side Defects & Frictions Detected in This Trial
 
-### [P0] `RHO-DEF-001` — 渐进式 MCP 四步发现摩擦与参数/单复数 Schema 陷阱（便签与扩展操作）
+### [P0] `RHO-DEF-001` — 渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）
 
 - **状态**: `open` · **归属仓库**: `Rho-plugins` · **源码位置**: `Rho-plugins/plugins/agent/src/mcp-entry.ts`, `Rho-plugins/plugins/agent/src/layered.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
-- **触发频次**: `7` 次事件（涉及 `5` 个运行单元：`cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`, `scrna-pseudobulk-deg--noop/run-3-version-bound`）
-- **根因机制**: `rho_index` 仅接受 `search` 而拒收 `query`（与 `rho_graph_read` 不一致）；Owner 使用复数 `annotations` 而方法名使用单数 `annotation.*`；`rho_index` 摘要引用被误传给 `rho_call`；唯一 `contractRef` 仍强制重复传 `operation`，导致高频协作原语出现多轮试错。
-- **取证摘要**: `{"errorsByKind":{"missing_operation_field":1},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_call","kind":"missing_operation_field","inputKeys":["contractRef","input"],"errorSummary":"invalid: Use the selected discovery, call or result-page schema."}]}`
-- **修复建议**: 为 `rho_index` 兼容 `query -> search` 别名；在 `rho_resolve`/`rho_call` 提供单复数纠错提示并支持由已缓存 `contractRef` 自动推导 `operation`；为高频交接便签提供直达或预种子化入口。
+- **触发频次**: `5` 次事件（涉及 `5` 个运行单元：`cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`, `scrna-pseudobulk-deg--noop/run-3-version-bound`）
+- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。
+- **取证摘要**: `{"errorsByKind":{"missing_operation_field":1},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_call","kind":"missing_operation_field","inputKeys":["contractRef","input"],"operation":"SKILL.md","errorSummary":"invalid: Use the selected discovery, call or result-page schema."}]}`
+- **修复建议**: 保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。
 
-### [P0] `RHO-DEF-002` — `<rho_work_state_digest>` 对交接便签硬截断 72 字符且丢失相对路径与绑定版本
+### [P0] `RHO-DEF-002` — `<rho_work_state_digest>` 对交接便签过早硬截断或丢失相对路径与绑定版本
 
 - **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`
-- **触发频次**: `36` 次事件（涉及 `18` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--alpha/run-2-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-1-version-bound`, `cytokine-longitudinal-il6--beta/run-2-version-bound`, `cytokine-longitudinal-il6--beta/run-3-version-bound`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `cytokine-longitudinal-il6--defer/run-3-version-bound`, `scrna-pseudobulk-deg--alpha/run-1-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`）
-- **根因机制**: `formatDigest` 对 `OPEN NOTES` 固定使用 `clipText(anchorSummary, 40)` 与 `clipText(preview, 72)`，即便摘要总长度远低于 350-token 预算也会截断核心决定语句，且锚点仅保留文件名而丢失目录与 `resourceId@version`。
-- **取证摘要**: `{"samples":[{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"snap_02.csv rows:primary_il6_m6_vs_m0","previewChars":72,"isClipped":true,"lacksRelativeDir":true,"lacksVersionBinding":true,"digestBytes":467},{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"snap_02.csv rows:primary_il6_m6_vs_m0","previewChars":`
-- **修复建议**: 在便签锚点中输出项目相对路径与短版本摘要（`path@ver`）；当待办便签数较少且剩余 Token 预算充裕时动态放宽预览长度至 240–320 字符。
+- **触发频次**: `18` 次事件（涉及 `18` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--alpha/run-2-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-1-version-bound`, `cytokine-longitudinal-il6--beta/run-2-version-bound`, `cytokine-longitudinal-il6--beta/run-3-version-bound`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `cytokine-longitudinal-il6--defer/run-3-version-bound`, `scrna-pseudobulk-deg--alpha/run-1-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`）
+- **根因机制**: `formatDigest` 若对 `OPEN NOTES` 使用过短固定上限（如 72 字符）或仅保留裸文件名，会在摘要远未达 350-token 预算时腰斩核心交接决定句并丢失目录与 `resourceId@version`（注：完整保留路径与版本且预览 >=240 字符后触及 350-token 预算上限的正常裁剪单独记入 `budgetClippedNotes`，不计入本缺陷）。
+- **取证摘要**: `{"samples":[{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"snap_02.csv rows:primary_il6_m6_vs_m0","previewChars":72,"isClipped":true,"isPrematureClip":true,"lacksRelativeDir":true,"lacksVersionBinding":true,"digestBytes":467}]}`
+- **修复建议**: 在便签锚点中保留完整相对路径与 `res=<id>@<ver>`，并在 350-token 预算内按待办便签条数自适应放宽预览上限（单条最高 600–800 字符），尾部引导 `rho_graph_read({ nodeId: "note:<id>" })` 冷读全文。
 
 ### [P1] `RHO-DEF-005` — 空载/部分启用会话无条件挂载延迟工具与插件 Skills，诱发中途 `ToolSearch` 击穿前缀缓存
 
-- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/server.ts`
+- **状态**: `verified-fixed` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/server.ts`
 - **触发频次**: `8` 次事件（涉及 `5` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`, `scrna-pseudobulk-deg--noop/run-2-version-bound`）
 - **根因机制**: 即使会话未启用协作工作流或无需 Studio UI 操作，宿主仍挂载完整延迟 MCP 工具集与多项插件 Skills，既抬高首轮未缓存输入前缀，又诱导中途调用 `ToolSearch` 变更工具定义触发 `PrefixMissSpikes`。
 - **取证摘要**: `{"midRunToolSearchCalls":1,"prefixMissSpikes":1}`
@@ -43,19 +49,19 @@
 
 - **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/project-notes.ts`, `Rho/src/server.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
 - **触发频次**: `2` 次事件（涉及 `2` 个运行单元：`cytokine-longitudinal-il6--defer`, `scrna-pseudobulk-deg--alpha`）
-- **根因机制**: 综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。
-- **取证摘要**: `{"comparator":"version-bound vs text-only","overallWeightedTokenRatio":1.096,"controlTimeouts":0,"rhoTimeouts":0,"regressedSubgroups":[{"group":"cytokine-longitudinal-il6--defer","weightedTokenRatio":1.553,"controlMeanWeightedTokens":156285,"rhoMeanWeightedTokens":242737,"controlTimeouts":0,"rhoTimeouts":0},{"group":"scrna-pseudobulk-deg--alpha","weightedTok`
-- **修复建议**: 结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。
+- **根因机制**: 反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。
+- **取证摘要**: `{"comparator":"version-bound vs text-only","overallWeightedTokenRatio":1.096,"dominantCostDriver":"multi_turn_cached_context_growth","attributionTau":{"deltaUncachedInputTau":5413,"deltaCachedReadTau":9426,"deltaOutputTau":461},"controlTimeouts":0,"rhoTimeouts":0,"regressedSubgroups":[{"group":"cytokine-longitudinal-il6--defer","weightedTokenRatio":1.553,"controlMeanWeightedTokens":156285,"rhoMean`
+- **修复建议**: 依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。
 
-### [P2] `RHO-DEF-008` — Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL
+### [P2] `RHO-DEF-008` — Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL
 
-- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`
-- **触发频次**: `53` 次事件（涉及 `20` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--alpha/run-2-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-text-only`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-1-text-only`, `cytokine-longitudinal-il6--beta/run-1-version-bound`, `cytokine-longitudinal-il6--beta/run-2-text-only`, `cytokine-longitudinal-il6--beta/run-3-version-bound`, `cytokine-longitudinal-il6--defer/run-1-text-only`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-text-only`, `cytokine-longitudinal-il6--defer/run-2-version-bound`）
-- **根因机制**: 当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
-- **取证摘要**: `{"internalRhoScrapeCalls":2,"samples":[{"file":"turn-part-1.jsonl","tool":"Bash","target":"./.rho"},{"file":"turn-part-1.jsonl","tool":"Bash","target":"./.rho"}]}`
-- **修复建议**: 在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode="node")` 增加可控输出分页或完整步骤摘要检索。
+- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`, `Rho/src/server.ts`
+- **触发频次**: `32` 次事件（涉及 `17` 个运行单元：`cytokine-longitudinal-il6--alpha/run-2-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-text-only`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-1-text-only`, `cytokine-longitudinal-il6--beta/run-1-version-bound`, `cytokine-longitudinal-il6--beta/run-2-text-only`, `cytokine-longitudinal-il6--beta/run-3-version-bound`, `cytokine-longitudinal-il6--defer/run-1-text-only`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-text-only`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `cytokine-longitudinal-il6--defer/run-3-text-only`）
+- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
+- **取证摘要**: `{"arm":"version-bound","internalRhoScrapeCalls":1,"byKind":{"rho_plugin_or_restored":1},"samples":[{"file":"turn-part-1.jsonl","tool":"Bash","kind":"rho_plugin_or_restored","target":".rho/plugins/annotations/state.json"}]}`
+- **修复建议**: 在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。
 
 ## 4. Evidence Guardrails
 
-- **只读旁路取证**：本报告由宿主机 Observer Agent 在容器退出后只读生成，未对任何运行中容器施加提示、编辑或重试。
+- **只读旁路取证（事件精确去重）**：本报告由宿主机 Observer Agent 在容器退出后只读生成，已跳过 `api-request-blob` 历史快照并按 `tool_use_id` 与摘要哈希精确去重，未对任何运行中容器施加提示、编辑或重试。
 - **零敏感信息与零 Canary 泄露**：已自动剥离凭证、私网网关、宿主机绝对家目录，且不包含任何外部基准题干或金标文本。

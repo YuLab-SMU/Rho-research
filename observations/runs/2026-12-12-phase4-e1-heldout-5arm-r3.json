@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "trialSlug": "2026-12-12-phase4-e1-heldout-5arm-r3",
   "observedAt": "2026-12-12T15:56:30.877Z",
   "protocol": "rho-story-loop-container-v1",
@@ -8,6 +8,26 @@
   "imageTag": "rho-bench:0.5.15",
   "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
   "totalContainers": 75,
+  "pairedComparison": {
+    "comparator": "rho-b3 vs bare-cli",
+    "controlArm": "bare-cli",
+    "rhoArm": "rho-b3",
+    "controlScore": "81/123",
+    "rhoScore": "81/123",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 1.0427,
+    "weightedTokenRatio": 1.2078,
+    "deltaWeightedTokens": 183385,
+    "attributionTau": {
+      "deltaUncachedInputTau": 56043,
+      "deltaCachedReadTau": 119627,
+      "deltaOutputTau": 7715
+    },
+    "dominantCostDriver": "multi_turn_cached_context_growth",
+    "deltaBashCallsPerRun": -3.07,
+    "rhoMcpCallsPerRun": 3.53,
+    "rhoMcpErrorsTotal": 0
+  },
   "armTelemetry": [
     {
       "arm": "bare-cli",
@@ -26,15 +46,19 @@
       "meanWeightedTokens": 882598,
       "meanUncachedInput": 159973,
       "meanCachedInput": 2258641,
+      "meanOutputTokens": 67724,
       "prefixMissSpikes": 0,
       "graphReads": 0,
       "mcpDiscoveryCalls": 0,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
-      "bashCalls": 1210,
+      "bashCalls": 912,
       "maxNotesBytes": 0,
       "notesFullReads": 0,
-      "internalScrapes": 65
+      "internalScrapes": 22,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "rho-b0",
@@ -53,15 +77,19 @@
       "meanWeightedTokens": 947642,
       "meanUncachedInput": 179972,
       "meanCachedInput": 2468727,
+      "meanOutputTokens": 68481,
       "prefixMissSpikes": 2,
       "graphReads": 0,
       "mcpDiscoveryCalls": 4,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
-      "bashCalls": 1104,
+      "bashCalls": 961,
       "maxNotesBytes": 0,
       "notesFullReads": 0,
-      "internalScrapes": 230
+      "internalScrapes": 172,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "rho-b1",
@@ -80,15 +108,19 @@
       "meanWeightedTokens": 961657,
       "meanUncachedInput": 177929,
       "meanCachedInput": 2547311,
+      "meanOutputTokens": 68567,
       "prefixMissSpikes": 2,
       "graphReads": 0,
       "mcpDiscoveryCalls": 18,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 14,
-      "bashCalls": 1031,
+      "bashCalls": 918,
       "maxNotesBytes": 23304,
-      "notesFullReads": 36,
-      "internalScrapes": 142
+      "notesFullReads": 20,
+      "internalScrapes": 106,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "rho-b2",
@@ -107,15 +139,19 @@
       "meanWeightedTokens": 997257,
       "meanUncachedInput": 208978,
       "meanCachedInput": 2603110,
+      "meanOutputTokens": 66914,
       "prefixMissSpikes": 13,
-      "graphReads": 43,
+      "graphReads": 33,
       "mcpDiscoveryCalls": 3,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 1,
-      "bashCalls": 1037,
+      "bashCalls": 918,
       "maxNotesBytes": 21653,
-      "notesFullReads": 41,
-      "internalScrapes": 123
+      "notesFullReads": 21,
+      "internalScrapes": 92,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "rho-b3",
@@ -134,15 +170,19 @@
       "meanWeightedTokens": 1065983,
       "meanUncachedInput": 216016,
       "meanCachedInput": 2856777,
+      "meanOutputTokens": 69653,
       "prefixMissSpikes": 14,
-      "graphReads": 39,
+      "graphReads": 32,
       "mcpDiscoveryCalls": 21,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 19,
-      "bashCalls": 998,
+      "bashCalls": 866,
       "maxNotesBytes": 24083,
-      "notesFullReads": 44,
-      "internalScrapes": 97
+      "notesFullReads": 23,
+      "internalScrapes": 70,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     }
   ],
   "defects": [
@@ -154,12 +194,13 @@
       "ownerRepo": "Rho",
       "sourceFiles": [
         "Rho/src/conversations.ts",
-        "Rho/src/graph/service.ts"
+        "Rho/src/graph/service.ts",
+        "Rho/src/project-ignore.ts"
       ],
-      "lifecycleStatus": "open",
-      "fixedInVersion": null,
-      "targetVersion": "0.5.16",
-      "occurrences": 9,
+      "lifecycleStatus": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "targetVersion": null,
+      "occurrences": 5,
       "affectedRunCount": 1,
       "affectedRuns": [
         "chip-exome-story-loop/run-1-rho-b3"
@@ -172,7 +213,7 @@
       "evidence": [
         {
           "turnFilesNoiseCount": 1,
-          "digestNoiseCount": 8,
+          "digestNoiseCount": 4,
           "samples": [
             "__pycache__/stage1_analysis.cpython-311.pyc"
           ]
@@ -189,10 +230,10 @@
         "Rho/src/project-notes.ts",
         "Rho/src/graph/hot-graph.ts"
       ],
-      "lifecycleStatus": "open",
-      "fixedInVersion": null,
-      "targetVersion": "0.5.16",
-      "occurrences": 88,
+      "lifecycleStatus": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "targetVersion": null,
+      "occurrences": 47,
       "affectedRunCount": 9,
       "affectedRuns": [
         "chip-exome-story-loop/run-1-rho-b1",
@@ -217,25 +258,25 @@
           "notesBytes": 22719,
           "notesLines": 251,
           "notesSections": 6,
-          "notesFullReadCalls": 8,
+          "notesFullReadCalls": 4,
           "notesPostDigestFullReads": 0,
-          "notesReadTotalChars": 94942
+          "notesReadTotalChars": 49905
         },
         {
           "notesBytes": 18603,
           "notesLines": 245,
           "notesSections": 6,
-          "notesFullReadCalls": 10,
+          "notesFullReadCalls": 5,
           "notesPostDigestFullReads": 0,
-          "notesReadTotalChars": 89540
+          "notesReadTotalChars": 44970
         },
         {
           "notesBytes": 17549,
           "notesLines": 195,
           "notesSections": 6,
-          "notesFullReadCalls": 13,
-          "notesPostDigestFullReads": 12,
-          "notesReadTotalChars": 118978
+          "notesFullReadCalls": 7,
+          "notesPostDigestFullReads": 6,
+          "notesReadTotalChars": 59830
         }
       ]
     },
@@ -248,9 +289,9 @@
       "sourceFiles": [
         "Rho/src/server.ts"
       ],
-      "lifecycleStatus": "open",
-      "fixedInVersion": null,
-      "targetVersion": "0.5.16",
+      "lifecycleStatus": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "targetVersion": null,
       "occurrences": 46,
       "affectedRunCount": 29,
       "affectedRuns": [
@@ -285,11 +326,11 @@
           "b0PrefixMissSpikes": 2
         },
         {
-          "midRunToolSearchCalls": 5,
+          "midRunToolSearchCalls": 3,
           "prefixMissSpikes": 1
         },
         {
-          "midRunToolSearchCalls": 7,
+          "midRunToolSearchCalls": 5,
           "prefixMissSpikes": 5
         }
       ]
@@ -307,7 +348,7 @@
       ],
       "lifecycleStatus": "open",
       "fixedInVersion": null,
-      "targetVersion": "0.5.16",
+      "targetVersion": "0.5.17",
       "occurrences": 2,
       "affectedRunCount": 2,
       "affectedRuns": [
@@ -315,12 +356,18 @@
         "silent-trap-bix-19"
       ],
       "affectedArms": [],
-      "mechanism": "综合反映多步笔记体积增长、MCP 多跳发现轮次、启动摘要重复读取与慢速冷启动脚本叠加后的端到端成本/时延差距。",
-      "recommendation": "结合单次报告中的缓存输入增量、MCP 试错轮次与重读计数拆解主要贡献项，将配对加权 Token 比压回非劣效/优效门禁内。",
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
       "evidence": [
         {
           "comparator": "rho-b3 vs bare-cli",
           "overallWeightedTokenRatio": 1.208,
+          "dominantCostDriver": "multi_turn_cached_context_growth",
+          "attributionTau": {
+            "deltaUncachedInputTau": 56043,
+            "deltaCachedReadTau": 119627,
+            "deltaOutputTau": 7715
+          },
           "controlTimeouts": 7,
           "rhoTimeouts": 7,
           "regressedSubgroups": [
@@ -354,9 +401,9 @@
         "Rho/src/graph/notes-ledger.ts",
         "Rho/src/project-notes.ts"
       ],
-      "lifecycleStatus": "open",
-      "fixedInVersion": null,
-      "targetVersion": "0.5.16",
+      "lifecycleStatus": "verified-fixed",
+      "fixedInVersion": "0.5.16",
+      "targetVersion": null,
       "occurrences": 4,
       "affectedRunCount": 1,
       "affectedRuns": [
@@ -364,7 +411,7 @@
       ],
       "affectedArms": [],
       "mechanism": "账本 `stale` 仅度量文件 SHA-256 字节新鲜度；当后续阶段新增样本分层/家系元数据表时，早期汇总表字节未变（`stale: false`）但人群分母已不适用，Agent 过快信任旧汇总而跳过分母核验导致失分。",
-      "recommendation": "在 `notesInstructions` 中要求记录中间产物的样本分母 `N` 与过滤条件；工作图谱检测到晚于某结论入场的新数据表时，在 `support`/`digest` 中提示核验适用域。",
+      "recommendation": "在 `notesInstructions` 中要求记录中间产物的样本分母 `N` 与过滤条件；工作图谱检测到晚于某结论入场的新数据表时，在 `support`/`digest` 中输出 `SCOPE:` 警示。",
       "evidence": [
         {
           "suiteId": "chip-exome-story-loop",
@@ -383,7 +430,7 @@
       "defectId": "RHO-DEF-007",
       "severity": "P2",
       "category": "runtime-adoption",
-      "title": "重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表导致超时",
+      "title": "重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表",
       "ownerRepo": "Rho",
       "sourceFiles": [
         "Rho/src/project-notes.ts",
@@ -391,9 +438,9 @@
       ],
       "lifecycleStatus": "open",
       "fixedInVersion": null,
-      "targetVersion": "0.5.16",
-      "occurrences": 1260,
-      "affectedRunCount": 36,
+      "targetVersion": "0.5.17",
+      "occurrences": 1149,
+      "affectedRunCount": 34,
       "affectedRuns": [
         "chip-exome-story-loop/run-1-rho-b0",
         "chip-exome-story-loop/run-1-rho-b1",
@@ -414,28 +461,31 @@
         "rho-b2",
         "rho-b3"
       ],
-      "mechanism": "调用 `Bash` 仅需一步，而首次调用 `kernel.run` 需跨越多步契约解析；面对数十个 `.xlsx`/大表时 Agent 倾向在数十次 `Bash` `python3 -c` 中重复冷加载解析，耗尽单步时间预算。",
-      "recommendation": "降低 `kernel.run` 首跳调用摩擦（或预缓存核心执行契约），并在重 I/O 引导中强调首次解析后驻留内存或落盘二进制紧凑中间表。",
+      "mechanism": "调用 `Bash` 仅需一步，而 `kernel.run` 隐藏在二级 `rho_call` 契约之后；面对数十个 `.xlsx`/大表时 Agent 倾向在多次 `Bash` `python3 -c` 中重复冷加载解析，增加单步计算时延。",
+      "recommendation": "考虑将高频驻留执行提升为一等直达工具或在检测到多 `.xlsx`/大表工作区时在启动摘要内联预种子 `kernel.run` 调用示例，引导落盘紧凑 `.parquet`/`.pkl` 中间表。",
       "evidence": [
         {
           "kernelRunCalls": 0,
-          "bashCalls": 220,
-          "coldComputeBashCalls": 150,
-          "heavyExcelLoopBashCalls": 103,
+          "rhoCallOperations": {},
+          "bashCalls": 193,
+          "coldComputeBashCalls": 140,
+          "heavyExcelLoopBashCalls": 94,
           "timedOutSteps": 2
         },
         {
           "kernelRunCalls": 0,
-          "bashCalls": 178,
-          "coldComputeBashCalls": 132,
-          "heavyExcelLoopBashCalls": 97,
+          "rhoCallOperations": {},
+          "bashCalls": 160,
+          "coldComputeBashCalls": 126,
+          "heavyExcelLoopBashCalls": 93,
           "timedOutSteps": 2
         },
         {
           "kernelRunCalls": 0,
-          "bashCalls": 184,
-          "coldComputeBashCalls": 133,
-          "heavyExcelLoopBashCalls": 74,
+          "rhoCallOperations": {},
+          "bashCalls": 166,
+          "coldComputeBashCalls": 128,
+          "heavyExcelLoopBashCalls": 71,
           "timedOutSteps": 1
         }
       ]
@@ -444,16 +494,17 @@
       "defectId": "RHO-DEF-008",
       "severity": "P2",
       "category": "abstraction-leak",
-      "title": "Agent 绕过 `rho_graph_read` 直接通过 `Bash`/`Read` 抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "title": "Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL",
       "ownerRepo": "Rho",
       "sourceFiles": [
         "Rho/src/graph/hot-graph.ts",
-        "Rho/src/project-notes.ts"
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts"
       ],
       "lifecycleStatus": "open",
       "fixedInVersion": null,
-      "targetVersion": "0.5.16",
-      "occurrences": 592,
+      "targetVersion": "0.5.17",
+      "occurrences": 440,
       "affectedRunCount": 56,
       "affectedRuns": [
         "chip-exome-story-loop/run-1-rho-b0",
@@ -475,96 +526,130 @@
         "rho-b2",
         "rho-b3"
       ],
-      "mechanism": "当 `hot-graph.ts` 节点输出截断（1,200 字符）无法满足数值溯源需求时，Agent 直接编写脚本解析 `.rho/rho/conversations/*.json`、`activity.json` 乃至 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
-      "recommendation": "在系统引导中禁止直接读取 `.rho/` 与 `~/.claude/` 内部文件，同时为 `rho_graph_read(mode=\"node\")` 增加可控输出分页或完整步骤摘要检索。",
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
+      "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
       "evidence": [
         {
-          "internalRhoScrapeCalls": 63,
+          "arm": "rho-b0",
+          "internalRhoScrapeCalls": 44,
+          "byKind": {
+            "rho_dir_probe": 6,
+            "rho_internal_state": 31,
+            "claude_host_transcript": 5,
+            "rho_plugin_or_restored": 2
+          },
           "samples": [
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_dir_probe",
               "target": ".rho"
             },
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
-              "target": ".rho/README.md;"
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/events.json"
             },
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
-              "target": ".rho/README.md;"
-            },
-            {
-              "file": "step-1-part-1.jsonl",
-              "tool": "Bash",
+              "kind": "rho_internal_state",
               "target": ".rho/rho/conversations/c-d270ab1cda7ab2c8.json"
             },
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_internal_state",
               "target": ".rho/rho/conversations/c-d270ab1cda7ab2c8.json"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/index.json"
             }
           ]
         },
         {
-          "internalRhoScrapeCalls": 32,
+          "arm": "rho-b1",
+          "internalRhoScrapeCalls": 20,
+          "byKind": {
+            "rho_dir_probe": 6,
+            "rho_internal_state": 10,
+            "rho_plugin_or_restored": 1,
+            "claude_host_transcript": 3
+          },
           "samples": [
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_dir_probe",
               "target": ".rho"
             },
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/index.json"
+            },
+            {
+              "file": "step-2-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
               "target": ".rho"
             },
             {
-              "file": "step-1-part-1.jsonl",
+              "file": "step-2-part-1.jsonl",
               "tool": "Bash",
-              "target": "\\.rho"
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/c-c2070aad5af53029.json"
             },
             {
               "file": "step-2-part-1.jsonl",
               "tool": "Bash",
-              "target": "/tmp/rho-story-work/home/.claude/projects/-tmp-rho-story-work-projects-chip-exome-trio-coh"
-            },
-            {
-              "file": "step-2-part-1.jsonl",
-              "tool": "Bash",
-              "target": "/tmp/rho-story-work/home/.claude/projects/-tmp-rho-story-work-projects-chip-exome-trio-coh"
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/c-c2070aad5af53029.json"
             }
           ]
         },
         {
-          "internalRhoScrapeCalls": 21,
+          "arm": "rho-b2",
+          "internalRhoScrapeCalls": 15,
+          "byKind": {
+            "rho_dir_probe": 4,
+            "rho_internal_state": 11
+          },
           "samples": [
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_dir_probe",
               "target": "/tmp/rho-story-work/projects/chip-exome-trio-cohort/.rho"
             },
             {
               "file": "step-1-part-1.jsonl",
               "tool": "Bash",
-              "target": "/tmp/rho-story-work/projects/chip-exome-trio-cohort/.rho"
-            },
-            {
-              "file": "step-1-part-1.jsonl",
-              "tool": "Bash",
+              "kind": "rho_internal_state",
               "target": ".rho/rho/conversations"
             },
             {
-              "file": "step-2-part-1.jsonl",
+              "file": "step-3-part-1.jsonl",
               "tool": "Bash",
+              "kind": "rho_dir_probe",
               "target": ".rho"
             },
             {
-              "file": "step-2-part-1.jsonl",
+              "file": "step-3-part-1.jsonl",
               "tool": "Bash",
-              "target": ".rho"
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/claims-ledger.json"
+            },
+            {
+              "file": "step-3-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_internal_state",
+              "target": ".rho/rho/conversations/"
             }
           ]
         }

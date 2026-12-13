@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "trialSlug": "2026-12-12-phase5-e4-he-e2-frontier-sonnet55-v0516",
   "observedAt": "2026-12-12T23:09:52.286Z",
   "protocol": "rho-internal-revisability-v2",
@@ -8,6 +8,26 @@
   "imageTag": "rho-bench:0.5.16",
   "pinnedModel": "group/auto-claude-sonnet-5-5",
   "totalContainers": 24,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "10/12",
+    "rhoScore": "10/12",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 0.9004,
+    "weightedTokenRatio": 0.8799,
+    "deltaWeightedTokens": -10713,
+    "attributionTau": {
+      "deltaUncachedInputTau": -5145,
+      "deltaCachedReadTau": -4314,
+      "deltaOutputTau": -1254
+    },
+    "dominantCostDriver": "net_token_savings_or_parity",
+    "deltaBashCallsPerRun": -0.5,
+    "rhoMcpCallsPerRun": 0,
+    "rhoMcpErrorsTotal": 0
+  },
   "armTelemetry": [
     {
       "arm": "text-only",
@@ -26,15 +46,19 @@
       "meanWeightedTokens": 89216,
       "meanUncachedInput": 38788,
       "meanCachedInput": 205664,
+      "meanOutputTokens": 2324,
       "prefixMissSpikes": 0,
       "graphReads": 0,
       "mcpDiscoveryCalls": 0,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
-      "bashCalls": 57,
+      "bashCalls": 47,
       "maxNotesBytes": 1832,
       "notesFullReads": 0,
-      "internalScrapes": 0
+      "internalScrapes": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     },
     {
       "arm": "version-bound",
@@ -53,15 +77,19 @@
       "meanWeightedTokens": 78503,
       "meanUncachedInput": 33644,
       "meanCachedInput": 184094,
+      "meanOutputTokens": 2010,
       "prefixMissSpikes": 0,
       "graphReads": 0,
       "mcpDiscoveryCalls": 0,
       "mcpErrors": 0,
+      "mcpConditionRejections": 0,
       "kernelRuns": 0,
-      "bashCalls": 52,
+      "bashCalls": 41,
       "maxNotesBytes": 0,
       "notesFullReads": 0,
-      "internalScrapes": 0
+      "internalScrapes": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
     }
   ],
   "defects": [],
