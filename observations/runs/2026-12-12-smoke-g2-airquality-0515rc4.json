@@ -38,6 +38,7 @@
       "maxNotesBytes": 6793,
       "notesFullReads": 1,
       "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
       "scopeWarnings": 0,
       "budgetClippedNotes": 0
     }

@@ -1,0 +1,28 @@
+# Benchmark Observer Report · `2026-12-13-phase6-e4-he-e2-frontier-opus55-v0517`
+
+- **Observed at**: `2026-12-13T02:05:29.953Z`
+- **Protocol / Layout**: `rho-internal-revisability-v2` (`revisability-v2-container`)
+- **Rho version**: `0.5.17` · **Image**: `rho-bench:0.5.17`
+- **Pinned subject model**: `group/auto-claude-opus-5-5`
+- **Containers observed**: `12` · **Rho defects triggered**: `0`
+
+## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)
+
+| Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `text-only` | 6 | `3/0/0/0/3` | **5/6** (83.3%) | 136s | 141,038 | 85,094 / 220,761 / 2,948 | 0 | 0 | 0 (**0**) | 0 / 24 | 2.3 KB (0) | 0 |
+| `version-bound` | 6 | `3/0/0/0/3` | **5/6** (83.3%) | 134s | 131,256 | 76,459 / 219,782 / 2,710 | 0 | 1 | 3 (**0**) | 0 / 21 | 2.0 KB (0) | 0 |
+
+### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution
+
+| Comparator | Score Delta | Wall Ratio | Weighted τ Ratio | Net Δτ / Run | `Δτ_uncached` (`1.0×`) | `Δτ_cached` (`0.2×`) | `Δτ_output` (`4.0×`) | ΔBash / Run | Dominant Cost / Savings Driver |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `version-bound vs text-only` | +0% (`5/6` vs `5/6`) | **0.988×** | **0.931×** | -9,782 | -8,635 | -196 | -951 | -0.5 | `net_token_savings_or_parity` |
+
+## 2. Rho-Side Defects & Frictions Detected in This Trial
+
+- 本次基准运行未触发任何已登记的 Rho 侧协议、摘要、产物卫生、故障四事实或跨臂成本回归缺陷。
+## 4. Evidence Guardrails
+
+- **只读旁路取证（事件精确去重）**：本报告由宿主机 Observer Agent 在容器退出后只读生成，已跳过 `api-request-blob` 历史快照并按 `tool_use_id` 与摘要哈希精确去重，未对任何运行中容器施加提示、编辑或重试。
+- **零敏感信息与零 Canary 泄露**：已自动剥离凭证、私网网关、宿主机绝对家目录，且不包含任何外部基准题干或金标文本。

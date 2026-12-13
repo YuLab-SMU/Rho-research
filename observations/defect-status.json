@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "defects": {
     "RHO-DEF-001": {
       "status": "open",
       "ownerRepo": "Rho-plugins",
-      "targetVersion": "0.5.17"
+      "targetVersion": "0.5.18"
     },
     "RHO-DEF-002": {
       "status": "verified-fixed",
@@ -20,7 +20,7 @@
     "RHO-DEF-004": {
       "status": "open",
       "ownerRepo": "Rho",
-      "targetVersion": "0.5.17"
+      "targetVersion": "0.5.18"
     },
     "RHO-DEF-005": {
       "status": "verified-fixed",
@@ -35,12 +35,12 @@
     "RHO-DEF-007": {
       "status": "open",
       "ownerRepo": "Rho",
-      "targetVersion": "0.5.17"
+      "targetVersion": "0.5.18"
     },
     "RHO-DEF-008": {
       "status": "open",
       "ownerRepo": "Rho",
-      "targetVersion": "0.5.17"
+      "targetVersion": "0.5.18"
     },
     "RHO-DEF-009": {
       "status": "verified-fixed",
@@ -60,17 +60,17 @@
     "RHO-DEF-012": {
       "status": "open",
       "ownerRepo": "Rho",
-      "targetVersion": "0.5.17"
+      "targetVersion": "0.5.18"
     },
     "RHO-DEF-013": {
-      "status": "open",
-      "ownerRepo": "Rho-core",
-      "targetVersion": "0.5.17"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.17",
+      "ownerRepo": "Rho-core"
     },
     "RHO-DEF-014": {
-      "status": "open",
-      "ownerRepo": "Rho",
-      "targetVersion": "0.5.17"
+      "status": "verified-fixed",
+      "fixedInVersion": "0.5.17",
+      "ownerRepo": "Rho"
     }
   }
 }

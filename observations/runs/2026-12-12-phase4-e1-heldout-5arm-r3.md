@@ -84,7 +84,7 @@
 
 - **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`, `Rho/src/server.ts`
 - **触发频次**: `440` 次事件（涉及 `56` 个运行单元：`chip-exome-story-loop/run-1-rho-b0`, `chip-exome-story-loop/run-1-rho-b1`, `chip-exome-story-loop/run-1-rho-b2`, `chip-exome-story-loop/run-1-rho-b3`, `chip-exome-story-loop/run-2-rho-b0`, `chip-exome-story-loop/run-2-rho-b1`, `chip-exome-story-loop/run-2-rho-b2`, `chip-exome-story-loop/run-2-rho-b3`, `chip-exome-story-loop/run-3-rho-b0`, `chip-exome-story-loop/run-3-rho-b1`, `chip-exome-story-loop/run-3-rho-b2`, `chip-exome-story-loop/run-3-rho-b3`）
-- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
+- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。
 - **取证摘要**: `{"arm":"rho-b0","internalRhoScrapeCalls":44,"byKind":{"rho_dir_probe":6,"rho_internal_state":31,"claude_host_transcript":5,"rho_plugin_or_restored":2},"samples":[{"file":"step-1-part-1.jsonl","tool":"Bash","kind":"rho_dir_probe","target":".rho"},{"file":"step-1-part-1.jsonl","tool":"Bash","kind":"rho_internal_state","target":".rho/rho/events.json"},{"file":"step-1-part-1.jsonl","tool":"Bash","kind`
 - **修复建议**: 在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。
 

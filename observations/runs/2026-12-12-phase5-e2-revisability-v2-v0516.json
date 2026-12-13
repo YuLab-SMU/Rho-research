@@ -57,6 +57,7 @@
       "maxNotesBytes": 2873,
       "notesFullReads": 0,
       "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
       "scopeWarnings": 0,
       "budgetClippedNotes": 0
     },
@@ -88,6 +89,7 @@
       "maxNotesBytes": 3316,
       "notesFullReads": 0,
       "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
       "scopeWarnings": 0,
       "budgetClippedNotes": 3
     }

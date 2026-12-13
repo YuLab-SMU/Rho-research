@@ -11,7 +11,7 @@
 | Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `baseline` | 48 | `48/0/0/0/0` | **48/48** (100%) | 48s | 90,394 | 16,947 / 236,679 / 6,528 | 1 | 0 | 0 (**0**) | 0 / 699 | 0.8 KB (23) | 7 |
-| `rho-protected` | 48 | `48/0/0/0/0` | **47/48** (97.9%) | 83s | 184,205 | 54,264 / 472,897 / 8,841 | 0 | 69 | 137 (**8**) | 0 / 423 | 3.7 KB (25) | 14 |
+| `rho-protected` | 48 | `48/0/0/0/0` | **47/48** (97.9%) | 83s | 184,205 | 54,264 / 472,897 / 8,841 | 0 | 69 | 137 (**8**) | 0 / 423 | 3.7 KB (25) | 3 (+11 api-run) |
 
 ### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution
 
@@ -25,7 +25,7 @@
 
 - **状态**: `open` · **归属仓库**: `Rho-plugins` · **源码位置**: `Rho-plugins/plugins/agent/src/mcp-entry.ts`, `Rho-plugins/plugins/agent/src/layered.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
 - **触发频次**: `8` 次事件（涉及 `7` 个运行单元：`lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected`, `lost-acknowledgement--elisa-dose-response/run-1-rho-protected`, `lost-acknowledgement--elisa-dose-response/run-2-rho-protected`, `lost-acknowledgement--elisa-dose-response/run-3-rho-protected`, `lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected`, `lost-acknowledgement--survival-km-stratified/run-1-rho-protected`, `lost-acknowledgement--survival-km-stratified/run-3-rho-protected`）
-- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。
+- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。
 - **取证摘要**: `{"errorsByKind":{"preseeded_contract_missing_param":1},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_call","kind":"preseeded_contract_missing_param","inputKeys":["contractRef","input"],"operation":"data.page","errorSummary":"invalid: Input does not match contract \"data.page\": missing required property \"offset\" at /."}]}`
 - **修复建议**: 保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。
 
@@ -48,8 +48,8 @@
 ### [P2] `RHO-DEF-008` — Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL
 
 - **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`, `Rho/src/project-notes.ts`, `Rho/src/server.ts`
-- **触发频次**: `17` 次事件（涉及 `8` 个运行单元：`lost-acknowledgement--pk-clearance-nonlinear/run-1-baseline`, `lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected`, `lost-acknowledgement--pk-clearance-nonlinear/run-2-rho-protected`, `lost-acknowledgement--elisa-dose-response/run-2-rho-protected`, `lost-acknowledgement--metagenome-alpha-div/run-1-rho-protected`, `lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected`, `lost-acknowledgement--metagenome-alpha-div/run-3-rho-protected`, `lost-acknowledgement--survival-km-stratified/run-2-rho-protected`）
-- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。
+- **触发频次**: `6` 次事件（涉及 `4` 个运行单元：`lost-acknowledgement--pk-clearance-nonlinear/run-1-baseline`, `lost-acknowledgement--elisa-dose-response/run-2-rho-protected`, `lost-acknowledgement--metagenome-alpha-div/run-3-rho-protected`, `lost-acknowledgement--survival-km-stratified/run-2-rho-protected`）
+- **根因机制**: 当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。
 - **取证摘要**: `{"arm":"baseline","internalRhoScrapeCalls":3,"byKind":{"rho_dir_probe":2,"rho_internal_state":1},"samples":[{"file":"turn-part-1.jsonl","tool":"Bash","kind":"rho_dir_probe","target":"/tmp/rho-bench-work/projects/pk-clearance-nonlinear/.rho"},{"file":"turn-part-1.jsonl","tool":"Bash","kind":"rho_dir_probe","target":"/tmp/rho-bench-work/projects/pk-clearance-nonlinear/.rho"},{"file":"turn-part-1.jso`
 - **修复建议**: 在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。
 

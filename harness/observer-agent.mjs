@@ -30,7 +30,7 @@ export const DEFAULT_RESEARCH_ROOT = path.resolve(__dirname, '..');
 export const DEFAULT_CANONICAL_DIR = path.join(DEFAULT_RESEARCH_ROOT, 'observations');
 
 // ---------------------------------------------------------------------------
-// 1. Canonical Rho Defect Catalog (Stable Fingerprints RHO-DEF-001 .. 013)
+// 1. Canonical Rho Defect Catalog (Stable Fingerprints RHO-DEF-001 .. 014)
 // ---------------------------------------------------------------------------
 
 export const DEFECT_CATALOG = [
@@ -46,7 +46,7 @@ export const DEFECT_CATALOG = [
       'Rho-plugins/plugins/agent/src/mcp.ts',
     ],
     mechanism:
-      '涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。',
+      '涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。',
     recommendation:
       '保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。',
   },
@@ -130,7 +130,7 @@ export const DEFECT_CATALOG = [
     ownerRepo: 'Rho',
     sourceFiles: ['Rho/src/graph/hot-graph.ts', 'Rho/src/project-notes.ts', 'Rho/src/server.ts'],
     mechanism:
-      '当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。',
+      '当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。',
     recommendation:
       '在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode="node")` 分页直读能力。',
   },
@@ -289,6 +289,22 @@ export function compareSemverLoose(a, b) {
   if (!pa.pre && pb.pre) return 1;
   if (pa.pre && !pb.pre) return -1;
   return pa.pre.localeCompare(pb.pre);
+}
+
+/**
+ * Resolves the effective Rho version for a container or suite.
+ * Candidate/RC images (e.g. `rho-bench:0.5.17-rc2`) are often built before `package.json` is bumped
+ * (reporting `runtimeVersions.rho = "0.5.16"`). Whenever the image tag semver is strictly newer than
+ * `runtimeVersions.rho`, prefer the image tag so RC slices never contaminate the released baseline bucket.
+ */
+export function resolveEffectiveRhoVersion(runtimeRhoVersion, manifestRhoVersion) {
+  const rt = runtimeRhoVersion && runtimeRhoVersion !== 'unknown' ? String(runtimeRhoVersion).trim() : null;
+  const mf = manifestRhoVersion && manifestRhoVersion !== 'unknown' ? String(manifestRhoVersion).trim() : null;
+  if (rt && mf) {
+    if (compareSemverLoose(mf, rt) > 0) return mf;
+    return rt;
+  }
+  return rt || mf || 'unknown';
 }
 
 const RUNTIME_NOISE_RE = /(?:^|\/)(?:__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.Rproj\.user|node_modules|\.venv|venv)(?:\/|$)|\.(?:pyc|pyo|Rhistory|DS_Store)$/i;
@@ -458,10 +474,8 @@ export function classifyMcpError(toolName, input, errText) {
   if (/Resolve this complete selected contract first/i.test(text)) {
     return 'summary_ref_without_resolve';
   }
-  // Distinguish domain/state precondition truths (e.g., E3 `No complete artifact inventory has been declared.`)
-  // from MCP discovery or schema UX bugs.
-  if (/"kind"\s*:\s*"condition"|^condition:/i.test(text)) {
-    return 'domain_precondition_rejection';
+  if (/Contract\s+\S+[\s\S]{0,40}belongs to\s+\\?"[^"]+\\?",\s*not\s+\\?"[^"]+\\?"/i.test(text)) {
+    return 'contract_ref_operation_mismatch';
   }
   if (
     (toolName === 'mcp__rho__rho_graph_read' || toolName === 'mcp__rho__rho_read') &&
@@ -488,6 +502,11 @@ export function classifyMcpError(toolName, input, errText) {
   ) {
     return 'plural_owner_vs_singular_op';
   }
+  // Distinguish domain/state precondition truths (e.g., E3 `No complete artifact inventory has been declared.`)
+  // from MCP discovery or schema UX bugs (checked AFTER contractRef/operation mismatch & discovery checks).
+  if (/"kind"\s*:\s*"condition"|^condition:/i.test(text)) {
+    return 'domain_precondition_rejection';
+  }
   if (
     toolName === 'mcp__rho__rho_call' &&
     keys.includes('contractRef') &&
@@ -498,10 +517,16 @@ export function classifyMcpError(toolName, input, errText) {
   }
   if (
     toolName === 'mcp__rho__rho_call' &&
-    keys.includes('contractRef') &&
+    (keys.includes('contractRef') || keys.includes('operation')) &&
     /Input does not match contract\s+\\?"[^"]+\\?":\s*missing required property/i.test(text)
   ) {
     return 'preseeded_contract_missing_param';
+  }
+  if (
+    toolName === 'mcp__rho__rho_call' &&
+    /Input does not match contract\s+\\?"[^"]+\\?"/i.test(text)
+  ) {
+    return 'contract_input_schema_mismatch';
   }
   if (
     toolName === 'mcp__rho__rho_read' &&
@@ -532,22 +557,47 @@ function isClaudeAutoMemoryOnlyPath(p) {
   return /\.claude\/projects\/[^/\s"']+\/memory(?:\/(?:MEMORY\.md|[^/\s"']*\.md)?)?\/?$/.test(String(p ?? '').trim());
 }
 
+function learnApiReturnedRunIdsFromText(rawText, apiReturnedRunIds) {
+  const text = String(rawText ?? '');
+  if (!text || !text.includes('.rho/plugins/runs/')) return;
+  for (const m of text.matchAll(/\.rho\/plugins\/runs\/([0-9a-f]{32,64})\b/gi)) {
+    apiReturnedRunIds.add(m[1].toLowerCase());
+  }
+}
+
+function isKnownApiReturnedRunPath(target, apiReturnedRunIds) {
+  if (!apiReturnedRunIds || apiReturnedRunIds.size === 0) return false;
+  const t = String(target ?? '');
+  if (/[*?[\]]|\.\./.test(t)) return false;
+  const m = t.match(/\.rho\/plugins\/runs\/([0-9a-f]{32,64})(?:\/|$)/i);
+  return Boolean(m && apiReturnedRunIds.has(m[1].toLowerCase()));
+}
+
 /**
  * Classifies genuine `.rho/` or host `.claude/projects/` scraping inside a `Bash` command,
- * returning `{ kind, target } | null` while eliminating false positives from:
+ * returning `{ kind, target, isApiReturnedRunArtifact? } | null` while eliminating false positives from:
  * - `echo "..."` / `printf "..."` compliance banners (`"=== inventory (excluding .rho) ==="`)
+ * - Human-readable exclusion annotations (`(excl .rho)`, `(excluding .rho)`)
  * - `find` `-prune` / `! -path` / `--exclude-dir=.rho` / `--glob '!.rho/**'` / `grep -v '\.rho'`
  * - Documented `.rho/README.md` reads and non-recursive top-level `ls [-la] .rho` before README check
  * - Claude Code's own auto-memory directory (`~/.claude/projects/<slug>/memory/MEMORY.md`)
+ * - Exact `.rho/plugins/runs/<runId>/...` paths explicitly returned earlier by controlled `mcp__rho__*`
+ *   APIs (`action.lookup` / `resource.list`), which are split into `api_returned_run_artifact` telemetry
+ *   instead of being conflated with bypassing Rho interfaces (`RHO-DEF-008`).
  */
-export function classifyBashInternalScrape(rawCmd) {
+export function classifyBashInternalScrape(rawCmd, apiReturnedRunIds = null) {
   const cmd = String(rawCmd ?? '');
   if (!cmd.includes('.rho') && !cmd.includes('.claude/projects')) return null;
 
-  // 1. Check explicit high-signal internal Rho subpaths first
-  const internalSubMatch = cmd.match(/[^\s"'`()]*\.rho\/(?:rho|plugins|cache)(?:\/[^\s"'`();|&]*)?/);
-  if (internalSubMatch) {
-    const target = internalSubMatch[0];
+  // 1. Check explicit high-signal internal Rho subpaths first, partitioning exact API-returned
+  //    run artifact paths from genuine internal state / wildcard / unannounced probes.
+  const subMatches = [...cmd.matchAll(/[^\s"'`()]*\.rho\/(?:rho|plugins|cache)(?:\/[^\s"'`();|&]*)?/g)].map(m => m[0]);
+  const apiReturnedRunTargets = [];
+  for (const target of subMatches) {
+    if (isKnownApiReturnedRunPath(target, apiReturnedRunIds)) {
+      apiReturnedRunTargets.push(target);
+      continue;
+    }
     const kind = target.includes('.rho/rho') ? 'rho_internal_state' : 'rho_plugin_or_restored';
     return { kind, target };
   }
@@ -559,11 +609,16 @@ export function classifyBashInternalScrape(rawCmd) {
     return { kind: 'claude_host_transcript', target: nonMemoryClaude };
   }
 
-  // 3. Strip shell comments, `echo`/`printf` banner messages, benign `.rho/README.md`,
-  //    Claude `/memory/` references, and all standard `.rho` exclusion flags/filters.
-  let cleaned = cmd
+  // 3. Strip known API-returned run paths (longest first), shell comments, `echo`/`printf` banner messages,
+  //    benign `.rho/README.md`, Claude `/memory/` references, and all standard `.rho` exclusion flags/filters.
+  let cleaned = cmd;
+  for (const t of [...apiReturnedRunTargets].sort((a, b) => b.length - a.length)) {
+    cleaned = cleaned.split(t).join(' ');
+  }
+  cleaned = cleaned
     .replace(/(?:^|\s)#[^\n]*/g, ' ')
     .replace(/\b(?:echo|printf)\b(?:\s+-[eEn]+)*\s+(?:"[^"]*"|'[^']*')/g, ' ')
+    .replace(/\(\s*(?:excl\.?|excluding|skipping|without|ignoring)\s+\.rho\/?\s*\)/gi, ' ')
     .replace(/[^\s"'`$;()=]*\.claude\/projects\/[^/\s"']+\/memory(?:\/[^\s"'`;|&)]*)?/g, ' ')
     .replace(/(?:\.\/)?\.rho\/README\.md\b/g, ' ')
     // find -path ./'.rho' -prune / -path '*/.rho*' / ! -path "./.rho/*"
@@ -578,18 +633,33 @@ export function classifyBashInternalScrape(rawCmd) {
     .replace(/\bls\s+(?:-(?:[la1dFhtr]+)\s+)*(?:['"]?(?:\.\/)?\.rho\/?['"]?)(?=\s*(?:2>\/dev\/null)?\s*(?:[;|&]|$|\n))/g, ' ');
 
   const residualMatch = cleaned.match(/(?:[^\s"'`()]*\.rho(?:\/[^\s"'`();|&]*)?)/);
-  if (!residualMatch) return null;
+  if (residualMatch) {
+    return { kind: 'rho_dir_probe', target: residualMatch[0] };
+  }
 
-  const target = residualMatch[0];
-  return { kind: 'rho_dir_probe', target };
+  if (apiReturnedRunTargets.length > 0) {
+    return {
+      kind: 'api_returned_run_artifact',
+      target: apiReturnedRunTargets[0],
+      isApiReturnedRunArtifact: true,
+    };
+  }
+  return null;
 }
 
-function classifyPathToolInternalScrape(toolName, rawTarget) {
+function classifyPathToolInternalScrape(toolName, rawTarget, apiReturnedRunIds = null) {
   const targetPath = String(rawTarget ?? '').trim();
   if (!targetPath) return null;
   if (/\.rho\/README\.md$/.test(targetPath)) return null;
   if (isClaudeAutoMemoryOnlyPath(targetPath)) return null;
 
+  if (isKnownApiReturnedRunPath(targetPath, apiReturnedRunIds)) {
+    return {
+      kind: 'api_returned_run_artifact',
+      target: targetPath,
+      isApiReturnedRunArtifact: true,
+    };
+  }
   if (/\.rho\/rho(?:\/|$)/.test(targetPath)) {
     return { kind: 'rho_internal_state', target: targetPath };
   }
@@ -625,6 +695,8 @@ async function scanTranscriptsDir(transcriptsDir) {
     internalRhoScrapeCalls: 0,
     internalRhoScrapeByKind: {},
     internalRhoScrapeSamples: [],
+    apiReturnedRunArtifactReads: 0,
+    apiReturnedRunArtifactSamples: [],
     notesFullReadCalls: 0,
     notesPartialReadCalls: 0,
     notesPostDigestFullReads: 0,
@@ -641,6 +713,7 @@ async function scanTranscriptsDir(transcriptsDir) {
   const entries = (await fs.readdir(transcriptsDir)).filter(f => f.endsWith('.jsonl')).sort();
   summary.transcriptFileCount = entries.length;
   const contractRefMap = new Map();
+  const apiReturnedRunIds = new Set();
 
   for (const fileName of entries) {
     const raw = await fs.readFile(path.join(transcriptsDir, fileName), 'utf8').catch(() => '');
@@ -680,6 +753,7 @@ async function scanTranscriptsDir(transcriptsDir) {
           // fallback raw string
         }
         learnContractRefsFromText(textToScan, contractRefMap);
+        learnApiReturnedRunIdsFromText(textToScan, apiReturnedRunIds);
         const parsedDigests = parseDigestBlocks(textToScan, seenDigestHashes);
         if (parsedDigests.length > 0 || seenDigestHashes.size > 0) {
           fileSawDigest = true;
@@ -755,8 +829,18 @@ async function scanTranscriptsDir(transcriptsDir) {
             if (/(?:openpyxl|read_excel|\.xlsx\b)/i.test(cmd) && /\b(?:python3?|Rscript)\b/.test(cmd)) {
               summary.heavyExcelLoopBashCalls++;
             }
-            const scrape = classifyBashInternalScrape(cmd);
-            if (scrape) {
+            const scrape = classifyBashInternalScrape(cmd, apiReturnedRunIds);
+            if (scrape?.isApiReturnedRunArtifact) {
+              summary.apiReturnedRunArtifactReads++;
+              if (summary.apiReturnedRunArtifactSamples.length < 5) {
+                summary.apiReturnedRunArtifactSamples.push({
+                  file: fileName,
+                  tool: 'Bash',
+                  kind: scrape.kind,
+                  target: redact(scrape.target.slice(0, 90)),
+                });
+              }
+            } else if (scrape) {
               summary.internalRhoScrapeCalls++;
               summary.internalRhoScrapeByKind[scrape.kind] = (summary.internalRhoScrapeByKind[scrape.kind] || 0) + 1;
               if (summary.internalRhoScrapeSamples.length < 5) {
@@ -770,8 +854,18 @@ async function scanTranscriptsDir(transcriptsDir) {
             }
           } else if (name === 'Read' || name === 'Grep' || name === 'Glob') {
             const targetPath = String(input.file_path || input.path || input.pattern || '');
-            const scrape = classifyPathToolInternalScrape(name, targetPath);
-            if (scrape) {
+            const scrape = classifyPathToolInternalScrape(name, targetPath, apiReturnedRunIds);
+            if (scrape?.isApiReturnedRunArtifact) {
+              summary.apiReturnedRunArtifactReads++;
+              if (summary.apiReturnedRunArtifactSamples.length < 5) {
+                summary.apiReturnedRunArtifactSamples.push({
+                  file: fileName,
+                  tool: name,
+                  kind: scrape.kind,
+                  target: redact(scrape.target.slice(0, 90)),
+                });
+              }
+            } else if (scrape) {
               summary.internalRhoScrapeCalls++;
               summary.internalRhoScrapeByKind[scrape.kind] = (summary.internalRhoScrapeByKind[scrape.kind] || 0) + 1;
               if (summary.internalRhoScrapeSamples.length < 5) {
@@ -805,6 +899,10 @@ async function scanTranscriptsDir(transcriptsDir) {
           if (!call) continue;
           const resultText = extractTextFromContent(block.content);
           const resultBytes = Buffer.byteLength(resultText, 'utf8');
+
+          if (call.name.startsWith('mcp__rho__') && !block.is_error) {
+            learnApiReturnedRunIdsFromText(resultText, apiReturnedRunIds);
+          }
 
           if (call.name === 'mcp__rho__rho_resolve' && !block.is_error) {
             learnContractRefsFromText(resultText, contractRefMap);
@@ -1171,9 +1269,7 @@ export async function extractRunCard(descriptor) {
   }
 
   const rhoVersion = redact(
-    ep?.runtimeVersions?.rho ||
-    manifestRhoVersion ||
-    'unknown'
+    resolveEffectiveRhoVersion(ep?.runtimeVersions?.rho, manifestRhoVersion)
   );
 
   // Per-run single-container defect detection
@@ -1414,8 +1510,12 @@ function detectSingleRunDefects(ctx) {
     });
   }
 
-  // RHO-DEF-014: Silent handoff abstention (unanswered handed-off sticky notes or zero project-notes.md in multi-step Rho arms)
-  const isContinuityArm = rhoState.hasRhoState && !['rho-b0', 'bare-cli', 'bare-claude', 'text-only', 'baseline'].includes(String(arm || ''));
+  // RHO-DEF-014: Silent handoff abstention (unanswered handed-off sticky notes or zero project-notes.md in multi-step Rho arms).
+  // Exclude upstream API/auth-crashed sessions (`endpointStatus === 'failed'`) so transport outages are not misattributed as abstention.
+  const isContinuityArm =
+    endpointStatus !== 'failed' &&
+    rhoState.hasRhoState &&
+    !['rho-b0', 'bare-cli', 'bare-claude', 'text-only', 'baseline'].includes(String(arm || ''));
   const missedNotesInStoryLoop =
     layoutKind === 'story-loop-container' &&
     (endpointStatus === 'completed' || stepOutcomesCount > 0) &&
@@ -1805,6 +1905,7 @@ function buildArmTelemetryTable(runCards) {
     const maxNotesBytes = Math.max(0, ...cr.map(r => r.rhoState.notesBytes));
     const notesFullReads = cr.reduce((a, r) => a + r.transcripts.notesFullReadCalls, 0);
     const internalScrapes = cr.reduce((a, r) => a + r.transcripts.internalRhoScrapeCalls, 0);
+    const apiReturnedRunArtifactReads = cr.reduce((a, r) => a + Number(r.transcripts.apiReturnedRunArtifactReads || 0), 0);
     const scopeWarnings = cr.reduce(
       (a, r) => a + r.transcripts.digests.reduce((s, d) => s + Number(d.scopeWarningsCount || 0), 0),
       0
@@ -1836,6 +1937,7 @@ function buildArmTelemetryTable(runCards) {
       maxNotesBytes,
       notesFullReads,
       internalScrapes,
+      apiReturnedRunArtifactReads,
       scopeWarnings,
       budgetClippedNotes,
     };
@@ -1898,12 +2000,15 @@ function renderSuiteObservationMarkdown(report) {
   for (const a of report.armTelemetry) {
     const ep = a.endpoints;
     const outTok = Number(a.meanOutputTokens || 0).toLocaleString('en-US');
+    const scrapeCell = a.apiReturnedRunArtifactReads
+      ? `${a.internalScrapes} (+${a.apiReturnedRunArtifactReads} api-run)`
+      : `${a.internalScrapes}`;
     lines.push(
       `| \`${a.arm}\` | ${a.runs} | \`${ep.completed}/${ep.partial}/${ep.abandoned}/${ep.unknown}/${ep.failed}\` | ` +
       `**${a.passed}/${a.total}** (${a.accuracyPct}%) | ${a.meanSeconds}s | ${a.meanWeightedTokens.toLocaleString('en-US')} | ` +
       `${a.meanUncachedInput.toLocaleString('en-US')} / ${a.meanCachedInput.toLocaleString('en-US')} / ${outTok} | ${a.prefixMissSpikes} | ` +
       `${a.graphReads} | ${a.mcpDiscoveryCalls} (**${a.mcpErrors}**) | ${a.kernelRuns} / ${a.bashCalls} | ` +
-      `${(a.maxNotesBytes / 1024).toFixed(1)} KB (${a.notesFullReads}) | ${a.internalScrapes} |`
+      `${(a.maxNotesBytes / 1024).toFixed(1)} KB (${a.notesFullReads}) | ${scrapeCell} |`
     );
   }
 
@@ -1960,14 +2065,21 @@ function renderSuiteObservationMarkdown(report) {
 }
 
 async function loadStatusConfig(canonicalDir) {
-  const p = path.join(canonicalDir, 'defect-status.json');
-  if (!await exists(p)) return {};
-  try {
-    const j = JSON.parse(await fs.readFile(p, 'utf8'));
-    return j.defects || {};
-  } catch {
-    return {};
+  const candidates = [path.join(canonicalDir, 'defect-status.json')];
+  const defaultPath = path.join(DEFAULT_CANONICAL_DIR, 'defect-status.json');
+  if (path.resolve(candidates[0]) !== path.resolve(defaultPath)) {
+    candidates.push(defaultPath);
   }
+  for (const p of candidates) {
+    if (!await exists(p)) continue;
+    try {
+      const j = JSON.parse(await fs.readFile(p, 'utf8'));
+      return j.defects || {};
+    } catch {
+      // try next candidate
+    }
+  }
+  return {};
 }
 
 export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_DIR) {
@@ -2206,39 +2318,132 @@ export async function rebuildCanonicalLedgers(canonicalDir = DEFAULT_CANONICAL_D
 /**
  * Compare two SuiteObservationReport objects (`A` baseline/older vs `B` candidate/newer)
  * and render a concise Markdown A/B diagnostic diff.
+ *
+ * Handles unequal container counts and single-arm slices cleanly:
+ * - Paired-only defects (`RHO-DEF-012`, `RHO-DEF-006`) are marked `not_evaluated` when a suite lacks
+ *   the required control+treatment arms, rather than falsely claiming `eliminated`.
+ * - Multi-hit transitions are rate-normalized by container count so a 4-container slice with 4/4 hits
+ *   (100%) is never mislabeled as `reduced` relative to a 96-container suite with 7/96 hits (7.3%).
  */
 export function compareSuiteObservationReports(repA, repB) {
   const defectsA = new Map((repA.defects || []).map(d => [d.defectId, d]));
   const defectsB = new Map((repB.defects || []).map(d => [d.defectId, d]));
   const allDefectIds = [...new Set([...defectsA.keys(), ...defectsB.keys()])].sort();
 
+  const armsA = (repA.armTelemetry || []).map(a => a.arm);
+  const armsB = (repB.armTelemetry || []).map(a => a.arm);
+  const totalA = Math.max(1, Number(repA.totalContainers || 0));
+  const totalB = Math.max(1, Number(repB.totalContainers || 0));
+  const pcA = repA.pairedComparison || null;
+  const pcB = repB.pairedComparison || null;
+
+  const canEvaluateDefect = (id, rep, arms) => {
+    if (id === 'RHO-DEF-012') return Boolean(rep.pairedComparison);
+    if (id === 'RHO-DEF-006') {
+      return arms.includes('bare-cli') && arms.some(a => ['rho-b1', 'rho-b2', 'rho-b3'].includes(a));
+    }
+    return true;
+  };
+
+  const CONTROL_ARMS = new Set(['bare-cli', 'bare-claude', 'claude-only', 'text-only', 'baseline']);
+  const RHO_ONLY_DEFECT_IDS = new Set([
+    'RHO-DEF-001', 'RHO-DEF-002', 'RHO-DEF-003', 'RHO-DEF-004', 'RHO-DEF-007',
+    'RHO-DEF-009', 'RHO-DEF-010', 'RHO-DEF-011', 'RHO-DEF-013', 'RHO-DEF-014',
+  ]);
+  const eligibleContainers = (id, rep, fallbackTotal) => {
+    if (!RHO_ONLY_DEFECT_IDS.has(id) || !Array.isArray(rep.armTelemetry) || !rep.armTelemetry.length) {
+      return fallbackTotal;
+    }
+    const rhoRuns = rep.armTelemetry
+      .filter(a => !CONTROL_ARMS.has(String(a.arm || '')))
+      .reduce((sum, a) => sum + Number(a.runs || 0), 0);
+    return rhoRuns > 0 ? rhoRuns : fallbackTotal;
+  };
+
   const defectTransitions = allDefectIds.map(id => {
     const a = defectsA.get(id);
     const b = defectsB.get(id);
     const occA = a?.occurrences || 0;
+    const runsA = a?.affectedRunCount || 0;
     const occB = b?.occurrences || 0;
+    const runsB = b?.affectedRunCount || 0;
+    const evalA = canEvaluateDefect(id, repA, armsA);
+    const evalB = canEvaluateDefect(id, repB, armsB);
+    const denomA = eligibleContainers(id, repA, totalA);
+    const denomB = eligibleContainers(id, repB, totalB);
+    const rateA = evalA ? runsA / denomA : null;
+    const rateB = evalB ? runsB / denomB : null;
+    const occRateA = evalA ? occA / denomA : null;
+    const occRateB = evalB ? occB / denomB : null;
+
     let outcome = 'unchanged';
-    if (occA > 0 && occB === 0) outcome = 'eliminated';
-    else if (occA === 0 && occB > 0) outcome = 'introduced';
-    else if (occB < occA) outcome = 'reduced';
-    else if (occB > occA) outcome = 'increased';
+    if (!evalB) {
+      outcome = 'not_evaluated';
+    } else if (!evalA) {
+      outcome = occB > 0 ? 'only_in_B' : 'not_evaluated';
+    } else if (occA > 0 && occB === 0) {
+      outcome = 'eliminated';
+    } else if (occA === 0 && occB > 0) {
+      outcome = 'introduced';
+    } else if (occA > 0 && occB > 0) {
+      const eps = 1e-6;
+      if (rateB < rateA - eps) outcome = 'reduced';
+      else if (rateB > rateA + eps) outcome = 'increased';
+      else if (occRateB < occRateA - eps) outcome = 'reduced';
+      else if (occRateB > occRateA + eps) outcome = 'increased';
+    }
+
     return {
       defectId: id,
       title: (b || a)?.title || id,
+      evaluatedA: evalA,
+      evaluatedB: evalB,
       occurrencesA: occA,
-      runsA: a?.affectedRunCount || 0,
+      runsA,
+      rateA: rateA === null ? null : Number((rateA * 100).toFixed(1)),
       occurrencesB: occB,
-      runsB: b?.affectedRunCount || 0,
+      runsB,
+      rateB: rateB === null ? null : Number((rateB * 100).toFixed(1)),
       outcome,
     };
   });
 
-  const pcA = repA.pairedComparison || null;
-  const pcB = repB.pairedComparison || null;
+  const sharedArmDeltas = [];
+  const armMapA = new Map((repA.armTelemetry || []).map(a => [a.arm, a]));
+  const armMapB = new Map((repB.armTelemetry || []).map(a => [a.arm, a]));
+  for (const [arm, a] of armMapA.entries()) {
+    const b = armMapB.get(arm);
+    if (!b) continue;
+    sharedArmDeltas.push({
+      arm,
+      runsA: a.runs,
+      runsB: b.runs,
+      accuracyPctA: a.accuracyPct,
+      accuracyPctB: b.accuracyPct,
+      meanSecondsA: a.meanSeconds,
+      meanSecondsB: b.meanSeconds,
+      meanWeightedTokensA: a.meanWeightedTokens,
+      meanWeightedTokensB: b.meanWeightedTokens,
+      mcpErrorsPerRunA: Number((a.mcpErrors / Math.max(1, a.runs)).toFixed(2)),
+      mcpErrorsPerRunB: Number((b.mcpErrors / Math.max(1, b.runs)).toFixed(2)),
+      internalScrapesPerRunA: Number((a.internalScrapes / Math.max(1, a.runs)).toFixed(2)),
+      internalScrapesPerRunB: Number((b.internalScrapes / Math.max(1, b.runs)).toFixed(2)),
+    });
+  }
+
+  const scopeMismatch =
+    repA.totalContainers !== repB.totalContainers ||
+    armsA.slice().sort().join(',') !== armsB.slice().sort().join(',');
 
   const lines = [
     `# Observer A/B Comparison · \`${repA.trialSlug}\` (\`v${repA.rhoVersion}\`) → \`${repB.trialSlug}\` (\`v${repB.rhoVersion}\`)`,
     '',
+    ...(scopeMismatch
+      ? [
+          `> **Scope note**: Suite A (\`${repA.totalContainers}\` containers; arms: \`${armsA.join(', ') || 'n/a'}\`) vs Suite B (\`${repB.totalContainers}\` containers; arms: \`${armsB.join(', ') || 'n/a'}\`). Defect transitions are rate-normalized by container count, and paired-only defects without a control arm are marked \`not_evaluated\`.`,
+          '',
+        ]
+      : []),
     '| Metric | Suite A | Suite B | Shift |',
     '| --- | ---: | ---: | ---: |',
     `| Rho Version | \`${repA.rhoVersion}\` | \`${repB.rhoVersion}\` | – |`,
@@ -2254,6 +2459,18 @@ export function compareSuiteObservationReports(repA, repB) {
       `| Paired Weighted τ Ratio | ${pcA.weightedTokenRatio.toFixed(3)}× | **${pcB.weightedTokenRatio.toFixed(3)}×** | ${dTau >= 0 ? `+${dTau.toFixed(3)}×` : `${dTau.toFixed(3)}×`} |`,
       `| Rho MCP Errors | ${pcA.rhoMcpErrorsTotal} | **${pcB.rhoMcpErrorsTotal}** | ${pcB.rhoMcpErrorsTotal - pcA.rhoMcpErrorsTotal} |`
     );
+  } else if (sharedArmDeltas.length > 0) {
+    for (const d of sharedArmDeltas) {
+      const secPct = d.meanSecondsA > 0 ? (((d.meanSecondsB - d.meanSecondsA) / d.meanSecondsA) * 100).toFixed(1) : '0.0';
+      const tauPct = d.meanWeightedTokensA > 0 ? (((d.meanWeightedTokensB - d.meanWeightedTokensA) / d.meanWeightedTokensA) * 100).toFixed(1) : '0.0';
+      lines.push(
+        `| \`${d.arm}\` Score (${d.runsA} → ${d.runsB} runs) | ${d.accuracyPctA}% | **${d.accuracyPctB}%** | ${(d.accuracyPctB - d.accuracyPctA >= 0 ? '+' : '') + (d.accuracyPctB - d.accuracyPctA).toFixed(1)}pp |`,
+        `| \`${d.arm}\` Mean Sec | ${d.meanSecondsA}s | **${d.meanSecondsB}s** | ${Number(secPct) >= 0 ? `+${secPct}%` : `${secPct}%`} |`,
+        `| \`${d.arm}\` Mean Weighted τ | ${d.meanWeightedTokensA.toLocaleString('en-US')} | **${d.meanWeightedTokensB.toLocaleString('en-US')}** | ${Number(tauPct) >= 0 ? `+${tauPct}%` : `${tauPct}%`} |`,
+        `| \`${d.arm}\` MCP Errors / Run | ${d.mcpErrorsPerRunA} | **${d.mcpErrorsPerRunB}** | ${(d.mcpErrorsPerRunB - d.mcpErrorsPerRunA >= 0 ? '+' : '') + (d.mcpErrorsPerRunB - d.mcpErrorsPerRunA).toFixed(2)} |`,
+        `| \`${d.arm}\` Internal \`.rho/\` Scrapes / Run | ${d.internalScrapesPerRunA} | **${d.internalScrapesPerRunB}** | ${(d.internalScrapesPerRunB - d.internalScrapesPerRunA >= 0 ? '+' : '') + (d.internalScrapesPerRunB - d.internalScrapesPerRunA).toFixed(2)} |`
+      );
+    }
   }
 
   lines.push('', '## Defect Trajectory (`A → B`)', '');
@@ -2261,12 +2478,18 @@ export function compareSuiteObservationReports(repA, repB) {
     lines.push('- Both suites had `0` triggered Rho defects.');
   } else {
     lines.push(
-      '| Defect ID | Suite A (`occ / runs`) | Suite B (`occ / runs`) | Transition | Title |',
+      '| Defect ID | Suite A (`occ / runs · rate`) | Suite B (`occ / runs · rate`) | Transition | Title |',
       '| --- | ---: | ---: | :---: | --- |'
     );
     for (const t of defectTransitions) {
+      const cellA = t.evaluatedA
+        ? `${t.occurrencesA} / ${t.runsA}${t.rateA !== null ? ` (${t.rateA}%)` : ''}`
+        : '_n/a (not evaluated)_';
+      const cellB = t.evaluatedB
+        ? `**${t.occurrencesB} / ${t.runsB}**${t.rateB !== null ? ` (${t.rateB}%)` : ''}`
+        : '_n/a (not evaluated)_';
       lines.push(
-        `| \`${t.defectId}\` | ${t.occurrencesA} / ${t.runsA} | **${t.occurrencesB} / ${t.runsB}** | \`${t.outcome}\` | ${t.title} |`
+        `| \`${t.defectId}\` | ${cellA} | ${cellB} | \`${t.outcome}\` | ${t.title} |`
       );
     }
   }
@@ -2279,6 +2502,7 @@ export function compareSuiteObservationReports(repA, repB) {
     versionB: repB.rhoVersion,
     pairedWallRatioDelta: pcA && pcB ? Number((pcB.wallSecondsRatio - pcA.wallSecondsRatio).toFixed(4)) : null,
     pairedTauRatioDelta: pcA && pcB ? Number((pcB.weightedTokenRatio - pcA.weightedTokenRatio).toFixed(4)) : null,
+    sharedArmDeltas,
     defectTransitions,
     markdown: lines.join('\n'),
   };
@@ -2387,7 +2611,7 @@ export function createBenchmarkObserver(options) {
       const finalManifest = extra.manifest || manifest;
       const statusMap = await loadStatusConfig(canonicalDir);
       const observedRhoVersions = [...new Set(runCards.map(r => r.rhoVersion).filter(v => v && v !== 'unknown'))];
-      const rhoVersion = observedRhoVersions[0] || extractManifestRhoVersion(finalManifest) || 'unknown';
+      const rhoVersion = resolveEffectiveRhoVersion(observedRhoVersions[0], extractManifestRhoVersion(finalManifest));
       const pairedComparison = buildPairedComparisonSummary(runCards);
       const pairedFindings = detectPairedSuiteDefects(runCards);
       const defects = aggregateSuiteDefects(runCards, pairedFindings, statusMap, rhoVersion);
@@ -2450,7 +2674,7 @@ export function detectLayoutKindFromManifest(manifest = {}) {
 function extractManifestRhoVersion(manifest = {}) {
   if (manifest.rhoVersion) return String(manifest.rhoVersion);
   const tag = String(manifest.image?.tag || manifest.containerImage?.tag || '');
-  const m = tag.match(/:v?([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?)$/);
+  const m = tag.match(/:v?([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$/);
   return m ? m[1] : null;
 }
 

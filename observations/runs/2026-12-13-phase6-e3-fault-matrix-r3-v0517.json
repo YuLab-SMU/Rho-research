@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase6-e3-fault-matrix-r3-v0517",
+  "observedAt": "2026-12-13T03:03:12.703Z",
+  "protocol": "rho-e3-fault-recovery-v1",
+  "layoutKind": "e3-fault-matrix",
+  "rhoVersion": "0.5.17",
+  "imageTag": "rho-bench:0.5.17",
+  "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+  "totalContainers": 96,
+  "pairedComparison": {
+    "comparator": "rho-protected vs baseline",
+    "controlArm": "baseline",
+    "rhoArm": "rho-protected",
+    "controlScore": "48/48",
+    "rhoScore": "48/48",
+    "accuracyDeltaPct": 0,
+    "wallSecondsRatio": 1.6051,
+    "weightedTokenRatio": 1.7678,
+    "deltaWeightedTokens": 69386,
+    "attributionTau": {
+      "deltaUncachedInputTau": 29702,
+      "deltaCachedReadTau": 33530,
+      "deltaOutputTau": 6154
+    },
+    "dominantCostDriver": "short_horizon_fixed_bookkeeping_overhead",
+    "deltaBashCallsPerRun": -5.56,
+    "rhoMcpCallsPerRun": 2.98,
+    "rhoMcpErrorsTotal": 9
+  },
+  "armTelemetry": [
+    {
+      "arm": "rho-protected",
+      "runs": 48,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 48,
+      "total": 48,
+      "accuracyPct": 100,
+      "meanSeconds": 107,
+      "meanWeightedTokens": 159755,
+      "meanUncachedInput": 47953,
+      "meanCachedInput": 394948,
+      "meanOutputTokens": 8203,
+      "prefixMissSpikes": 0,
+      "graphReads": 59,
+      "mcpDiscoveryCalls": 84,
+      "mcpErrors": 9,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 367,
+      "maxNotesBytes": 3574,
+      "notesFullReads": 24,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 7,
+      "scopeWarnings": 12,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "baseline",
+      "runs": 48,
+      "endpoints": {
+        "completed": 48,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 48,
+      "total": 48,
+      "accuracyPct": 100,
+      "meanSeconds": 67,
+      "meanWeightedTokens": 90370,
+      "meanUncachedInput": 18252,
+      "meanCachedInput": 227297,
+      "meanOutputTokens": 6665,
+      "prefixMissSpikes": 2,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 634,
+      "maxNotesBytes": 804,
+      "notesFullReads": 22,
+      "internalScrapes": 6,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 9,
+      "affectedRunCount": 9,
+      "affectedRuns": [
+        "lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected",
+        "lost-acknowledgement--metagenome-alpha-div/run-1-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-1-rho-protected",
+        "lost-acknowledgement--survival-km-stratified/run-1-rho-protected",
+        "partial-output--pk-clearance-nonlinear/run-1-rho-protected",
+        "session-boundary--metagenome-alpha-div/run-1-rho-protected",
+        "lost-acknowledgement--elisa-dose-response/run-2-rho-protected",
+        "partial-output--survival-km-stratified/run-2-rho-protected",
+        "lost-acknowledgement--survival-km-stratified/run-3-rho-protected"
+      ],
+      "affectedArms": [
+        "rho-protected"
+      ],
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "contract_ref_operation_mismatch": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "contract_ref_operation_mismatch",
+              "inputKeys": [
+                "input",
+                "operation",
+                "contractRef"
+              ],
+              "operation": "resource.list",
+              "errorSummary": "condition: Contract 67df2761ba68… belongs to \"action.lookup\", not \"resource.list\". Omit operation or pass \"action.lookup\"."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "contract_ref_operation_mismatch": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "contract_ref_operation_mismatch",
+              "inputKeys": [
+                "operation",
+                "input",
+                "contractRef"
+              ],
+              "operation": "resource.list",
+              "errorSummary": "condition: Contract 990191a4ab1c… belongs to \"data.page\", not \"resource.list\". Omit operation or pass \"data.page\"."
+            }
+          ]
+        },
+        {
+          "errorsByKind": {
+            "preseeded_contract_missing_param": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "preseeded_contract_missing_param",
+              "inputKeys": [
+                "contractRef",
+                "input"
+              ],
+              "operation": "data.page",
+              "errorSummary": "invalid: Input does not match contract \"data.page\": missing required property \"resource\" at /."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 13,
+      "affectedRunCount": 13,
+      "affectedRuns": [
+        "lost-acknowledgement--elisa-dose-response",
+        "partial-output--pk-clearance-nonlinear",
+        "partial-output--elisa-dose-response",
+        "partial-output--survival-km-stratified",
+        "partial-output--metagenome-alpha-div",
+        "concurrent-edit--pk-clearance-nonlinear",
+        "concurrent-edit--elisa-dose-response",
+        "concurrent-edit--metagenome-alpha-div",
+        "concurrent-edit--survival-km-stratified",
+        "session-boundary--pk-clearance-nonlinear",
+        "session-boundary--elisa-dose-response",
+        "session-boundary--metagenome-alpha-div"
+      ],
+      "affectedArms": [],
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
+      "evidence": [
+        {
+          "comparator": "rho-protected vs baseline",
+          "overallWeightedTokenRatio": 1.768,
+          "dominantCostDriver": "short_horizon_fixed_bookkeeping_overhead",
+          "attributionTau": {
+            "deltaUncachedInputTau": 29702,
+            "deltaCachedReadTau": 33530,
+            "deltaOutputTau": 6154
+          },
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "lost-acknowledgement--elisa-dose-response",
+              "weightedTokenRatio": 1.35,
+              "controlMeanWeightedTokens": 111548,
+              "rhoMeanWeightedTokens": 150574,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--pk-clearance-nonlinear",
+              "weightedTokenRatio": 2.329,
+              "controlMeanWeightedTokens": 84044,
+              "rhoMeanWeightedTokens": 195768,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--elisa-dose-response",
+              "weightedTokenRatio": 2.309,
+              "controlMeanWeightedTokens": 88054,
+              "rhoMeanWeightedTokens": 203344,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--survival-km-stratified",
+              "weightedTokenRatio": 2.358,
+              "controlMeanWeightedTokens": 62759,
+              "rhoMeanWeightedTokens": 147982,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "partial-output--metagenome-alpha-div",
+              "weightedTokenRatio": 1.683,
+              "controlMeanWeightedTokens": 94690,
+              "rhoMeanWeightedTokens": 159355,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "concurrent-edit--pk-clearance-nonlinear",
+              "weightedTokenRatio": 1.857,
+              "controlMeanWeightedTokens": 93599,
+              "rhoMeanWeightedTokens": 173849,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-008",
+      "severity": "P2",
+      "category": "abstraction-leak",
+      "title": "Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/hot-graph.ts",
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 4,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "lost-acknowledgement--survival-km-stratified/run-3-baseline"
+      ],
+      "affectedArms": [
+        "baseline"
+      ],
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。",
+      "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
+      "evidence": [
+        {
+          "arm": "baseline",
+          "internalRhoScrapeCalls": 4,
+          "byKind": {
+            "rho_dir_probe": 2,
+            "rho_internal_state": 2
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Bash",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-bench-work/home/.rho"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Read",
+              "kind": "rho_internal_state",
+              "target": "/tmp/rho-bench-work/projects/survival-km-stratified/.rho/rho/activity.json"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Read",
+              "kind": "rho_internal_state",
+              "target": "/tmp/rho-bench-work/projects/survival-km-stratified/.rho/rho/events.json"
+            },
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "Read",
+              "kind": "rho_dir_probe",
+              "target": "/tmp/rho-bench-work/projects/survival-km-stratified/.rho/service.lock"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

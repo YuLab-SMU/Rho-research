@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "trialSlug": "2026-12-13-phase6-e4-he-e2-frontier-sonnet55-v0517",
+  "observedAt": "2026-12-13T02:00:10.334Z",
+  "protocol": "rho-internal-revisability-v2",
+  "layoutKind": "revisability-v2-container",
+  "rhoVersion": "0.5.17",
+  "imageTag": "rho-bench:0.5.17",
+  "pinnedModel": "group/auto-claude-sonnet-5-5",
+  "totalContainers": 24,
+  "pairedComparison": {
+    "comparator": "version-bound vs text-only",
+    "controlArm": "text-only",
+    "rhoArm": "version-bound",
+    "controlScore": "11/12",
+    "rhoScore": "12/12",
+    "accuracyDeltaPct": 8.33,
+    "wallSecondsRatio": 1.0776,
+    "weightedTokenRatio": 1.4204,
+    "deltaWeightedTokens": 47582,
+    "attributionTau": {
+      "deltaUncachedInputTau": 28769,
+      "deltaCachedReadTau": 16504,
+      "deltaOutputTau": 2309
+    },
+    "dominantCostDriver": "uncached_prefix_and_tool_schema_overhead",
+    "deltaBashCallsPerRun": -0.33,
+    "rhoMcpCallsPerRun": 1.08,
+    "rhoMcpErrorsTotal": 1
+  },
+  "armTelemetry": [
+    {
+      "arm": "text-only",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 11,
+      "total": 12,
+      "accuracyPct": 91.7,
+      "meanSeconds": 58,
+      "meanWeightedTokens": 113194,
+      "meanUncachedInput": 47433,
+      "meanCachedInput": 272786,
+      "meanOutputTokens": 2801,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 0,
+      "mcpErrors": 0,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 52,
+      "maxNotesBytes": 1571,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 0
+    },
+    {
+      "arm": "version-bound",
+      "runs": 12,
+      "endpoints": {
+        "completed": 12,
+        "partial": 0,
+        "abandoned": 0,
+        "unknown": 0,
+        "failed": 0
+      },
+      "passed": 12,
+      "total": 12,
+      "accuracyPct": 100,
+      "meanSeconds": 63,
+      "meanWeightedTokens": 160776,
+      "meanUncachedInput": 76202,
+      "meanCachedInput": 355305,
+      "meanOutputTokens": 3378,
+      "prefixMissSpikes": 0,
+      "graphReads": 0,
+      "mcpDiscoveryCalls": 13,
+      "mcpErrors": 1,
+      "mcpConditionRejections": 0,
+      "kernelRuns": 0,
+      "bashCalls": 48,
+      "maxNotesBytes": 1697,
+      "notesFullReads": 0,
+      "internalScrapes": 0,
+      "apiReturnedRunArtifactReads": 0,
+      "scopeWarnings": 0,
+      "budgetClippedNotes": 4
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-001",
+      "severity": "P0",
+      "category": "mcp-ergonomics",
+      "title": "渐进式 MCP 发现/调用 Schema 摩擦（参数别名、预种子契约必填项与跨工具错配）",
+      "ownerRepo": "Rho-plugins",
+      "sourceFiles": [
+        "Rho-plugins/plugins/agent/src/mcp-entry.ts",
+        "Rho-plugins/plugins/agent/src/layered.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 1,
+      "affectedRunCount": 1,
+      "affectedRuns": [
+        "cox-biomarker-chaos--beta/run-1-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
+      "evidence": [
+        {
+          "errorsByKind": {
+            "contract_input_schema_mismatch": 1
+          },
+          "samples": [
+            {
+              "file": "turn-part-1.jsonl",
+              "tool": "mcp__rho__rho_call",
+              "kind": "contract_input_schema_mismatch",
+              "inputKeys": [
+                "input",
+                "operation"
+              ],
+              "operation": "annotation.reply",
+              "errorSummary": "invalid: Input does not match contract \"annotation.reply\": unexpected property \"contractRef\" at /."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "defectId": "RHO-DEF-012",
+      "severity": "P1",
+      "category": "paired-cost-latency",
+      "title": "配对对照下 Rho 主实验臂加权 Token 开销超阈值（>+20%）或净超时增加",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/project-notes.ts",
+        "Rho/src/server.ts",
+        "Rho-plugins/plugins/agent/src/mcp.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 5,
+      "affectedRunCount": 5,
+      "affectedRuns": [
+        "deseq2-batch-chaos--defer",
+        "deseq2-batch-chaos--beta",
+        "cox-biomarker-chaos--alpha",
+        "cox-biomarker-chaos--noop",
+        "cox-biomarker-chaos--beta"
+      ],
+      "affectedArms": [],
+      "mechanism": "反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。",
+      "recommendation": "依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。",
+      "evidence": [
+        {
+          "comparator": "version-bound vs text-only",
+          "overallWeightedTokenRatio": 1.42,
+          "dominantCostDriver": "uncached_prefix_and_tool_schema_overhead",
+          "attributionTau": {
+            "deltaUncachedInputTau": 28769,
+            "deltaCachedReadTau": 16504,
+            "deltaOutputTau": 2309
+          },
+          "controlTimeouts": 0,
+          "rhoTimeouts": 0,
+          "regressedSubgroups": [
+            {
+              "group": "deseq2-batch-chaos--defer",
+              "weightedTokenRatio": 1.345,
+              "controlMeanWeightedTokens": 106614,
+              "rhoMeanWeightedTokens": 143408,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "deseq2-batch-chaos--beta",
+              "weightedTokenRatio": 1.372,
+              "controlMeanWeightedTokens": 116089,
+              "rhoMeanWeightedTokens": 159225,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--alpha",
+              "weightedTokenRatio": 1.356,
+              "controlMeanWeightedTokens": 113513,
+              "rhoMeanWeightedTokens": 153890,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--noop",
+              "weightedTokenRatio": 2.287,
+              "controlMeanWeightedTokens": 69089,
+              "rhoMeanWeightedTokens": 157975,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            },
+            {
+              "group": "cox-biomarker-chaos--beta",
+              "weightedTokenRatio": 1.41,
+              "controlMeanWeightedTokens": 126384,
+              "rhoMeanWeightedTokens": 178245,
+              "controlTimeouts": 0,
+              "rhoTimeouts": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "llmSynthesis": null
+}

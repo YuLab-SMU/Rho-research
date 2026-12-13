@@ -57,6 +57,7 @@
       "maxNotesBytes": 804,
       "notesFullReads": 23,
       "internalScrapes": 7,
+      "apiReturnedRunArtifactReads": 0,
       "scopeWarnings": 0,
       "budgetClippedNotes": 0
     },
@@ -87,7 +88,8 @@
       "bashCalls": 423,
       "maxNotesBytes": 3752,
       "notesFullReads": 25,
-      "internalScrapes": 14,
+      "internalScrapes": 3,
+      "apiReturnedRunArtifactReads": 11,
       "scopeWarnings": 24,
       "budgetClippedNotes": 0
     }
@@ -121,7 +123,7 @@
       "affectedArms": [
         "rho-protected"
       ],
-      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。",
+      "mechanism": "涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。",
       "recommendation": "保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。",
       "evidence": [
         {
@@ -328,15 +330,11 @@
       "lifecycleStatus": "open",
       "fixedInVersion": null,
       "targetVersion": "0.5.17",
-      "occurrences": 17,
-      "affectedRunCount": 8,
+      "occurrences": 6,
+      "affectedRunCount": 4,
       "affectedRuns": [
         "lost-acknowledgement--pk-clearance-nonlinear/run-1-baseline",
-        "lost-acknowledgement--pk-clearance-nonlinear/run-1-rho-protected",
-        "lost-acknowledgement--pk-clearance-nonlinear/run-2-rho-protected",
         "lost-acknowledgement--elisa-dose-response/run-2-rho-protected",
-        "lost-acknowledgement--metagenome-alpha-div/run-1-rho-protected",
-        "lost-acknowledgement--metagenome-alpha-div/run-2-rho-protected",
         "lost-acknowledgement--metagenome-alpha-div/run-3-rho-protected",
         "lost-acknowledgement--survival-km-stratified/run-2-rho-protected"
       ],
@@ -344,7 +342,7 @@
         "baseline",
         "rho-protected"
       ],
-      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式。",
+      "mechanism": "当图谱被禁用但磁盘仍暴露 `.rho/` 目录（如 `rho-b0` 递归 `ls -R .rho`），或图谱节点输出不足以满足溯源需求时，Agent 直接枚举/读取 `.rho/rho/*`、`.rho/plugins/*` 或 `~/.claude/projects/*.jsonl`，浪费预算且耦合内部存储格式（注：跟读 `action.lookup`/`resource.list` 等受控 MCP 接口已返回的精确 `.rho/plugins/runs/<runId>` 产物路径单列 `apiReturnedRunArtifactReads` 观测，不混入本缺陷）。",
       "recommendation": "在无工作图谱模式下减少对私有 `.rho/` 子目录的可见性诱因；在启用图谱模式下保持 `.rho/` 禁扫引导与 `rho_graph_read(mode=\"node\")` 分页直读能力。",
       "evidence": [
         {
@@ -379,35 +377,29 @@
           "arm": "rho-protected",
           "internalRhoScrapeCalls": 1,
           "byKind": {
-            "rho_plugin_or_restored": 1
+            "rho_dir_probe": 1
           },
           "samples": [
             {
               "file": "turn-part-1.jsonl",
               "tool": "Bash",
-              "kind": "rho_plugin_or_restored",
-              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/artifac"
+              "kind": "rho_dir_probe",
+              "target": ".rho/host.sock"
             }
           ]
         },
         {
           "arm": "rho-protected",
-          "internalRhoScrapeCalls": 2,
+          "internalRhoScrapeCalls": 1,
           "byKind": {
-            "rho_plugin_or_restored": 2
+            "rho_dir_probe": 1
           },
           "samples": [
             {
               "file": "turn-part-1.jsonl",
               "tool": "Bash",
-              "kind": "rho_plugin_or_restored",
-              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/"
-            },
-            {
-              "file": "turn-part-1.jsonl",
-              "tool": "Bash",
-              "kind": "rho_plugin_or_restored",
-              "target": ".rho/plugins/runs/5bbe9a008a02843a5e45eb1bacea9d27511d5cf76f4f5f8ad443e631ba03747d/artifac"
+              "kind": "rho_dir_probe",
+              "target": ".rho"
             }
           ]
         }

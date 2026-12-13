@@ -25,7 +25,7 @@
 
 - **状态**: `open` · **归属仓库**: `Rho-plugins` · **源码位置**: `Rho-plugins/plugins/agent/src/mcp-entry.ts`, `Rho-plugins/plugins/agent/src/layered.ts`, `Rho-plugins/plugins/agent/src/mcp.ts`
 - **触发频次**: `1` 次事件（涉及 `1` 个运行单元：`cox-biomarker-chaos--noop/run-2-text-only`）
-- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）以及预种子 `contractRef` 直调时的参数缺省陷阱（如跳过 `rho_resolve` 后未见 `data.page` 必填 `offset`）或把 `contractRef` 误传给 `rho_graph_read`。
+- **根因机制**: 涵盖四步发现试错（`query` vs `search`、单复数 Owner、未 `resolve` 摘要引用）、预种子 `contractRef` 与 `operation` 错配、直调必填参数缺省（如 `data.page` 缺 `offset`、`resource.list` 缺 `operationId`）或把 `contractRef` 误传给 `rho_graph_read`。
 - **取证摘要**: `{"errorsByKind":{"cross_tool_schema_confusion":1},"samples":[{"file":"turn-part-1.jsonl","tool":"mcp__rho__rho_graph_read","kind":"cross_tool_schema_confusion","inputKeys":["input","contractRef"],"errorSummary":"invalid: Input does not match the graph.read contract."}]}`
 - **修复建议**: 保持 `query` 别名与单复数纠错；为预种子高频操作（如 `data.page` 的 `offset = 0`）补齐安全默认值或在启动提示中内联最小参数签名；在 `rho_graph_read` 报错中显式提示“请改用 `rho_call` 执行 `contractRef`”。
 
