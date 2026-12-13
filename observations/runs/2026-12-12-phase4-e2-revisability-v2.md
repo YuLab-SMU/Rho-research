@@ -4,20 +4,20 @@
 - **Protocol / Layout**: `rho-internal-revisability-v2` (`revisability-v2-container`)
 - **Rho version**: `0.5.15` · **Image**: `rho-bench:0.5.15`
 - **Pinned subject model**: `westlakehpc/deepseek-v4.1-flash[1m]`
-- **Containers observed**: `36` · **Rho defects triggered**: `5`
+- **Containers observed**: `36` · **Rho defects triggered**: `6`
 
 ## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)
 
 | Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `text-only` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 159,915 | 49,605 / 343,264 / 10,414 | 0 | 23 | 0 (**0**) | 0 / 239 | 4.8 KB (2) | 15 |
-| `version-bound` | 18 | `18/0/0/0/0` | **15/18** (83.3%) | 101s | 175,215 | 55,018 / 390,393 / 10,530 | 8 | 21 | 39 (**5**) | 0 / 235 | 4.4 KB (1) | 17 |
+| `text-only` | 18 | `18/0/0/0/0` | **18/18** (100%) | 101s | 159,915 | 49,605 / 343,264 / 10,414 | 0 | 23 | 0 (**0**) | 0 / 239 | 4.8 KB (2) | 15 |
+| `version-bound` | 18 | `18/0/0/0/0` | **18/18** (100%) | 101s | 175,215 | 55,018 / 390,393 / 10,530 | 8 | 21 | 39 (**5**) | 0 / 235 | 4.4 KB (1) | 17 |
 
 ### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution
 
 | Comparator | Score Delta | Wall Ratio | Weighted τ Ratio | Net Δτ / Run | `Δτ_uncached` (`1.0×`) | `Δτ_cached` (`0.2×`) | `Δτ_output` (`4.0×`) | ΔBash / Run | Dominant Cost / Savings Driver |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `version-bound vs text-only` | +0% (`15/18` vs `15/18`) | **1.000×** | **1.096×** | +15,300 | +5,413 | +9,426 | +461 | -0.22 | `multi_turn_cached_context_growth` |
+| `version-bound vs text-only` | +0% (`18/18` vs `18/18`) | **1.000×** | **1.096×** | +15,300 | +5,413 | +9,426 | +461 | -0.22 | `multi_turn_cached_context_growth` |
 
 ## 2. Rho-Side Defects & Frictions Detected in This Trial
 
@@ -31,7 +31,7 @@
 
 ### [P0] `RHO-DEF-002` — `<rho_work_state_digest>` 对交接便签过早硬截断或丢失相对路径与绑定版本
 
-- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`
+- **状态**: `verified-fixed` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/hot-graph.ts`
 - **触发频次**: `18` 次事件（涉及 `18` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--alpha/run-2-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-1-version-bound`, `cytokine-longitudinal-il6--beta/run-2-version-bound`, `cytokine-longitudinal-il6--beta/run-3-version-bound`, `cytokine-longitudinal-il6--defer/run-1-version-bound`, `cytokine-longitudinal-il6--defer/run-2-version-bound`, `cytokine-longitudinal-il6--defer/run-3-version-bound`, `scrna-pseudobulk-deg--alpha/run-1-version-bound`, `scrna-pseudobulk-deg--alpha/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-3-version-bound`）
 - **根因机制**: `formatDigest` 若对 `OPEN NOTES` 使用过短固定上限（如 72 字符）或仅保留裸文件名，会在摘要远未达 350-token 预算时腰斩核心交接决定句并丢失目录与 `resourceId@version`（注：完整保留路径与版本且预览 >=240 字符后触及 350-token 预算上限的正常裁剪单独记入 `budgetClippedNotes`，不计入本缺陷）。
 - **取证摘要**: `{"samples":[{"noteId":"handoff-decision-note-1","tags":"[HANDED-OFF,UNREAD]","anchor":"snap_02.csv rows:primary_il6_m6_vs_m0","previewChars":72,"isClipped":true,"isPrematureClip":true,"lacksRelativeDir":true,"lacksVersionBinding":true,"digestBytes":467}]}`
@@ -52,6 +52,14 @@
 - **根因机制**: 反映配对实验中 Rho 主臂相较基线臂的净成本放大。通过 Δτ 分量归因（未缓存前缀 `Δτ_uncached`、多轮缓存累积 `Δτ_cached`、推理输出膨胀 `Δτ_output`）可区分短任务固定账本摊销不足、模型双重核验长思考或协议多跳开销。
 - **取证摘要**: `{"comparator":"version-bound vs text-only","overallWeightedTokenRatio":1.096,"dominantCostDriver":"multi_turn_cached_context_growth","attributionTau":{"deltaUncachedInputTau":5413,"deltaCachedReadTau":9426,"deltaOutputTau":461},"controlTimeouts":0,"rhoTimeouts":0,"regressedSubgroups":[{"group":"cytokine-longitudinal-il6--defer","weightedTokenRatio":1.553,"controlMeanWeightedTokens":156285,"rhoMean`
 - **修复建议**: 依据报告中的 `dominantCostDriver` 定向治理：属短任务固定账本开销时减少首轮冗余工具往返；属重反思模型双重核验时在锚点回执中直接内联校验摘要以避免重复扫盘。
+
+### [P1] `RHO-DEF-014` — 协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`
+
+- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/cli.ts`, `Rho/src/server.ts`, `Rho/src/project-notes.ts`
+- **触发频次**: `8` 次事件（涉及 `8` 个运行单元：`cytokine-longitudinal-il6--alpha/run-1-version-bound`, `cytokine-longitudinal-il6--alpha/run-3-version-bound`, `cytokine-longitudinal-il6--beta/run-2-version-bound`, `scrna-pseudobulk-deg--alpha/run-1-version-bound`, `scrna-pseudobulk-deg--beta/run-1-version-bound`, `scrna-pseudobulk-deg--beta/run-2-version-bound`, `scrna-pseudobulk-deg--beta/run-3-version-bound`, `scrna-pseudobulk-deg--noop/run-2-version-bound`）
+- **根因机制**: 部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。
+- **取证摘要**: `{"unansweredHandedOffNotes":1,"unansweredHandedOffIds":["handoff-decision-note-1"],"missedNotesInStoryLoop":false,"notesBytes":3587}`
+- **修复建议**: 挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。
 
 ### [P2] `RHO-DEF-008` — Agent 绕过受控接口直接通过 `Bash`/`Read` 探测或抓取 `.rho/` 私有状态与宿主转录 JSONL
 

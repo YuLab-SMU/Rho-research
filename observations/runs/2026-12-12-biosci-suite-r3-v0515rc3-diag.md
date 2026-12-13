@@ -4,7 +4,7 @@
 - **Protocol / Layout**: `rho-story-loop-container-v1` (`story-loop-container`)
 - **Rho version**: `0.5.15-rc3` · **Image**: `rho-bench:0.5.15-rc3`
 - **Pinned subject model**: `westlakehpc/deepseek-v4.1-flash[1m]`
-- **Containers observed**: `27` · **Rho defects triggered**: `4`
+- **Containers observed**: `27` · **Rho defects triggered**: `5`
 
 ## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)
 
@@ -24,7 +24,7 @@
 
 ### [P1] `RHO-DEF-004` — 长程多步任务中 `project-notes.md` 线性膨胀（>12 KB）且注入启动摘要后仍被全量重读
 
-- **状态**: `verified-fixed` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/project-notes.ts`, `Rho/src/graph/hot-graph.ts`
+- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/project-notes.ts`, `Rho/src/graph/hot-graph.ts`
 - **触发频次**: `18` 次事件（涉及 `3` 个运行单元：`pa14-story-loop/run-1-rho-b3`, `pa14-story-loop/run-2-rho-b3`, `pa14-story-loop/run-3-rho-b3`）
 - **根因机制**: 多会话持续向同一份 `project-notes.md` 追加章节（7 步可达 17–24 KB），后续会话收到 `<rho_work_state_digest>` 后仍无偏移地从头全量 `Read("project-notes.md")`，造成缓存输入 Token 随步数二次方累积。
 - **取证摘要**: `{"notesBytes":15414,"notesLines":221,"notesSections":5,"notesFullReadCalls":6,"notesPostDigestFullReads":6,"notesReadTotalChars":62806}`
@@ -37,6 +37,14 @@
 - **根因机制**: 即使会话未启用协作工作流或无需 Studio UI 操作，宿主仍挂载完整延迟 MCP 工具集与多项插件 Skills，既抬高首轮未缓存输入前缀，又诱导中途调用 `ToolSearch` 变更工具定义触发 `PrefixMissSpikes`。
 - **取证摘要**: `{"midRunToolSearchCalls":1,"prefixMissSpikes":1}`
 - **修复建议**: 按会话画像与实际启用的能力裁剪暴露的 MCP 工具和 Claude 插件 Skills，避免无引导状态下的无效工具探测与前缀缓存失效。
+
+### [P1] `RHO-DEF-014` — 协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`
+
+- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/cli.ts`, `Rho/src/server.ts`, `Rho/src/project-notes.ts`
+- **触发频次**: `3` 次事件（涉及 `3` 个运行单元：`silent-trap-bix-30/run-1-rho-b3`, `silent-trap-bix-30/run-2-rho-b3`, `silent-trap-bix-30/run-3-rho-b3`）
+- **根因机制**: 部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。
+- **取证摘要**: `{"unansweredHandedOffNotes":0,"unansweredHandedOffIds":[],"missedNotesInStoryLoop":true,"notesBytes":0}`
+- **修复建议**: 挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。
 
 ### [P2] `RHO-DEF-007` — 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表
 

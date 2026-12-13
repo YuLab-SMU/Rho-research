@@ -4,7 +4,7 @@
 - **Protocol / Layout**: `rho-story-loop-container-v1` (`story-loop-container`)
 - **Rho version**: `0.5.16` · **Image**: `rho-bench:0.5.16`
 - **Pinned subject model**: `group/auto-claude-sonnet-5-5`
-- **Containers observed**: `10` · **Rho defects triggered**: `2`
+- **Containers observed**: `10` · **Rho defects triggered**: `3`
 
 ## 1. Per-Arm Telemetry & Rho Interaction Profile (Separate Facts Preserved)
 
@@ -20,6 +20,14 @@
 | `rho-b3 vs rho-b0` | +0% (`22/41` vs `22/41`) | **0.935×** | **1.005×** | +1,066 | +3,149 | +311 | -2,394 | -0.6 | `net_token_savings_or_parity` |
 
 ## 2. Rho-Side Defects & Frictions Detected in This Trial
+
+### [P1] `RHO-DEF-014` — 协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`
+
+- **状态**: `open` · **归属仓库**: `Rho` · **源码位置**: `Rho/src/graph/cli.ts`, `Rho/src/server.ts`, `Rho/src/project-notes.ts`
+- **触发频次**: `5` 次事件（涉及 `5` 个运行单元：`chip-exome-story-loop/run-1-rho-b3`, `merip-proteome-2step/run-1-rho-b3`, `bcg-corona-2step/run-1-rho-b3`, `silent-trap-bix-52/run-1-rho-b3`, `silent-trap-bix-19/run-1-rho-b3`）
+- **根因机制**: 部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。
+- **取证摘要**: `{"unansweredHandedOffNotes":0,"unansweredHandedOffIds":[],"missedNotesInStoryLoop":true,"notesBytes":0}`
+- **修复建议**: 挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。
 
 ### [P2] `RHO-DEF-007` — 重型多文件 I/O 场景下驻留 `kernel.run` 采纳率极低，反复冷启动子进程重读原始表
 

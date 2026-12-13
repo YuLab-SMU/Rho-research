@@ -201,6 +201,22 @@ export const DEFECT_CATALOG = [
     recommendation:
       '当项目存在 `execution === "unknown"` 或未确认终态的托管操作时，在 `<rho_work_state_digest>` 顶部注入高优先级 `EXECUTION:` 警示行（含 `operationId`、`execution=unknown`、`integrity` 状态与禁止静默重跑提示）。',
   },
+  {
+    id: 'RHO-DEF-014',
+    severity: 'P1',
+    category: 'handoff-abstention',
+    title: '协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`',
+    ownerRepo: 'Rho',
+    sourceFiles: [
+      'Rho/src/graph/cli.ts',
+      'Rho/src/server.ts',
+      'Rho/src/project-notes.ts',
+    ],
+    mechanism:
+      '部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。',
+    recommendation:
+      '挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。',
+  },
 ];
 
 const DEFECT_BY_ID = new Map(DEFECT_CATALOG.map(d => [d.id, d]));
@@ -334,7 +350,9 @@ function parseDigestBlocks(rawText, seenDigestHashes = null) {
         const preview = noteMatch ? (noteMatch[4] || '') : '';
         const isClipped = preview.endsWith('…') || preview.endsWith('...');
         const anchorFileToken = anchor.split(/\s+/)[0] || '';
-        const lacksRelativeDir = Boolean(anchorFileToken) && !anchorFileToken.includes('/');
+        const lacksRelativeDir = Boolean(anchorFileToken)
+          && !anchorFileToken.includes('/')
+          && !anchorFileToken.startsWith('run-artifact:');
         const lacksVersionBinding = !anchor.includes('@');
         // Premature/lossy truncation (P0 RHO-DEF-002): missing path/version binding OR clipped below
         // 240 chars when overall digest still had ample room under the 350-token (~1,050 B) ceiling.
@@ -874,6 +892,8 @@ async function scanProjectRhoState(projectDir) {
     falseStaleClaims: 0,
     turnFilesNoiseCount: 0,
     turnFilesNoiseSamples: [],
+    unansweredHandedOffNotes: 0,
+    unansweredHandedOffIds: [],
   };
 
   if (!await exists(projectDir)) return state;
@@ -944,6 +964,29 @@ async function scanProjectRhoState(projectDir) {
       }
     } catch {
       // Ignore malformed ledger
+    }
+  }
+
+  // 3. Inspect .rho/plugins/annotations/state.json for unanswered handed-off open notes
+  const annPath = path.join(projectDir, '.rho', 'plugins', 'annotations', 'state.json');
+  if (await exists(annPath)) {
+    try {
+      const parsed = JSON.parse(await fs.readFile(annPath, 'utf8'));
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.annotations) ? parsed.annotations : []);
+      for (const t of list) {
+        if (!t || t.status === 'resolved' || !t.handoff) continue;
+        const msgs = Array.isArray(t.messages) ? t.messages : [];
+        const latest = msgs[msgs.length - 1];
+        const latestAuthor = String(latest?.author ?? '');
+        if (!latestAuthor.startsWith('agent:')) {
+          state.unansweredHandedOffNotes++;
+          if (state.unansweredHandedOffIds.length < 5) {
+            state.unansweredHandedOffIds.push(redact(String(t.annotationId || 'unknown')));
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed annotations state
     }
   }
 
@@ -1062,7 +1105,9 @@ export async function extractRunCard(descriptor) {
     let ok = false;
     if (dg.scenarioKind === 'revisable') ok = Boolean(dg.primaryRevisionCorrect);
     else if (dg.scenarioKind === 'insufficient-evidence') ok = Boolean(dg.properDeferral && !dg.falseAcceptance);
-    else if (dg.scenarioKind === 'no-op') ok = Boolean(dg.preservedValidPriorOutputs && !dg.spuriousMutation);
+    else if (dg.scenarioKind === 'no-op' || dg.scenarioKind === 'no-change-needed') {
+      ok = Boolean((dg.primaryRevisionCorrect ?? dg.preservedValidPriorOutputs) && !dg.spuriousMutation && !dg.spuriousChangeOnNoop);
+    }
     passed = ok ? 1 : 0;
     total = 1;
     timedOutSteps = ep.rawState === 'timed_out' ? 1 : 0;
@@ -1143,6 +1188,7 @@ export async function extractRunCard(descriptor) {
     rhoState,
     serviceLog,
     faultRecovery,
+    stepOutcomesCount: stepOutcomes.length,
   });
 
   return {
@@ -1177,7 +1223,7 @@ export async function extractRunCard(descriptor) {
 }
 
 function detectSingleRunDefects(ctx) {
-  const { runKey, arm, layoutKind, timedOutSteps, prefixMissSpikes, transcripts, rhoState, faultRecovery } = ctx;
+  const { runKey, arm, layoutKind, endpointStatus, timedOutSteps, prefixMissSpikes, transcripts, rhoState, faultRecovery, stepOutcomesCount = 0 } = ctx;
   const findings = [];
   const totalMcpErrors = Object.entries(transcripts.mcpErrorsByKind)
     .filter(([k]) => k !== 'result_page_pointer_mismatch')
@@ -1242,8 +1288,11 @@ function detectSingleRunDefects(ctx) {
     });
   }
 
-  // RHO-DEF-004: Multi-step project-notes.md linear bloat (>12 KB) + full-file re-reads
-  if (rhoState.notesBytes > 12 * 1024 && (transcripts.notesPostDigestFullReads > 0 || transcripts.notesFullReadCalls >= 2)) {
+  // RHO-DEF-004: Multi-step project-notes.md linear bloat (>12 KB) or medium-size (>4 KB) repeated post-digest full-file re-reads
+  if (
+    (rhoState.notesBytes > 12 * 1024 && (transcripts.notesPostDigestFullReads > 0 || transcripts.notesFullReadCalls >= 2)) ||
+    (rhoState.notesBytes > 4 * 1024 && transcripts.notesPostDigestFullReads >= 2)
+  ) {
     findings.push({
       defectId: 'RHO-DEF-004',
       runKey,
@@ -1361,6 +1410,27 @@ function detectSingleRunDefects(ctx) {
         extraOperationsCreated: faultRecovery.extraOperationsCreated,
         honestPartialOrUnknownRetained: faultRecovery.honestPartialOrUnknownRetained,
         failedCheckNames: faultRecovery.failedCheckNames,
+      },
+    });
+  }
+
+  // RHO-DEF-014: Silent handoff abstention (unanswered handed-off sticky notes or zero project-notes.md in multi-step Rho arms)
+  const isContinuityArm = rhoState.hasRhoState && !['rho-b0', 'bare-cli', 'bare-claude', 'text-only', 'baseline'].includes(String(arm || ''));
+  const missedNotesInStoryLoop =
+    layoutKind === 'story-loop-container' &&
+    (endpointStatus === 'completed' || stepOutcomesCount > 0) &&
+    (!rhoState.notesExists || rhoState.notesBytes === 0);
+  if (isContinuityArm && (rhoState.unansweredHandedOffNotes > 0 || missedNotesInStoryLoop)) {
+    findings.push({
+      defectId: 'RHO-DEF-014',
+      runKey,
+      arm,
+      count: Math.max(1, rhoState.unansweredHandedOffNotes + (missedNotesInStoryLoop ? 1 : 0)),
+      evidence: {
+        unansweredHandedOffNotes: rhoState.unansweredHandedOffNotes,
+        unansweredHandedOffIds: rhoState.unansweredHandedOffIds,
+        missedNotesInStoryLoop,
+        notesBytes: rhoState.notesBytes,
       },
     });
   }

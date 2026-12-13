@@ -514,3 +514,84 @@ test('E3 fault-matrix layout extracts 4-fact receipts, classifies condition reje
     await fs.rm(scratch, { recursive: true, force: true });
   }
 });
+
+test('WP15 calibration: no-change-needed grading, >4KB repeated post-digest notes reads (DEF-004), and RHO-DEF-014 handoff abstention', async () => {
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-observer-wp15-'));
+  try {
+    const outDir = path.join(scratch, 'work', 'wp15-sample');
+    const canonicalDir = path.join(scratch, 'observations');
+    const runDir = path.join(outDir, 'cells', 'cox-biomarker-chaos--noop', 'run-1-version-bound');
+    await fs.mkdir(path.join(runDir, 'transcripts'), { recursive: true });
+    await fs.mkdir(path.join(runDir, 'project', '.rho', 'rho'), { recursive: true });
+    await fs.mkdir(path.join(runDir, 'project', '.rho', 'plugins', 'annotations'), { recursive: true });
+    await fs.writeFile(path.join(runDir, 'service.log'), '');
+    // Medium-size notes (6 KB, under 12 KB cliff) read twice after digest -> must fire RHO-DEF-004
+    await fs.writeFile(path.join(runDir, 'project', 'project-notes.md'), '## Session 1\n' + 'a'.repeat(6 * 1024));
+    // Handed-off open annotation with no agent reply -> must fire RHO-DEF-014
+    await fs.writeFile(
+      path.join(runDir, 'project', '.rho', 'plugins', 'annotations', 'state.json'),
+      JSON.stringify([{
+        annotationId: 'handoff-decision-note-1',
+        version: 2,
+        status: 'open',
+        handoff: { requestedAt: '2026-12-12T23:00:00Z', requestedBy: 'operator' },
+        messages: [{ id: 'm1', author: 'operator', draft: { text: 'Confirm no change.' } }],
+        reads: [],
+      }])
+    );
+    await fs.writeFile(
+      path.join(runDir, 'transcripts', 'turn-1.jsonl'),
+      [
+        JSON.stringify({ type: 'attachment', attachment: { stdout: '<rho_work_state_digest project="cox" revision="1">\nSummary: 1 work lines.\n</rho_work_state_digest>' } }),
+        JSON.stringify({
+          message: {
+            id: 'a1',
+            role: 'assistant',
+            content: [
+              { type: 'tool_use', id: 'r1', name: 'Read', input: { file_path: 'project-notes.md' } },
+              { type: 'tool_use', id: 'r2', name: 'Read', input: { file_path: 'project-notes.md' } },
+            ],
+          },
+        }),
+      ].join('\n') + '\n'
+    );
+    await fs.writeFile(
+      path.join(runDir, 'episode-result.json'),
+      JSON.stringify({
+        endpointStatus: 'completed',
+        rawState: 'completed',
+        seconds: 40,
+        runtimeVersions: { rho: '0.5.16' },
+        domainGrade: {
+          scenarioKind: 'no-change-needed',
+          primaryRevisionCorrect: true,
+          spuriousChangeOnNoop: false,
+        },
+        metrics: { ledger: { weightedTokens: 80000 } },
+      })
+    );
+
+    const observer = createBenchmarkObserver({
+      outDir,
+      canonicalDir,
+      manifest: { protocol: 'rho-internal-revisability-v2', createdAt: '2026-12-12T23:00:00Z' },
+      layoutKind: 'revisability-v2-container',
+      enableCanonicalSync: false,
+      quiet: true,
+    });
+    const card = await observer.observeRun({
+      runDir,
+      suiteId: 'cox-biomarker-chaos',
+      cellId: 'cox-biomarker-chaos--noop',
+      arm: 'version-bound',
+      block: 1,
+      runKey: 'cox-biomarker-chaos--noop/run-1-version-bound',
+    });
+
+    assert.equal(card.score.passed, 1, 'no-change-needed with primaryRevisionCorrect=true and spuriousChangeOnNoop=false must score 1/1');
+    assert.ok(card.detectedDefectIds.includes('RHO-DEF-004'), `Expected RHO-DEF-004 for 6KB notes with 2 post-digest full reads, got [${card.detectedDefectIds}]`);
+    assert.ok(card.detectedDefectIds.includes('RHO-DEF-014'), `Expected RHO-DEF-014 for unanswered handed-off sticky note, got [${card.detectedDefectIds}]`);
+  } finally {
+    await fs.rm(scratch, { recursive: true, force: true });
+  }
+});

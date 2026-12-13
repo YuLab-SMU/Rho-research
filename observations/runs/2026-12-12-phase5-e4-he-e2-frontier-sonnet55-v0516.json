@@ -12,8 +12,8 @@
     "comparator": "version-bound vs text-only",
     "controlArm": "text-only",
     "rhoArm": "version-bound",
-    "controlScore": "10/12",
-    "rhoScore": "10/12",
+    "controlScore": "12/12",
+    "rhoScore": "12/12",
     "accuracyDeltaPct": 0,
     "wallSecondsRatio": 0.9004,
     "weightedTokenRatio": 0.8799,
@@ -39,9 +39,9 @@
         "unknown": 0,
         "failed": 0
       },
-      "passed": 10,
+      "passed": 12,
       "total": 12,
-      "accuracyPct": 83.3,
+      "accuracyPct": 100,
       "meanSeconds": 40,
       "meanWeightedTokens": 89216,
       "meanUncachedInput": 38788,
@@ -70,9 +70,9 @@
         "unknown": 0,
         "failed": 0
       },
-      "passed": 10,
+      "passed": 12,
       "total": 12,
-      "accuracyPct": 83.3,
+      "accuracyPct": 100,
       "meanSeconds": 36,
       "meanWeightedTokens": 78503,
       "meanUncachedInput": 33644,
@@ -92,6 +92,69 @@
       "budgetClippedNotes": 0
     }
   ],
-  "defects": [],
+  "defects": [
+    {
+      "defectId": "RHO-DEF-014",
+      "severity": "P1",
+      "category": "handoff-abstention",
+      "title": "协作交接静默弃权：未回复 `[HANDED-OFF]` 便签或长程多步任务零写入 `project-notes.md`",
+      "ownerRepo": "Rho",
+      "sourceFiles": [
+        "Rho/src/graph/cli.ts",
+        "Rho/src/server.ts",
+        "Rho/src/project-notes.ts"
+      ],
+      "lifecycleStatus": "open",
+      "fixedInVersion": null,
+      "targetVersion": "0.5.17",
+      "occurrences": 12,
+      "affectedRunCount": 12,
+      "affectedRuns": [
+        "deseq2-batch-chaos--alpha/run-1-version-bound",
+        "deseq2-batch-chaos--alpha/run-2-version-bound",
+        "deseq2-batch-chaos--beta/run-1-version-bound",
+        "deseq2-batch-chaos--beta/run-2-version-bound",
+        "deseq2-batch-chaos--defer/run-1-version-bound",
+        "deseq2-batch-chaos--defer/run-2-version-bound",
+        "cox-biomarker-chaos--alpha/run-1-version-bound",
+        "cox-biomarker-chaos--alpha/run-2-version-bound",
+        "cox-biomarker-chaos--beta/run-1-version-bound",
+        "cox-biomarker-chaos--beta/run-2-version-bound",
+        "cox-biomarker-chaos--noop/run-1-version-bound",
+        "cox-biomarker-chaos--noop/run-2-version-bound"
+      ],
+      "affectedArms": [
+        "version-bound"
+      ],
+      "mechanism": "部分模型（如 Sonnet-5-5）在完成任务主产物后会直接静默结束会话，既不通过 `annotation.reply` 回执已交接便签，也不在多步任务中创建或更新 `project-notes.md`，导致下游人类或下一棒 Agent 失去连续性交接记录。",
+      "recommendation": "挂载冷读一次性 Claude Code `Stop` 钩子（`rho graph stop-check --hook-json`），仅在存在未回复交接便签或已落盘工作文件却缺失当前会话笔记章节时阻断一次提醒，且通过 `stop_hook_active` 与会话 marker 严格保证绝不循环。",
+      "evidence": [
+        {
+          "unansweredHandedOffNotes": 1,
+          "unansweredHandedOffIds": [
+            "handoff-decision-note-1"
+          ],
+          "missedNotesInStoryLoop": false,
+          "notesBytes": 0
+        },
+        {
+          "unansweredHandedOffNotes": 1,
+          "unansweredHandedOffIds": [
+            "handoff-decision-note-1"
+          ],
+          "missedNotesInStoryLoop": false,
+          "notesBytes": 0
+        },
+        {
+          "unansweredHandedOffNotes": 1,
+          "unansweredHandedOffIds": [
+            "handoff-decision-note-1"
+          ],
+          "missedNotesInStoryLoop": false,
+          "notesBytes": 0
+        }
+      ]
+    }
+  ],
   "llmSynthesis": null
 }

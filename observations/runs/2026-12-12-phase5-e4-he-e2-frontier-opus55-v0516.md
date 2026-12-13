@@ -10,14 +10,14 @@
 
 | Arm | Runs | Endpoints (`comp/part/aban/unk/fail`) | Domain Score | Mean Sec | Mean Weighted τ | Uncached / Cached / Out | Prefix Spikes | `graph_read` | MCP `idx/res/call` (Err) | `kernel.run` / `Bash` | Max `notes.md` (Full Reads) | `.rho/` Scrapes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `text-only` | 6 | `6/0/0/0/0` | **5/6** (83.3%) | 70s | 156,982 | 66,506 / 365,340 / 4,352 | 0 | 0 | 0 (**0**) | 0 / 32 | 2.3 KB (0) | 0 |
-| `version-bound` | 6 | `6/0/0/0/0` | **5/6** (83.3%) | 83s | 207,211 | 101,695 / 432,154 / 4,771 | 0 | 6 | 6 (**0**) | 0 / 28 | 2.2 KB (0) | 0 |
+| `text-only` | 6 | `6/0/0/0/0` | **6/6** (100%) | 70s | 156,982 | 66,506 / 365,340 / 4,352 | 0 | 0 | 0 (**0**) | 0 / 32 | 2.3 KB (0) | 0 |
+| `version-bound` | 6 | `6/0/0/0/0` | **6/6** (100%) | 83s | 207,211 | 101,695 / 432,154 / 4,771 | 0 | 6 | 6 (**0**) | 0 / 28 | 2.2 KB (0) | 0 |
 
 ### 1.1 Paired Control-vs-Rho Delta & Δτ Cost Attribution
 
 | Comparator | Score Delta | Wall Ratio | Weighted τ Ratio | Net Δτ / Run | `Δτ_uncached` (`1.0×`) | `Δτ_cached` (`0.2×`) | `Δτ_output` (`4.0×`) | ΔBash / Run | Dominant Cost / Savings Driver |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `version-bound vs text-only` | +0% (`5/6` vs `5/6`) | **1.188×** | **1.320×** | +50,229 | +35,189 | +13,363 | +1,678 | -0.67 | `uncached_prefix_and_tool_schema_overhead` |
+| `version-bound vs text-only` | +0% (`6/6` vs `6/6`) | **1.188×** | **1.320×** | +50,229 | +35,189 | +13,363 | +1,678 | -0.67 | `uncached_prefix_and_tool_schema_overhead` |
 
 ## 2. Rho-Side Defects & Frictions Detected in This Trial
 

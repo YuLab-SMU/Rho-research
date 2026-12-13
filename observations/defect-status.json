@@ -18,9 +18,9 @@
       "ownerRepo": "Rho"
     },
     "RHO-DEF-004": {
-      "status": "verified-fixed",
-      "fixedInVersion": "0.5.16",
-      "ownerRepo": "Rho"
+      "status": "open",
+      "ownerRepo": "Rho",
+      "targetVersion": "0.5.17"
     },
     "RHO-DEF-005": {
       "status": "verified-fixed",
@@ -65,6 +65,11 @@
     "RHO-DEF-013": {
       "status": "open",
       "ownerRepo": "Rho-core",
+      "targetVersion": "0.5.17"
+    },
+    "RHO-DEF-014": {
+      "status": "open",
+      "ownerRepo": "Rho",
       "targetVersion": "0.5.17"
     }
   }
