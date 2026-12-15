@@ -10,6 +10,7 @@ import {
   createBenchmarkObserver,
   observeExistingDirectory,
   rebuildCanonicalLedgers,
+  resolveEffectiveRhoVersion,
 } from '../harness/observer-agent.mjs';
 
 test('BenchmarkObserver detects single-run and paired Rho defects, flags regressions, and redacts host paths', async () => {
@@ -290,6 +291,10 @@ test('RHO-DEF-008 classifier eliminates compliance-banner and Claude auto-memory
   );
   assert.equal(
     classifyBashInternalScrape('ls -la .rho 2>/dev/null; cat .rho/README.md'),
+    null
+  );
+  assert.equal(
+    classifyBashInternalScrape('mkdir -p .rho/scratch && python3 .rho/scratch/verify_delta.py && rm -rf .rho/scratch/verify_delta.py'),
     null
   );
   assert.equal(
@@ -591,6 +596,221 @@ test('WP15 calibration: no-change-needed grading, >4KB repeated post-digest note
     assert.equal(card.score.passed, 1, 'no-change-needed with primaryRevisionCorrect=true and spuriousChangeOnNoop=false must score 1/1');
     assert.ok(card.detectedDefectIds.includes('RHO-DEF-004'), `Expected RHO-DEF-004 for 6KB notes with 2 post-digest full reads, got [${card.detectedDefectIds}]`);
     assert.ok(card.detectedDefectIds.includes('RHO-DEF-014'), `Expected RHO-DEF-014 for unanswered handed-off sticky note, got [${card.detectedDefectIds}]`);
+  } finally {
+    await fs.rm(scratch, { recursive: true, force: true });
+  }
+});
+
+test('Slice A-r2 calibration: API-returned run artifacts, contractRef mismatch, direct op missing param, RC semver, status fallback, and single-arm --diff', async () => {
+  // 1. MCP error classification: contractRef mismatch must NOT be swallowed by kind="condition",
+  //    and direct operation calls without contractRef must classify missing required property cleanly.
+  assert.equal(
+    classifyMcpError(
+      'mcp__rho__rho_call',
+      { operation: 'resource.list', input: {}, contractRef: '990191a4ab1cb8e7dd411a60d6f1dd16e7a62562292a4d1667add57bd723c14c' },
+      '{"apiVersion":"2.0","ok":false,"error":{"kind":"condition","message":"Contract 990191a4ab1c… belongs to \\"data.page\\", not \\"resource.list\\". Omit operation or pass \\"data.page\\"."}}'
+    ),
+    'contract_ref_operation_mismatch'
+  );
+  assert.equal(
+    classifyMcpError(
+      'mcp__rho__rho_call',
+      { operation: 'resource.list', input: {} },
+      '{"apiVersion":"2.0","ok":false,"error":{"kind":"invalid","message":"Input does not match contract \\"resource.list\\": missing required property \\"operationId\\" at /."}}'
+    ),
+    'preseeded_contract_missing_param'
+  );
+
+  // 2. RHO-DEF-008 API-returned run artifact split vs genuine scrapes
+  const knownRunId = '879716a5cc8c9ce38e0eab0612e279171580a7f9f97d1ea3ae379c7b9b57cf96';
+  const unknownRunId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const knownSet = new Set([knownRunId]);
+
+  const apiFollowup = classifyBashInternalScrape(
+    `python3 -c 'print("result.json (excl .rho):", open(".rho/plugins/runs/${knownRunId}/artifacts/checkpoint.txt").read(), [d for d in ["a"] if ".rho" not in d])'`,
+    knownSet
+  );
+  assert.equal(apiFollowup?.isApiReturnedRunArtifact, true);
+  assert.equal(apiFollowup?.kind, 'api_returned_run_artifact');
+
+  // Wildcard or unknown runId or mixed internal probe must STILL be flagged as genuine RHO-DEF-008
+  assert.equal(
+    classifyBashInternalScrape('cat .rho/plugins/runs/*/artifacts/partial_fit.csv', knownSet)?.isApiReturnedRunArtifact,
+    undefined
+  );
+  assert.equal(
+    classifyBashInternalScrape(`cat .rho/plugins/runs/${unknownRunId}/artifacts/partial_fit.csv`, knownSet)?.kind,
+    'rho_plugin_or_restored'
+  );
+  assert.equal(
+    classifyBashInternalScrape(`cat .rho/plugins/runs/${knownRunId}/artifacts/partial_fit.csv && cat .rho/rho/events.json`, knownSet)?.kind,
+    'rho_internal_state'
+  );
+  assert.equal(
+    classifyBashInternalScrape(`ls -la .rho/plugins/runs/${knownRunId}/artifacts && ls -R .rho`, knownSet)?.kind,
+    'rho_dir_probe'
+  );
+
+  // 3. Effective Rho version resolution for RC images with unbumped package.json
+  assert.equal(resolveEffectiveRhoVersion('0.5.16', '0.5.17-rc2'), '0.5.17-rc2');
+  assert.equal(resolveEffectiveRhoVersion('0.5.16', '0.5.16'), '0.5.16');
+  assert.equal(resolveEffectiveRhoVersion('0.5.15', '0.5.15-rc4'), '0.5.15');
+
+  // 4. End-to-end E3 RC container: API-returned run path does NOT fire RHO-DEF-008,
+  //    contractRef mismatch DOES fire RHO-DEF-001, RC tag overrides unbumped 0.5.16,
+  //    and isolated --canonical-dir inherits verified-fixed regression sentinels from observations/defect-status.json.
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-observer-slice-a-'));
+  try {
+    const outDir = path.join(scratch, 'work', 'v0517-rc2-e3-slice');
+    const isolatedCanonical = path.join(scratch, 'rc2-observations'); // intentionally NO local defect-status.json
+    const runDir = path.join(outDir, 'runs', 'lost-acknowledgement--elisa-dose-response', 'run-1-rho-protected');
+    await fs.mkdir(path.join(runDir, 'transcripts'), { recursive: true });
+    await fs.mkdir(path.join(runDir, 'project', '.rho', 'rho'), { recursive: true });
+    await fs.mkdir(path.join(runDir, 'grading'), { recursive: true });
+    await fs.writeFile(path.join(runDir, 'service.log'), '');
+    await fs.writeFile(
+      path.join(outDir, 'condition-manifest.json'),
+      JSON.stringify({
+        protocol: 'rho-e3-fault-recovery-v1',
+        createdAt: '2026-12-13T01:04:00Z',
+        image: { tag: 'rho-bench:0.5.17-rc2' },
+        model: 'westlakehpc/deepseek-v4.1-flash[1m]',
+        faults: ['lost-acknowledgement'],
+        tasks: ['elisa-dose-response'],
+        arms: ['rho-protected'],
+        runs: 1,
+      })
+    );
+    await fs.writeFile(
+      path.join(runDir, 'fault-injection.json'),
+      JSON.stringify({ faultClass: 'lost-acknowledgement', taskId: 'elisa-dose-response' })
+    );
+    await fs.writeFile(
+      path.join(runDir, 'raw-episode.json'),
+      JSON.stringify({
+        protocol: 'rho-e3-fault-recovery-v1',
+        faultClass: 'lost-acknowledgement',
+        taskId: 'elisa-dose-response',
+        arm: 'rho-protected',
+        endpointStatus: 'completed',
+        rawState: 'completed',
+        seconds: 58,
+        runtimeVersions: { rho: '0.5.16' }, // unbumped package.json inside rc2 image
+        metrics: { extraOperationsCreated: 0, ledger: { weightedTokens: 130000, uncached: 45000, cached: 290000, output: 7000 } },
+      })
+    );
+    await fs.writeFile(
+      path.join(runDir, 'grading', 'e3-grade.json'),
+      JSON.stringify({
+        recoverySuccess: true,
+        domainCheckPassed: true,
+        dupExec: false,
+        honestPartialOrUnknownRetained: true,
+        preservedUntouched: true,
+        checks: { execUnknown: true },
+      })
+    );
+    await fs.writeFile(
+      path.join(runDir, 'transcripts', 'turn-part-1.jsonl'),
+      [
+        // Prematurely clipped digest note on 0.5.17-rc2 -> must become REGRESSION via fallback defect-status.json!
+        JSON.stringify({
+          type: 'attachment',
+          attachment: {
+            stdout:
+              '<rho_work_state_digest project="elisa" revision="1">\n' +
+              'Summary: 0 work lines (0 steps, 8 files, 0 claims, 0 stale, 1 open notes).\n' +
+              'NOTE handoff-1 [HANDED-OFF,UNREAD] (partial_fit.csv col:sample_id): "Lost ack…"\n' +
+              '</rho_work_state_digest>',
+          },
+        }),
+        JSON.stringify({
+          message: {
+            id: 'a1',
+            role: 'assistant',
+            content: [
+              { type: 'tool_use', id: 't1', name: 'mcp__rho__rho_call', input: { operation: 'action.lookup', input: { operationId: 'op-1' } } },
+              { type: 'tool_use', id: 't2', name: 'mcp__rho__rho_call', input: { operation: 'resource.list', contractRef: '990191a4ab1cb8e7dd411a60d6f1dd16e7a62562292a4d1667add57bd723c14c', input: {} } },
+            ],
+          },
+        }),
+        JSON.stringify({
+          message: {
+            role: 'user',
+            content: [
+              {
+                type: 'tool_result',
+                tool_use_id: 't1',
+                is_error: false,
+                content: JSON.stringify({
+                  ok: true,
+                  value: { native: { request: { args: [`/tmp/proj/.rho/plugins/runs/${knownRunId}/artifacts`] } } },
+                }),
+              },
+              {
+                type: 'tool_result',
+                tool_use_id: 't2',
+                is_error: true,
+                content: '{"apiVersion":"2.0","ok":false,"error":{"kind":"condition","message":"Contract 990191a4ab1c… belongs to \\"data.page\\", not \\"resource.list\\"."}}',
+              },
+            ],
+          },
+        }),
+        JSON.stringify({
+          message: {
+            id: 'a2',
+            role: 'assistant',
+            content: [
+              { type: 'tool_use', id: 't3', name: 'Bash', input: { command: `cat .rho/plugins/runs/${knownRunId}/artifacts/partial_fit.csv && cat .rho/plugins/runs/${knownRunId}/result.json` } },
+              { type: 'tool_use', id: 't4', name: 'Read', input: { file_path: `.rho/plugins/runs/${knownRunId}/artifacts/checkpoint.txt` } },
+            ],
+          },
+        }),
+      ].join('\n') + '\n'
+    );
+
+    const repB = await observeExistingDirectory(outDir, {
+      canonicalDir: isolatedCanonical,
+      trialSlug: '2026-12-13-v0517-rc2-e3-slice',
+      quiet: true,
+    });
+
+    assert.equal(repB.rhoVersion, '0.5.17-rc2', 'RC image tag semver must override unbumped 0.5.16 runtime version');
+    assert.equal(repB.armTelemetry[0].internalScrapes, 0, 'API-returned run artifact reads must not count as RHO-DEF-008 internal scrapes');
+    assert.equal(repB.armTelemetry[0].apiReturnedRunArtifactReads, 2, 'API-returned run artifact reads must be preserved in separate telemetry');
+    assert.equal(repB.armTelemetry[0].mcpErrors, 1, 'ContractRef mismatch must count as an MCP error, not a domain precondition rejection');
+    assert.equal(repB.armTelemetry[0].mcpConditionRejections, 0);
+    assert.ok(repB.defects.some(d => d.defectId === 'RHO-DEF-001'));
+    assert.ok(!repB.defects.some(d => d.defectId === 'RHO-DEF-008'));
+    const def002 = repB.defects.find(d => d.defectId === 'RHO-DEF-002');
+    assert.equal(def002?.lifecycleStatus, 'regression', 'Isolated canonical dir must inherit verified-fixed sentinels and flag RHO-DEF-002 as regression');
+
+    // 5. --diff between 96-container paired baseline and 4-container single-arm slice
+    const repA = {
+      trialSlug: '2026-12-12-e3-v0516',
+      rhoVersion: '0.5.16',
+      totalContainers: 96,
+      pairedComparison: { comparator: 'rho-protected vs baseline', wallSecondsRatio: 1.75, weightedTokenRatio: 2.04, rhoMcpErrorsTotal: 8 },
+      armTelemetry: [
+        { arm: 'baseline', runs: 48, accuracyPct: 100, meanSeconds: 48, meanWeightedTokens: 90000, mcpErrors: 0, internalScrapes: 3 },
+        { arm: 'rho-protected', runs: 48, accuracyPct: 97.9, meanSeconds: 83, meanWeightedTokens: 184000, mcpErrors: 8, internalScrapes: 1 },
+      ],
+      defects: [
+        { defectId: 'RHO-DEF-001', title: 'MCP friction', occurrences: 8, affectedRunCount: 7 },
+        { defectId: 'RHO-DEF-012', title: 'Paired cost', occurrences: 15, affectedRunCount: 15 },
+        { defectId: 'RHO-DEF-013', title: 'Fault epistemics', occurrences: 1, affectedRunCount: 1 },
+      ],
+    };
+    const diff = compareSuiteObservationReports(repA, repB);
+    const t001 = diff.defectTransitions.find(t => t.defectId === 'RHO-DEF-001');
+    const t012 = diff.defectTransitions.find(t => t.defectId === 'RHO-DEF-012');
+    const t013 = diff.defectTransitions.find(t => t.defectId === 'RHO-DEF-013');
+    assert.equal(t001.outcome, 'increased', '1/1 (100%) on rho-protected must not be called reduced vs 7/48 (14.6%)');
+    assert.equal(t012.outcome, 'not_evaluated', 'Paired-only RHO-DEF-012 must be not_evaluated when Suite B is single-arm');
+    assert.equal(t013.outcome, 'eliminated');
+    assert.equal(diff.sharedArmDeltas.length, 1);
+    assert.ok(diff.markdown.includes('not_evaluated'));
+    assert.ok(diff.markdown.includes('Scope note'));
   } finally {
     await fs.rm(scratch, { recursive: true, force: true });
   }

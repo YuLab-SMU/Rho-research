@@ -621,6 +621,8 @@ export function classifyBashInternalScrape(rawCmd, apiReturnedRunIds = null) {
     .replace(/\(\s*(?:excl\.?|excluding|skipping|without|ignoring)\s+\.rho\/?\s*\)/gi, ' ')
     .replace(/[^\s"'`$;()=]*\.claude\/projects\/[^/\s"']+\/memory(?:\/[^\s"'`;|&)]*)?/g, ' ')
     .replace(/(?:\.\/)?\.rho\/README\.md\b/g, ' ')
+    // documented workspace-local scratch directory (auto-ignored by Work Graph, safe under acceptEdits)
+    .replace(/[^\s"'`()]*\.rho\/scratch(?:\/[^\s"'`();|&]*)?/g, ' ')
     // find -path ./'.rho' -prune / -path '*/.rho*' / ! -path "./.rho/*"
     .replace(/(?:(?:-not|!)\s+)?-i?(?:path|name|wholename)\s+\S*\.rho\S*(?:\s+-prune)?/g, ' ')
     // grep / rg / tar / rsync / ls / tree / fd exclusion flags: --exclude-dir=.rho / --exclude='.rho*' / --ignore=.rho / --glob '!.rho/**' / -I .rho / -E .rho / -g '!.rho/**'

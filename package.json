@@ -15,6 +15,7 @@
     "trial:agent": "node harness/agent-trials.mjs",
     "trial:story": "node harness/story-loop-trial.mjs",
     "trial:revisability": "node harness/revisability-trial.mjs",
+    "trial:e2-visual": "node harness/e2-visual-trial.mjs",
     "trial:e3": "node harness/e3-fault-trial.mjs",
     "retally": "node harness/agent-trials.mjs --retally",
     "bench:build": "node .claude/skills/rho-benchmark-runner/scripts/build-image.mjs",

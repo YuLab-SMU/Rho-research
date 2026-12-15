@@ -96,6 +96,13 @@ export function countTokensBatch(texts, options = {}) {
 
 function classifyToolUse(name, input) {
   if (GRAPH_READ_TOOLS.has(name)) return { category: 'graph', graphMode: String(input?.mode ?? 'auto') };
+  if (name === 'mcp__rho__rho_visual_read') {
+    return {
+      category: 'read_search',
+      visualMode: String(input?.mode ?? 'both'),
+      visualPreset: input?.preset ? String(input.preset) : undefined,
+    };
+  }
   if (name === 'mcp__rho__rho_call') {
     const op = String(input?.operation ?? input?.method ?? '');
     if (op === 'graph.read' || op === 'project.graph.read') {
@@ -610,6 +617,8 @@ export function evaluateArmComparison(pairs, options = {}) {
     const requests = runs.reduce((s, r) => s + (r.ledger?.requests ?? 0), 0);
     const reconActions = runs.reduce((s, r) => s + (r.process?.reconstructionActions ?? 0), 0);
     const staleReads = runs.reduce((s, r) => s + (r.process?.staleReads ?? 0), 0);
+    const backgroundDescriptionCalls = runs.reduce((s, r) => s + (r.backgroundSpend?.descriptionCalls ?? r.descriptionSpend?.calls ?? 0), 0);
+    const backgroundDescriptionUsd = runs.reduce((s, r) => s + (r.backgroundSpend?.descriptionUsd ?? r.descriptionSpend?.usd ?? 0), 0);
     const etaTok = tau > 0 ? W / tau : null;
     return {
       n: runs.length,
@@ -623,6 +632,8 @@ export function evaluateArmComparison(pairs, options = {}) {
       requests,
       reconActions,
       staleReads,
+      backgroundDescriptionCalls,
+      backgroundDescriptionUsd: Number(backgroundDescriptionUsd.toFixed(6)),
       cacheHitRate: (uncached + cached) > 0 ? Number((cached / (uncached + cached)).toFixed(4)) : null,
       weightedTokensPerAccepted: W > 0 ? Number((tau / W).toFixed(2)) : null,
       rawTokensPerAccepted: W > 0 ? Number((raw / W).toFixed(2)) : null,
