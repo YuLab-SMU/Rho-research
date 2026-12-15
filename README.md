@@ -1,8 +1,8 @@
 # Rho-research
 
-**团队改了研究决定，下一位研究者或 Agent 能否更新受影响的结论，并保留仍然有效的结果？** Rho-research 负责这项可修订性研究的任务设计、独立判分、实验编排与证据审计。
+**团队改了研究决定，或中间图表暗藏代码不报错的静默失真，下一位研究者或 Agent 能否拦截失真、更新受影响的结论，并原样保留仍然有效的工作？** `Rho-research` 负责这项计算可修订性研究的任务设计、独立离线判分、六维实验编排（`E1–E6`，含 `E2-Visual` 与重型组学 DAG）及证据卫生审计。
 
-从[研究计划](docs/RESEARCH-PLAN.md)了解动机，从[可修订性基准](docs/REVISABILITY-BENCHMARK.md)查看同一项目两种决定的判分示例。按 [M5 内部试点](docs/M5-RESEARCH-PLAN.md)准备首轮比较。E2 检验版本绑定，E5 检验独立研究者的双向交接。现有脚本支持部分诊断，尚无 v2 确认性结论。
+从[研究计划（v3）](docs/RESEARCH-PLAN.md)了解四条可迁移科学/方法学贡献与主次终点铁律，从[可修订性基准（v3）](docs/REVISABILITY-BENCHMARK.md)查看口径置换、富产物视觉静默错误与重型组学判分规程。已累计完成 **617 个**通过物理断网与零泄露校验的隔离容器基线（[`v0.5.17` 确认汇总](experiments/phase6-v0517-confirmatory-summary.md)、[`VerioBench` 外部 Snakemake 报告](experiments/veriobench-snakemake-eval/results-2026-12-13-veriobench-rho-v0517.md)），当前聚焦推进 `v0.5.18` 静态前缀减重、`E2-Visual` 视觉活表面三臂消融、371 文件重型 `epigen` 组学 DAG、[E5 独立研究者被试内交叉试验](evaluation/experiment-protocols/phase-2-native-workflow.md)与 `E6` 公开多组学 CONSORT 透明修订审计。
 
 ## 五仓职责边界
 
@@ -41,12 +41,13 @@ Rho-research/
 │   ├── revisability-trial.mjs       # E2 v2 双表面对象版本绑定隔离容器编排器
 │   ├── story-loop-trial.mjs         # 多步连续生信链路与留出集隔离容器编排器
 │   └── trial-ledger.mjs             # U/R/O Token、前缀缓存诊断、45 点边界敏感性、Bootstrap 与质量门禁账本
-├── experiments/                     # 对齐 Rho-paper/systems-article/BLUEPRINT.md 的实证实验工作区
-│   ├── e1-work-graph-ablation/      # E1：B0–B3 四臂配对分块消融
-│   ├── e2-dual-surface-revision/    # E2：版本绑定与下游修订，聊天对照另报
-│   ├── e3-fault-recovery/           # E3：四类故障注入恢复矩阵
-│   ├── e4-cross-model-harness/      # E4：跨模型层级与跨宿主迁移矩阵
-│   └── figures/                     # 图表映射与计划中的生成脚本
+├── experiments/                     # 对齐 Rho-paper/systems-article/BLUEPRINT.md (v3) 的六维实验工作区
+│   ├── e1-work-graph-ablation/      # E1：B0–B3 五臂留出集消融与 stale ⊥ SCOPE 双轴有效性
+│   ├── e2-dual-surface-revision/    # E2 (+ E2-Visual 扩展)：原位版本绑定与富产物视觉静默错误拦截
+│   ├── e3-fault-recovery/           # E3：四类机械故障零重跑恢复矩阵
+│   ├── e4-cross-model-harness/      # E4：跨模型层级持续性与跨宿主迁移矩阵
+│   ├── veriobench-snakemake-eval/   # 外部生信 Snakemake 评估（轻量 78 容器 + 重型 epigen 371 文件扩展）
+│   └── figures/                     # 确定性出版级矢量图表生成管线与 SHA-256 溯源清单
 ├── scripts/
 │   └── check-links.mjs              # 本地 Markdown 链接校验脚本
 ├── test/

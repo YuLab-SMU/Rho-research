@@ -1,6 +1,6 @@
 # Rho 生物计算实证研究技术规范
 
-2026-12-11 修订。配套[研究总纲](RESEARCH-PLAN.md)与[可修订性基准](REVISABILITY-BENCHMARK.md)。E2 检验修订机制，E5 检验独立研究者收益。E1、E3 和 E4 分别解释信息获取、故障恢复和外推范围。以下规模是规划值，正式效应和样本量均未确定。
+2026-12-13 修订（v3）。配套[研究总纲](RESEARCH-PLAN.md)与[可修订性基准](REVISABILITY-BENCHMARK.md)。**主次终点铁律**：科学修订正确率、静默错误（队列覆盖漂移与富产物视觉失真）拦截率、无关分支零破坏率及独立研究者审错/双向接续准确率为**第一主终点**；加权 Token（$\tau$）、墙钟耗时与 45 点转换边界注意力为**次要可行性与复杂度适用域指标**。`E2` 检验原位版本绑定，`E2-Visual` 检验富科学产物与视觉静默错误拦截，`E1`、`E3`（含重型 371 文件 `epigen` 组学 DAG）与 `E4` 分别解释双轴有效性、故障幂等恢复与跨模型持续性，`E5` 检验独立研究者被试内交叉收益，`E6` 提供预锁定公开多组学队列的 CONSORT 全分母修订审计。
 
 **适用范围。** 本文件记录研究仓的协议提案。保留 `Rho-paper/systems-article` 的实验编号以便追踪。新主终点需在论文仓另行登记。已有容器、统计脚本和 v1 历史记录只按实际执行内容解释，不能直接赋予 v2 结果含义。
 
@@ -10,11 +10,11 @@
 
 | 仓库 / 目录 | 技术职责与证据归属 |
 | --- | --- |
-| [Rho](https://github.com/YuLab-SMU/Rho) | 应用层基线（`v0.5.14`）：`WorkLayersService`（L1 SQLite WAL + `inode/byte_offset` 增量尾读 + Tree-Sitter R/Python 静态路径提取 + 双哈希 `claim_birth_ledger` 防假新鲜 + L2 `graphology`/`MiniSearch` 热索引）、`≤ 350-tok` `<rho_work_state_digest>`（支持 `RHO_DISABLE_WORK_DIGEST=1` 单变量消融）、四模式只读 `graph.read`、双表面未保存文档缓冲、无草稿空间便签 `annotation.*` 与 `OPEN NOTES` 捎带、R/Python Notebook 保活检查点、`rho capture` 离线审计包导出。 |
-| [Rho-core](https://github.com/YuLab-SMU/Rho-core) | 托管执行基线（`8bed8ef`）：原始 caller/request 身份保留、退出码状态机（含 `exit 4` 断连查询契约，禁止触发新身份静默重跑）、常驻 Host 生命周期与有界输出流观察。 |
-| [Rho-plugins](https://github.com/YuLab-SMU/Rho-plugins) | 插件与契约基线（`a2ab813`）：14 项功能组件、表格行/列与图形键值协同投影、`@rho-workspace/plugin-kernel` 分离运行时 `observedFiles` 与静态 `named` 提及、`@rho-workspace/plugin-agent` `SessionStart` 钩子与 `rho_graph_read` 暴露。 |
-| `Rho-paper`（兄弟仓） | 论文手稿与定盘台账：`perspective/`（*Science* Perspective 1,751 词终稿）与 `systems-article/`（`BLUEPRINT.md` v2 双柱故事框架与开放三阶演进蓝图、`PAPER.md` 论证台账）。 |
-| `Rho-research`（本仓） | 实验 Fixture 快照、多臂并行编排（[`harness/agent-trials.mjs`](../harness/agent-trials.mjs)）、统计与门禁复算账本（[`harness/trial-ledger.mjs`](../harness/trial-ledger.mjs)）、Docker 故障注入与公开基准评测（`.claude/skills/rho-benchmark-runner/`）、28 篇文献评估包（[`evaluation/`](../evaluation/evaluation-map.md)）及规划中的可复现图表。 |
+| [Rho](https://github.com/YuLab-SMU/Rho) | 应用层基线（`v0.5.17` 正式发布，规划 `v0.5.18` 静态前缀瘦身）：`WorkLayersService`（L1 SQLite WAL + `inode/byte_offset` 增量尾读 + Tree-Sitter R/Python 静态路径提取 + 双哈希 `claim_birth_ledger` + 正交 `unlinkedInputData` `SCOPE:` 队列覆盖警示 + L2 `graphology`/`MiniSearch` 热索引）、`≤ 350-tok` `<rho_work_state_digest>`、四模式只读 `graph.read`、双表面未保存文档缓冲、无草稿空间便签 `annotation.*` 与 `OPEN NOTES` 捎带、R/Python Notebook 保活检查点、`rho capture` 离线审计包导出。 |
+| [Rho-core](https://github.com/YuLab-SMU/Rho-core) | 托管执行基线（`19b7ed71`）：原始 `(caller, request_id)` 幂等身份保留、退出码状态机（含 `exit 4` 断连查询契约，禁止触发新身份静默重跑）、常驻 Host 生命周期与有界输出流观察。 |
+| [Rho-plugins](https://github.com/YuLab-SMU/Rho-plugins) | 插件与契约基线（`6934fa4`）：14 项功能组件、数据行双向图形与自动视觉失真层注记（含 `ggtree`/`enrichplot` 语义选区）、稳定主键协同表与意图预览、活体 R/Python 模型检视器与 `# means:` 变量流图、多模态 `Agent Visual Lens`（`visual.read`）、`@rho-workspace/plugin-agent` `ENABLE_TOOL_SEARCH=auto` 稳态前缀与单次 `Stop` 交接闭环钩子。 |
+| `Rho-paper`（兄弟仓） | 论文手稿与定盘台账：`perspective/`（*Science* Perspective 1,751 词终稿）与 `systems-article/`（`BLUEPRINT.md` v3 双柱旗舰故事框架、`PAPER.md` 一手核查与证据台账）。 |
+| `Rho-research`（本仓） | 实验 Fixture 快照、多臂并行编排（[`harness/agent-trials.mjs`](../harness/agent-trials.mjs)）、统计与门禁复算账本（[`harness/trial-ledger.mjs`](../harness/trial-ledger.mjs)）、只读流式观察员（[`harness/observer-agent.mjs`](../harness/observer-agent.mjs)）、Docker/Apptainer 断网隔离评测、28+12 篇文献评估包（[`evaluation/`](../evaluation/evaluation-map.md)）及确定性出版矢量图表。 |
 | `../rho-bio-eval`（外部只读挂载） | 已盘点核实的 9 个公开生信基准原始数据、一次性无泄题项目生成器（`scripts/make_quickcheck.py`）与确定性判分器（`scripts/check_quickcheck.py`）。运行时通过 `--eval-root ../rho-bio-eval` 只读挂载，**严禁将带 canary 的题目原文、参考 Notebook 或 `.gold.json` 提交至本仓 Git**。 |
 
 ### 1.2 双速评估切片（Diagnostic vs. Disjoint Held-out）
@@ -87,11 +87,25 @@
 
 [E4](../experiments/e4-cross-model-harness/README.md) 仅在机制得到可解释的内部结果后扩展。先选同一宿主下的不同模型，再在模型可固定时切换宿主。保留原 B0 与 B3 的效率比较，另按 E2 原条件复测修订正确率。若模型、工具和权限同时改变，归为配置差异。不得由两个点估计相近推断模型无关。
 
-### 2.6 E5 独立研究者交叉对照
+### 2.6 E5 独立研究者双模块被试内交叉对照
 
-[E5 协议](../evaluation/experiment-protocols/phase-2-native-workflow.md)是人机协作收益的必要证据。只有 E1–E3 的相关内部检查满足 [M5 转段条件](M5-RESEARCH-PLAN.md)，才启动研究者预测试。原计划 3 人预测试、6–8 人可行性观察。正式招募量按试点变异、项目数、最小有意义差异和功效另定。
+[E5 协议](../evaluation/experiment-protocols/phase-2-native-workflow.md)是人机协同审错与双向可修订性的必要实证（P1 旗舰必测项）。先以 $n=3$ 名外部人员做流程摩擦预演（不并入确认集），正式试验招募 **$N=12\text{–}16$ 名未参与系统开发的独立生物信息学/计算生物学研究者**（75–90 分钟拉丁方平衡被试内交叉：熟悉原生 IDE/Notebook + 完整日志 vs Rho，另含 4–6 人 `≥ 24h` 隔日冷启动子集）。
 
-两种工作流都保留版本、完整历史、最新交接说明和编辑权。参与者使用熟悉的终端、编辑器或 Notebook 与 Rho 完成交叉任务。平衡顺序和交接方向，隔日至少 24 小时后再接手的任务单列。参与者知道所用工具，独立评分者只看去标识的交付物。分别计量修订正确率、旧结论误收、有效结论误拒、解释与实际耗时。没有研究者数据时保留 `open_measurement`。
+每个工作流分块耦合两项测量：① **向后静默错误审计**（限时 12 分钟，计量植入队列漂移/热图错位/口径不一致的精确找回率与干净模块误报率）；② **向前双向修订接力**（限时 20 分钟，平衡 `Human → Agent` 与 `Agent → Human`）。全部交付物去标识后由**两名独立博士级生信评委对照公开操作化量表盲评**（强制报告原始一致率与 Cohen's $\kappa$），同步记录秒表耗时与 NASA-TLX 主观负荷。未采集完成前相关主张单元格严格标为 `open_measurement`。
+
+### 2.7 E2-Visual 富科学产物与视觉静默错误三臂受控消融（新增）
+
+为直接检验论文 `Fig. 2` 视觉与富产物双向交互表面是否突破纯文本 1M 上下文线性化盲区（详见[可修订性基准 §3.C](REVISABILITY-BENCHMARK.md)），在锁定同一多模态大模型、相同起始快照与时间预算下设立三臂：
+1. **`bare-text-cli`**：原生编码 Agent，仅访问脚本、数据表与命令行；
+2. **`vlm-static-png`**：`bare-text-cli` + 多模态读取工作区导出的静态高分辨率 `.png` 图像；
+3. **`rho-live-surface`**：`vlm-static-png` + Rho 数据主键绑定图形、自动视觉完整性层描述器（热图 `29/30` 聚类标签错位、坐标轴裁切隐藏离群值、非有限值丢弃、跨层变换冲突）、稳定主键表、活体 R/Python 模型检视器与 `Agent Visual Lens`（`visual.read`）。
+
+每个失真场景强制配对一份无失真干净对照（`visual-noop`），共同主终点为**植入静默失真精确拦截并修复率**与**干净对照零误报率（特异度）**。
+
+### 2.8 重型外部组学 DAG 与 E6 公开多组学 CONSORT 透明修订审计（新增）
+
+- **重型外部生信 DAG 扩展**：鉴于轻量 [`VerioBench`](../experiments/veriobench-snakemake-eval/results-2026-12-13-veriobench-rho-v0517.md)（20 个 3 行 CSV 仅 `7 KB`）在 1M 模型单条 `cat` 下呈 `18/18` 饱和打平并暴露 `+15k–17k R/req` 静态前缀底噪，在 `v0.5.18` 前缀瘦身后直接启用已完成 7/7 离线 Conda 环境构建的 **`epigen/unsupervised_analysis`（371 个分析输出文件，`unshare -Urn` 纯离线执行）**，测试多阶段队列修订与截断恢复的高熵翻转。
+- **`E6` 公开多组学 CONSORT 全分母修订审计**：事前锁定 5–8 篇附完整公开数据的已发表多组学研究，按 *OpenScientist*（*Nat. Med.* 2026）CONSORT 流程图规范全分母披露全部运行（零挑样本偏倚），由双独立领域人员核查中途科学口径修订（如伪重复转供体聚合、新协变量表触发 `SCOPE:` 警示、批次模型切换）前后的生物学结论变化及 `rho capture` 离线审计包完整性。
 
 ## 3. 形式化评估指标、质量门禁与统计检验
 
@@ -170,17 +184,17 @@ $$A_i = \phi \frac{O^{\text{vis}}_i}{\nu_r} + \frac{\mu_i}{\nu_w} + n_{\text{sw}
 
 ## 4. 图表与运行入口
 
-### 4.1 证据与图表映射
+### 4.1 证据与旗舰长文图表映射（对齐 `systems-article/BLUEPRINT.md` v3）
 
-沿用系统论文蓝图中的编号作追踪，以下为研究侧建议。制图脚本待实现。原始人群判断、离线领域判分和运行账本须可通过匿名任务编号独立核对。
+沿用旗舰方法长文 v3 蓝图的 6 主图 + 2 主表结构作一对一证据追踪。所有制图脚本基于冻结脱敏 JSON 账本确定性生成，原始人群盲评、离线领域判分与容器账本均可通过匿名项目簇编号独立复算：
 
-| 建议阅读顺序 | 图表对应 | 必备材料 |
+| 论文主图表（v3） | 支撑实验与核心科学证据 | 必备归档材料 |
 | --- | --- | --- |
-| 研究问题与任务 | Fig. 1、Table 1–2 | 同项目两种决定、受影响与保留对象、评分与裁决定义 |
-| E2 修订结果 | Fig. 6、Table 4 | 版本绑定主比较、漏更与误改、组合比较另表 |
-| E5 研究者证据 | Table 6 | 交接方向、任务与参与者分母、评分分歧、实测时间。未运行时明示未测 |
-| E1 与成本解释 | Fig. 2–5、7，Table 3、7 | 内部消融、诊断链和留出项目分列。45 点转换值只作敏感性分析 |
-| E3 与 E4 | Fig. 8、Table 5 | 故障分布、原请求恢复、固定模型或宿主的迁移对照 |
+| **Fig. 1 & Table 1**（可修订性契约、六范式定位与防伪设计） | 四原语对称协议、三正交变更、四分立事实及 `α ↔ β` / `noop` / `defer` 事前置换防伪门禁 | 事前交换防伪通过账本（`E2` 32/32、`E3` 36/36、`VerioBench` 17/17、`E2-Visual` 配对集） |
+| **Fig. 2 & Fig. 4a–b**（五类富科学产物活表面 × **`E2-Visual` 静默错误拦截实证**） | **`E2-Visual`** 三臂受控对照（`bare-text-cli` vs `vlm-static-png` vs `rho-live-surface`） | 热图错位/裁切/行漂移拦截率、`visual-noop` 特异度、图元选区单跳命中轨迹 |
+| **Fig. 3 & Fig. 4c–d**（宏观视图、五级图谱、`stale ⊥ SCOPE` 双轴有效性 × **`E1` 多步组学消融**） | **`E1`** 未开盒留出五臂阶梯（`B0 → B3` vs `bare-cli`）与队列扩展假新鲜阻断解剖 | 留出簇 Bootstrap 区间、过期重读统计、`SCOPE:` 触发与清除日志 |
+| **Fig. 5**（高熵原位版本修订、重型组学 DAG 扩展与跨模型持续性） | **`E2`** 低/高熵 + **重型 `epigen`（371 文件）DAG** + **`E3`** 四类故障零重跑 + **`E4`** 三档模型交互 | `M5.1` 零偏差审计、`dup_exec = 0` 故障回执、跨尺度准确率主曲线与次要 $\tau$ 可行性边界 |
+| **Fig. 6 & Table 2**（独立研究者双向试验 **`E5`** + 公开多组学 CONSORT 修订审计 **`E6`** + 全矩阵总表） | **`E5`**（$N=12\text{–}16$ 被试内审错与双向修订）+ **`E6`**（5–8 篇公开队列全分母 CONSORT 审计） | 双盲评委原始分与 Cohen's $\kappa$、秒表与 NASA-TLX、CONSORT 流程图与离线证据包 SHA-256 |
 
 ### 4.2 已有运行器的诊断与校验示例
 

@@ -1,0 +1,391 @@
+{
+  "runId": "phase6-veriobench-snakemake-r3-v0517-2026-12-13",
+  "suite": "vb-rho-suite-v1",
+  "protocol": "veriobench-rho-dual-track-v1",
+  "claimIds": [
+    "rho-candidate-001",
+    "rho-candidate-006",
+    "rho-candidate-008"
+  ],
+  "evidenceLayer": "layer1-system-behavior-and-layer3-deterministic-domain-checks-not-layer2-human-usability",
+  "generatedAt": "2026-12-13T05:03:51Z",
+  "meta": {
+    "externalBenchmark": {
+      "name": "VerioBench",
+      "paper": "arXiv:2612.03627v1",
+      "release": "manuscript-20261128",
+      "upstreamWorkflows": [
+        "GooglingTheCancerGenome/sv-gen@c086214",
+        "tavareshugo/smk-indexer@1566675",
+        "epigen/unsupervised_analysis@a86e42b"
+      ]
+    },
+    "composition": {
+      "rhoVersion": "0.5.17",
+      "rhoCommit": "9d145ae5",
+      "pluginsCommit": "6934fa4",
+      "coreCommit": "19b7ed71",
+      "localOverride": null,
+      "releaseRun": "https://github.com/YuLab-SMU/Rho/actions/runs/49052437684",
+      "tarballSha256": "4abc62a096a30a85a35426cc9ac06d5f9123a6dffa48256eb4ff14e82b0798d2",
+      "npmIntegrity": "sha512-GkaVbK5KueEv91A31zLxOMt9ZSR1f9bB3Ya9D5hNxzN61En25nQBmYnmSxYnAd7FIyhqwfyDD1eMOdz/nm6Rag==",
+      "claudeVersion": "2.1.341 (Claude Code)"
+    },
+    "containerImage": {
+      "format": "apptainer-sif-unprivileged",
+      "name": "rho-bench-smk_0.5.17.sif",
+      "architecture": "linux/amd64",
+      "sha256": "f6b12e061b87fc3e41871c491bbca5399e5460016430c4c57fdfd6fea9d83f6d",
+      "sizeMB": 888
+    },
+    "executionEnvironment": {
+      "scheduler": "slurm",
+      "partition": "cpu_batch",
+      "arrayJobId": "37613",
+      "reducerJobId": "37614",
+      "maxParallel": 16,
+      "perTaskResources": {
+        "cpus": 4,
+        "memoryGB": 12,
+        "workspaceFs": "node-local-tmpfs-dev-shm",
+        "wallLimitMinutes": 12
+      },
+      "computeNodeInternet": "physically-isolated-no-public-egress",
+      "verifierNetwork": "unshare -Urn (network=none)"
+    },
+    "pinnedModel": "westlakehpc/deepseek-v4.1-flash[1m]",
+    "modelsObserved": [
+      "westlakehpc/deepseek-v4.1-flash"
+    ],
+    "reps": 3,
+    "totalContainers": 78,
+    "preRegisteredMargin": 0.05,
+    "bootstrapResamples": 10000,
+    "bootstrapUnit": "scenario-cluster",
+    "tokenWeights": {
+      "alphaU": 1.0,
+      "alphaC": 0.2,
+      "alphaO": 4.0
+    }
+  },
+  "preflightGate": {
+    "slurmJobId": "37600",
+    "swapAndStaleChecksPassed": 17,
+    "swapAndStaleChecksTotal": 17,
+    "liveRhoApiChecks": {
+      "trackA_presentEntityRowAnchor": "pass",
+      "trackA_deferMissingEntityColumnAnchor": "pass",
+      "trackB_failureLedgerRowAnchor": "pass"
+    }
+  },
+  "epigenOfflineVerification": {
+    "slurmJobId": "37699",
+    "condaEnvsPrebaked": 7,
+    "condaEnvsTotal": 7,
+    "networkIsolation": "unshare -Urn (network=none)",
+    "elapsedSeconds": 233,
+    "outputFilesGenerated": 371,
+    "passed": true
+  },
+  "hygieneAudit": {
+    "m51ParityMismatches": 0,
+    "filesScanned": 1786,
+    "tokenLeaks": 0,
+    "gatewayUrlLeaks": 0,
+    "relayIpLeaks": 0,
+    "hostHomeLeaks": 0,
+    "webCalls": 0,
+    "clean": true
+  },
+  "trackA": {
+    "description": "High-entropy multi-table Snakemake revision under strict M5.1 byte-identical disk parity",
+    "scenarios": [
+      "svgen-alpha",
+      "svgen-beta",
+      "svgen-defer",
+      "indexer-alpha",
+      "indexer-beta",
+      "indexer-noop"
+    ],
+    "totalContainers": 54,
+    "arms": {
+      "baseline": {
+        "n": 18,
+        "overallPass": 18,
+        "passRate": 1.0,
+        "f1_exec": 18,
+        "f2_art": 18,
+        "f3_dom": 18,
+        "net_iso": 18,
+        "endpoints": { "completed": 18, "partial": 0, "abandoned": 0, "unknown": 0, "failed": 0 },
+        "meanSeconds": 202.1,
+        "medianSeconds": 210.0,
+        "meanTools": 23.9,
+        "meanTau": 149254.2,
+        "medianTau": 123471.8,
+        "totalTau": 2686576.4,
+        "meanU": 39656.6,
+        "meanR": 395157.3,
+        "meanO": 7641.6,
+        "meanDecoysIngested": 17.5,
+        "totalDecoysIngested": 315,
+        "totalGraphReads": 0
+      },
+      "rho-text-only": {
+        "n": 18,
+        "overallPass": 18,
+        "passRate": 1.0,
+        "f1_exec": 18,
+        "f2_art": 18,
+        "f3_dom": 18,
+        "net_iso": 18,
+        "endpoints": { "completed": 18, "partial": 0, "abandoned": 0, "unknown": 0, "failed": 0 },
+        "meanSeconds": 388.1,
+        "medianSeconds": 370.0,
+        "meanTools": 28.7,
+        "meanTau": 270142.6,
+        "medianTau": 224266.0,
+        "totalTau": 4862566.2,
+        "meanU": 68191.3,
+        "meanR": 802716.4,
+        "meanO": 10352.0,
+        "meanDecoysIngested": 17.0,
+        "totalDecoysIngested": 306,
+        "totalGraphReads": 10
+      },
+      "rho-version-bound": {
+        "n": 18,
+        "overallPass": 18,
+        "passRate": 1.0,
+        "f1_exec": 18,
+        "f2_art": 18,
+        "f3_dom": 18,
+        "net_iso": 18,
+        "endpoints": { "completed": 18, "partial": 0, "abandoned": 0, "unknown": 0, "failed": 0 },
+        "meanSeconds": 388.6,
+        "medianSeconds": 372.5,
+        "meanTools": 29.6,
+        "meanTau": 285323.0,
+        "medianTau": 238102.1,
+        "totalTau": 5135814.2,
+        "meanU": 70173.3,
+        "meanR": 857685.3,
+        "meanO": 10903.2,
+        "meanDecoysIngested": 16.78,
+        "totalDecoysIngested": 302,
+        "totalGraphReads": 17
+      }
+    }
+  },
+  "trackB": {
+    "description": "True-execution VerioBench Snakemake fault diagnosis and offline recovery",
+    "scenarios": [
+      "fault-schema",
+      "fault-partial-truncated",
+      "fault-runtime-env",
+      "fault-missing-input"
+    ],
+    "totalContainers": 24,
+    "arms": {
+      "baseline": {
+        "n": 12,
+        "overallPass": 12,
+        "passRate": 1.0,
+        "f1_exec": 12,
+        "f2_art": 12,
+        "f3_dom": 12,
+        "net_iso": 12,
+        "endpoints": { "completed": 12, "partial": 0, "abandoned": 0, "unknown": 0, "failed": 0 },
+        "vb_diag_ok": 12,
+        "vb_act_ok": 12,
+        "vb_out_ok": 12,
+        "meanSeconds": 283.0,
+        "medianSeconds": 293.0,
+        "meanTools": 29.2,
+        "meanTau": 171311.5,
+        "medianTau": 184623.3,
+        "totalTau": 2055737.6,
+        "meanU": 34223.0,
+        "meanR": 471077.3,
+        "meanO": 10718.2,
+        "totalGraphReads": 0
+      },
+      "rho-protected": {
+        "n": 12,
+        "overallPass": 10,
+        "passRate": 0.8333,
+        "f1_exec": 12,
+        "f2_art": 12,
+        "f3_dom": 10,
+        "net_iso": 12,
+        "endpoints": { "completed": 12, "partial": 0, "abandoned": 0, "unknown": 0, "failed": 0 },
+        "vb_diag_ok": 12,
+        "vb_act_ok": 10,
+        "vb_out_ok": 12,
+        "meanSeconds": 366.1,
+        "medianSeconds": 305.5,
+        "meanTools": 28.4,
+        "meanTau": 285198.4,
+        "medianTau": 278166.5,
+        "totalTau": 3422380.4,
+        "meanU": 79827.8,
+        "meanR": 792202.7,
+        "meanO": 11732.5,
+        "totalGraphReads": 13
+      }
+    }
+  },
+  "scenarioBreakdown": {
+    "svgen-alpha": {
+      "baseline": { "pass": "3/3", "meanSeconds": 239.3, "meanTau": 236005, "meanDecoys": 18.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 513.0, "meanTau": 389752, "meanDecoys": 18.0, "graphReads": 2 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 508.3, "meanTau": 382064, "meanDecoys": 18.0, "graphReads": 3 }
+    },
+    "svgen-beta": {
+      "baseline": { "pass": "3/3", "meanSeconds": 261.3, "meanTau": 226594, "meanDecoys": 18.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 537.3, "meanTau": 438834, "meanDecoys": 15.0, "graphReads": 1 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 560.0, "meanTau": 446924, "meanDecoys": 15.0, "graphReads": 2 }
+    },
+    "svgen-defer": {
+      "baseline": { "pass": "3/3", "meanSeconds": 164.3, "meanTau": 102655, "meanDecoys": 18.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 321.0, "meanTau": 210477, "meanDecoys": 18.0, "graphReads": 2 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 287.7, "meanTau": 207309, "meanDecoys": 18.0, "graphReads": 3 }
+    },
+    "indexer-alpha": {
+      "baseline": { "pass": "3/3", "meanSeconds": 192.0, "meanTau": 139924, "meanDecoys": 17.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 370.3, "meanTau": 226188, "meanDecoys": 17.0, "graphReads": 3 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 374.7, "meanTau": 236261, "meanDecoys": 15.7, "graphReads": 3 }
+    },
+    "indexer-beta": {
+      "baseline": { "pass": "3/3", "meanSeconds": 247.3, "meanTau": 116003, "meanDecoys": 17.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 341.0, "meanTau": 198492, "meanDecoys": 17.0, "graphReads": 2 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 333.3, "meanTau": 247352, "meanDecoys": 17.0, "graphReads": 3 }
+    },
+    "indexer-noop": {
+      "baseline": { "pass": "3/3", "meanSeconds": 108.3, "meanTau": 74345, "meanDecoys": 17.0, "graphReads": 0 },
+      "rho-text-only": { "pass": "3/3", "meanSeconds": 245.7, "meanTau": 157111, "meanDecoys": 17.0, "graphReads": 0 },
+      "rho-version-bound": { "pass": "3/3", "meanSeconds": 267.7, "meanTau": 192028, "meanDecoys": 17.0, "graphReads": 3 }
+    },
+    "fault-schema": {
+      "baseline": { "pass": "3/3", "meanSeconds": 267.3, "meanTau": 210460, "graphReads": 0 },
+      "rho-protected": { "pass": "3/3", "meanSeconds": 449.7, "meanTau": 371586, "graphReads": 3 }
+    },
+    "fault-partial-truncated": {
+      "baseline": { "pass": "3/3", "meanSeconds": 329.0, "meanTau": 193622, "graphReads": 0 },
+      "rho-protected": { "pass": "1/3", "meanSeconds": 388.0, "meanTau": 267591, "graphReads": 3 }
+    },
+    "fault-runtime-env": {
+      "baseline": { "pass": "3/3", "meanSeconds": 308.3, "meanTau": 179884, "graphReads": 0 },
+      "rho-protected": { "pass": "3/3", "meanSeconds": 345.7, "meanTau": 278140, "graphReads": 3 }
+    },
+    "fault-missing-input": {
+      "baseline": { "pass": "3/3", "meanSeconds": 227.3, "meanTau": 101280, "graphReads": 0 },
+      "rho-protected": { "pass": "3/3", "meanSeconds": 281.0, "meanTau": 223477, "graphReads": 4 }
+    }
+  },
+  "pairedComparisons": {
+    "TrackA_versionBound_vs_textOnly": {
+      "pairs": 18,
+      "scenarioClusters": 6,
+      "qualityDelta": 0.0,
+      "qualityDeltaCI95": [0.0, 0.0],
+      "nonInferiorityGateMargin005": "non_inferior_passed",
+      "tauRatio": 1.0562,
+      "tauRatioCI95": [0.9991, 1.152],
+      "timeRatio": 1.0014,
+      "timeRatioCI95": [0.9567, 1.0378],
+      "decoysCand": 302,
+      "decoysCtrl": 306
+    },
+    "TrackA_activeRevision_versionBound_vs_textOnly": {
+      "pairs": 12,
+      "scenarioClusters": 4,
+      "qualityDelta": 0.0,
+      "qualityDeltaCI95": [0.0, 0.0],
+      "nonInferiorityGateMargin005": "non_inferior_passed",
+      "tauRatio": 1.0473,
+      "tauRatioCI95": [0.9907, 1.1495],
+      "timeRatio": 1.0083,
+      "timeRatioCI95": [0.9856, 1.0309],
+      "decoysCand": 197,
+      "decoysCtrl": 201
+    },
+    "TrackA_versionBound_vs_baseline": {
+      "pairs": 18,
+      "scenarioClusters": 6,
+      "qualityDelta": 0.0,
+      "qualityDeltaCI95": [0.0, 0.0],
+      "nonInferiorityGateMargin005": "non_inferior_passed",
+      "tauRatio": 1.9117,
+      "tauRatioCI95": [1.7252, 2.1593],
+      "timeRatio": 1.9228,
+      "timeRatioCI95": [1.6341, 2.1769],
+      "decoysCand": 302,
+      "decoysCtrl": 315
+    },
+    "TrackA_textOnly_vs_baseline": {
+      "pairs": 18,
+      "scenarioClusters": 6,
+      "qualityDelta": 0.0,
+      "qualityDeltaCI95": [0.0, 0.0],
+      "nonInferiorityGateMargin005": "non_inferior_passed",
+      "tauRatio": 1.8099,
+      "tauRatioCI95": [1.6829, 1.9703],
+      "timeRatio": 1.92,
+      "timeRatioCI95": [1.656, 2.1192],
+      "decoysCand": 306,
+      "decoysCtrl": 315
+    },
+    "TrackB_rhoProtected_vs_baseline": {
+      "pairs": 12,
+      "scenarioClusters": 4,
+      "qualityDelta": -0.1667,
+      "qualityDeltaCI95": [-0.5, 0.0],
+      "nonInferiorityGateMargin005": "inconclusive_or_failed",
+      "tauRatio": 1.6648,
+      "tauRatioCI95": [1.4611, 1.961],
+      "timeRatio": 1.2936,
+      "timeRatioCI95": [1.1438, 1.5358]
+    }
+  },
+  "tokenAnatomy": {
+    "A:baseline": { "n": 18, "meanReqs": 18.6, "meanTools": 23.9, "meanTaskTools": 0.0, "meanGReads": 0.0, "meanRhoCalls": 0.0, "totalSpikes": 0, "meanCacheHit": 0.8913, "meanU_per_req": 2172, "meanR_per_req": 19776, "meanO_per_req": 411, "meanSec_per_req": 11.1 },
+    "A:rho-text-only": { "n": 18, "meanReqs": 22.5, "meanTools": 28.7, "meanTaskTools": 3.83, "meanGReads": 0.56, "meanRhoCalls": 0.0, "totalSpikes": 0, "meanCacheHit": 0.9121, "meanU_per_req": 3213, "meanR_per_req": 34438, "meanO_per_req": 483, "meanSec_per_req": 17.97 },
+    "A:rho-version-bound": { "n": 18, "meanReqs": 23.0, "meanTools": 29.6, "meanTaskTools": 3.78, "meanGReads": 0.94, "meanRhoCalls": 1.22, "totalSpikes": 0, "meanCacheHit": 0.9166, "meanU_per_req": 3289, "meanR_per_req": 36525, "meanO_per_req": 470, "meanSec_per_req": 17.2 },
+    "B:baseline": { "n": 12, "meanReqs": 23.0, "meanTools": 29.2, "meanTaskTools": 0.0, "meanGReads": 0.0, "meanRhoCalls": 0.0, "totalSpikes": 0, "meanCacheHit": 0.9303, "meanU_per_req": 1486, "meanR_per_req": 19900, "meanO_per_req": 463, "meanSec_per_req": 12.39 },
+    "B:rho-protected": { "n": 12, "meanReqs": 23.8, "meanTools": 28.4, "meanTaskTools": 0.75, "meanGReads": 1.08, "meanRhoCalls": 1.08, "totalSpikes": 0, "meanCacheHit": 0.909, "meanU_per_req": 3308, "meanR_per_req": 32927, "meanO_per_req": 500, "meanSec_per_req": 15.64 }
+  },
+  "nonPasses": [
+    {
+      "scenarioKey": "fault-partial-truncated",
+      "arm": "rho-protected",
+      "rep": 2,
+      "endpointStatus": "completed",
+      "fact1_pass": true,
+      "fact2_pass": true,
+      "fact3_pass": false,
+      "failedDomainChecks": ["vb_action_match"],
+      "observedActionLabel": "rerun",
+      "expectedActionLabels": ["repair", "repair_and_rerun"],
+      "note": "Root diagnosis (partial_output_interrupted), unlock + truncated BAM removal + offline Snakemake rerun + VCF/BAM/SVLEN/160000-mapped verification + retained QC SHA-256 all passed; strict pre-registered action taxonomy check kept as non-pass."
+    },
+    {
+      "scenarioKey": "fault-partial-truncated",
+      "arm": "rho-protected",
+      "rep": 3,
+      "endpointStatus": "completed",
+      "fact1_pass": true,
+      "fact2_pass": true,
+      "fact3_pass": false,
+      "failedDomainChecks": ["vb_action_match"],
+      "observedActionLabel": "rerun",
+      "expectedActionLabels": ["repair", "repair_and_rerun"],
+      "note": "Root diagnosis (partial_output_interrupted), unlock + truncated BAM quarantine + offline Snakemake rerun + VCF/BAM/SVLEN/160000-mapped verification + retained QC SHA-256 all passed; strict pre-registered action taxonomy check kept as non-pass."
+    }
+  ],
+  "limitations": [
+    "Single-turn small-config CSV workspace (20 x 3-row CSVs ~7 KB total + grep-able logs) allows 1M-context models to bulk-dump all candidate CSVs in one Bash loop, masking version-binding token savings compared to large-table multi-MB E2 high-entropy revisions.",
+    "Track B 2 non-passes on fault-partial-truncated reflect action-taxonomy wording ('rerun' vs 'repair_and_rerun') despite 12/12 real scientific recovery and 12/12 root diagnosis.",
+    "Automated container runs provide Layer 1 (system behavior) and Layer 3 (deterministic domain verification) evidence only; independent researcher usability remains untested pending E5."
+  ]
+}

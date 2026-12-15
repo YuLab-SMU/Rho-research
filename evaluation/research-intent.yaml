@@ -1,8 +1,10 @@
 research_question: >-
-  When a scientific decision changes, does linking the decision to a resource
-  version help a successor apply it to the conclusions it affects while
-  preserving valid work? Does that benefit survive a change of participant?
-audience: research-workbench-hci
+  When a scientific decision changes or silent visual, structural, or cohort-scope
+  errors arise across multi-step bioinformatics workflows, do entity- and
+  version-bound live artifact surfaces and a harness-agnostic shared work-state
+  layer improve analytical validity, silent-error interception, and cross-participant
+  revisability while preserving unaffected work?
+audience: bioinformatics-methods-and-human-agent-hci
 rho_root: ../Rho
 corpus_root: ../yaoshunyu-phd
 reading_depth: full
@@ -14,8 +16,9 @@ evidence_layers:
   - scientific_work_quality
 comparison_stages:
   - internal_capability
-  - native_workflow
-literature_review: full_28_paper_corpus
+  - visual_and_heavy_workflow
+  - native_workflow_and_cohort_audit
+literature_review: full_28_paper_corpus_plus_2026_bio_agent_and_peer_review_audit
 paper_review_status: reviewed_with_limitations
 targeted_comparisons: source-ledger.md
 protocols:
@@ -30,14 +33,17 @@ claims:
   - rho-candidate-006
   - rho-candidate-007
   - rho-candidate-008
+  - rho-candidate-009
+  - rho-candidate-010
   - lit-pattern-001
   - lit-pattern-002
   - lit-pattern-003
 open_questions:
-  - Can version binding be isolated while preserving the same message, notification and tools?
-  - Which independent projects support decision-sensitive grading in both task families?
-  - What differences, tolerances and sample sizes are justified by a blinded pilot review?
-  - Does a benefit remain against an up-to-date native workflow in both handoff directions?
+  - Can v0.5.18 cut the +15k-17k R/req static prefix and short-task Task* ceremony exposed by VerioBench without regressing prefix-cache stability?
+  - How much silent visual and structural error interception (heatmap row-label misalignment, axis clipping, sort drift, figure entity selection) do Rho live surfaces add over bare text CLI and static PNG VLM inspection (E2-Visual)?
+  - Where does the revisability and resource crossover sit on heavy 300+-file real omics workflow DAGs (epigen/unsupervised_analysis) beyond the 7 KB single-cat saturation zone?
+  - Do independent bioinformatics researchers (N=12-16 within-subjects crossover, E5) catch more planted silent confounders and complete bidirectional mid-course revisions more accurately in Rho than in their familiar native workflows?
+  - What failure taxonomy and biological conclusion shifts emerge across a pre-registered, CONSORT-accounted revision audit of 5-8 published multi-omics cohorts (E6)?
 created_at: 2026-11-16
-updated_at: 2026-12-11
-run_id: revisability-design-v2
+updated_at: 2026-12-13
+run_id: revisability-design-v3

@@ -259,3 +259,24 @@ Phase 4: 代码冻结 → Held-out 纯净四臂 E1 + v2 E2 可修订性确认实
   - `RHO-DEF-004`（摘要后无偏移全量重读笔记）与 `RHO-DEF-008`（直翻 `.rho/` 内部 JSON）：大幅清零；
   - `E2` `version-bound / text-only` 在 `defer` 与 `alpha` 子组加权 Token 比从 `1.55×–1.67×` 压回 `≤ 1.10×`。
 
+
+---
+
+## 七、Phase 6（`v0.5.17` + 外部 `VerioBench`）实测复盘与 Phase 7（`v0.5.18`）减重计划（WP11–WP13）
+
+### 1. Phase 6 实测进展与新暴露瓶颈（2026-12-13）
+
+详见 [`Phase 6 v0.5.17 确认总结`](../experiments/phase6-v0517-confirmatory-summary.md)（214 容器）与 [`VerioBench 外部 Snakemake 双轨报告`](../experiments/veriobench-snakemake-eval/results-2026-12-13-veriobench-rho-v0517.md)（78 Apptainer 容器）：
+- **已永久闭环项（回归哨兵 0 命中）**：`RHO-DEF-013`（故障认识论：`E3` `48/48` 恢复、`24/24` 诚实 `partial`/`unknown`、`0/12` `dup_exec`）与 `RHO-DEF-014`（交接静默弃权：`0/214`，Sonnet-5-5 高熵 `E2` `12/12 vs 11/12`）；活跃 Rho 臂 `.rho/` 偷翻 `0/107`；78 个 `VerioBench` 容器 `PrefixMissSpikes = 0`、缓存命中率 `90.9%–91.7%`。
+- **外部 `VerioBench` 与 `v0.5.17` 暴露的三项明确 `v0.5.18` 工程靶点**：
+  1. **静态上下文前缀偏重（每轮 `+15k–17k R/req`）**：在 `VerioBench` 单会话短管线中，Rho 工具调用仅比裸 CLI 多 `20%`（`28.7 vs 23.9`），但每轮缓存读取 `R/req` 达 **`34.4k–36.5k`**（裸 CLI 仅 **`19.8k`**），拖慢单请求延迟（`17.2–18.0s/req` vs `11.1s/req`）并造成短任务 `1.81×–1.91× τ` 固定底噪；
+  2. **`RHO-DEF-001` 新变体（18 次 / 18 容器）**：`McpCallInput.required` 放宽为 `['input']` 后，轻量模型偶发同时漏填 `operation` 与 `contractRef`（`E2` 8 次），或把说明中内联的 `action.lookup` 64 位哈希误拷到 `resource.list`（`E3` 9 次）；
+  3. **`RHO-DEF-007` 持久内核人体工学瓶颈与短任务 `TaskCreate` 仪式税**：Held-Out `E1` 多 `.xlsx` 循环中 `kernel.run` 仍为 `0` 调用（模型习惯走一等 `Bash`），而短任务中额外产生均值 `3.8` 次 `TaskCreate/TaskUpdate`。
+
+### 2. Phase 7（`v0.5.18`）三大工程减重工作包（WP11–WP13）
+
+| 工作包 | 责任模块 | 核心改造方案 | 量化准出门禁（G7） |
+| --- | --- | --- | --- |
+| **WP11：静态系统前缀瘦身与按需指令裁剪** | `../Rho/src/{conversations,project-notes,server}.ts`<br>`../Rho-plugins/plugins/agent/src/` | 审计并压缩挂载进 Claude Code `--plugin-dir` / 初始化前缀的默认 Skill 与工作区指令，剔除单会话无未决便签/无历史图谱时的冗余说明段；抑制单会话短任务中非必要的 `TaskCreate/TaskUpdate` 仪式性调用 | 单会话首轮静态前缀较 `v0.5.17` 削减 **`≥ 8k–10k tokens`**（`VerioBench` 诊断回放 `R/req` 压至 `≤ 25k`），`PrefixMissSpikes` 维持 `0` |
+| **WP12：`rho_call` Schema 强约束与无哈希说明** | `../Rho-plugins/plugins/agent/src/{mcp-entry,layered}.ts`<br>任务与系统提示模板 | 在 `rho_call` JSON Schema 显式要求 `anyOf: [required(operation), required(contractRef)]`（或对已预种子化操作直接仅凭 `operation` 放行），从自然语言指令中移除裸 64 位十六进制 `contractRef` 哈希示例 | `E2` 与 `E3` 回归中 `RHO-DEF-001` 漏参/错拷哈希报错 **`18 → 0`** |
+| **WP13：一等持久内核工具提升与视觉透镜就绪** | `../Rho-plugins/plugins/agent/src/mcp-entry.ts`<br>`@rho-workspace/plugin-kernel` / `visual.read` | 将高频 `rho_kernel_run`（或工作簿自动物化缓存）提升至与 `rho_graph_read` 同级的紧凑一等网关入口，并核验 `figure.*` 视觉完整性描述器与 `visual.read` 在隔离容器无头浏览器中的零摩擦冷启动，支撑 `E2-Visual` 三臂基准 | 多工作簿 `E1` 诊断回归 `kernel` 有效复用 `> 0`，无头容器 `visual.read` 与图形失真层注记端到端冒烟 `100% PASS` |
