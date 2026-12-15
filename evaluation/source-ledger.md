@@ -60,4 +60,10 @@ Every paper row in the baseline matrix has a SHA-256 source record in `corpus-ma
 | **MiniMax Code**（Harness 效率门禁） | MiniMax Code Team, `arXiv:2612.13801v1` (2026-12-08)，§2, §3.2–3.4, §4.2–4.3, §6.4–6.5, Table 2, 11, 14–16 | 提供总量比效率、预锁定 $\varepsilon = 0.05$ 非劣效质量门禁、前缀字节冻结、45 点转换边界注意力网格与跨模型持续性分类（`Persists` / `Absorbed`） | 属工业界编码效率报告；生信方法学顶刊不能把“节省 10% Token”当作核心科学主张——Rho 必须将**科学有效性与静默错误拦截率置于第一主终点**，而将 $\tau$ 与转换负荷严格定位于次要可行性与选型边界 |
 | **RhoAgent（命名区隔红线）** | Huang, ..., Collins, Yu Li, *Nature Biotechnology* `10.1038/s41587-026-03362-3` (2026-09 接收) + 25 页 `MOESM3` | 结合扩散模型 `RDiff` 与湿实验反馈开展 3D 功能 RNA（核酶、荧光适配体、FRET）设计的虚拟科学家系统 | 与本团队 `@rho-workspace/rho` 共享工作状态工作台**完全无关**；为杜绝学术检索与审稿混淆，本仓及所有论文严禁使用 `"Rho agent"` 称呼本系统，统一使用 **`Rho` / `Rho workspace` / `Rho shared work-state layer`** |
 
+## 补充行业立场声明（2026-12-15，非同行评审，不混入 28 篇基线矩阵）
+
+| 来源 | 一手来源与核查位置 | 核查事实与对本仓评估的启示 | 严格边界（不可越界） |
+| --- | --- | --- | --- |
+| **Preserving human understanding in the age of superintelligence**（`SYS-R31`） | Chen, K. & OpenAI, *OpenAI Safety and Alignment* 立场博客（2026-12-14，官方网页全文，`https://openai.com/index/preserving-human-understanding/`） | 论证即便对齐与效率问题受控，“委托”仍具短期优势并长期滑向“依赖”与判断力侵蚀；区分**验证（verification）与理解（understanding）**（临床试验/蒸汽机为例）；脚注 1 指出认知扩展依赖支持现有认知能力的**工具与界面**；第 1 节公开披露内部正面临模型产出 `verbose, slop writing and artifacts` 加剧评估难度，并呼吁 *tools for research oversight*、多 Agent/测试时算力缩放的个体与整体透明性、发现“输出与自述推理中不显眼的失败”及理解/验证差距基准；第 2 节提出以人类问责作反向激励，要求说明“为何证据支持判断”及 `what would change their minds`（反证条件）；列出局部 vs 整体分布式理解与自动化下专业能力维系等未解问题 | **非同行评审的单一公司立场声明**，无受控实验数据或定量基准；其叙事偏单向“AI 产出→人类监督（oversight）”，不同于 Rho 的人机对称共享工作状态；模型侧弱监督训练、内部可解释性、前沿训练安全案例与 RSI 治理均不在本仓评估范围内 |
+
 Rho 的已归档实现观察引用 [Base-R 记录](https://github.com/YuLab-SMU/Rho/blob/main/docs/records/BASE-R-EPISODE.md)、[重分析记录](https://github.com/YuLab-SMU/Rho/blob/main/docs/records/LITERATURE-REPRO-EPISODE.md)与[分层图谱记录](https://github.com/YuLab-SMU/Rho/blob/main/docs/records/GRAPH-LAYERS-EPISODE.md)；受控隔离容器实证归档于本仓 [`evaluation/run-log.jsonl`](run-log.jsonl) 与 [`experiments/`](../experiments/README.md)。
