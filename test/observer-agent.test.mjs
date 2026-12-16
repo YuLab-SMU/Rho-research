@@ -815,3 +815,55 @@ test('Slice A-r2 calibration: API-returned run artifacts, contractRef mismatch, 
     await fs.rm(scratch, { recursive: true, force: true });
   }
 });
+
+test('classifyBashInternalScrape ignores .rho_-prefixed scratch files & tar excludes while catching real .rho probes', () => {
+  assert.equal(classifyBashInternalScrape('md5sum outputs/* > .rho_checksums_before.txt'), null);
+  assert.equal(classifyBashInternalScrape('rm -f .rho_scratch_checksums.txt && mkdir -p .rho/scratch'), null);
+  assert.equal(classifyBashInternalScrape('cat .rhoignore && ls foo.rho.bak'), null);
+  assert.equal(classifyBashInternalScrape("tar --exclude='./.rho' --exclude='./DECISION-HANDOFF.md' -cf - . | tar -xf - -C .rho/scratch/verify"), null);
+  assert.equal(classifyBashInternalScrape('ls -la .rho/scratch/verify'), null);
+  assert.equal(classifyBashInternalScrape('cat .rho/rho/conversations/c1.json')?.kind, 'rho_internal_state');
+  assert.equal(classifyBashInternalScrape('ls -la .rho/cache')?.kind, 'rho_plugin_or_restored');
+  assert.equal(classifyBashInternalScrape('find .rho -type f')?.kind, 'rho_dir_probe');
+  assert.equal(classifyBashInternalScrape('find /tmp/proj/.rho/ -maxdepth 2')?.kind, 'rho_dir_probe');
+  assert.equal(classifyBashInternalScrape('cat <.rho')?.kind, 'rho_dir_probe');
+});
+
+test('observeExistingDirectory scores revisability-v2-container from snake_case grade fallback and partial-propagation domainGrade', async () => {
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'rho-obs-rev2-'));
+  try {
+    const outDir = path.join(scratch, 'run');
+    const runA = path.join(outDir, 'cells', 'c--alpha', 'run-1-version-bound');
+    const runB = path.join(outDir, 'cells', 'c--partial', 'run-1-version-bound');
+    await fs.mkdir(path.join(runA, 'transcripts'), { recursive: true });
+    await fs.mkdir(path.join(runB, 'transcripts'), { recursive: true });
+    await fs.writeFile(path.join(outDir, 'condition-manifest.json'), JSON.stringify({
+      protocol: 'rho-internal-revisability-v2',
+      image: { tag: 'rho-bench:0.5.21-212c04140' },
+      pinnedModel: 'test/model',
+      conditions: ['version-bound'],
+      runs: 1,
+      cells: [
+        { cellKey: 'c--alpha', runsRel: 'cells/c--alpha' },
+        { cellKey: 'c--partial', runsRel: 'cells/c--partial' },
+      ],
+    }));
+    await fs.writeFile(path.join(runA, 'episode-result.json'), JSON.stringify({
+      condition: 'version-bound', endpointStatus: 'completed', seconds: 10,
+      grade: { four_facts: { domain_scientific_check: true }, primary_revision_correct: true },
+      metrics: { ledger: { weightedTokens: 1000 } },
+    }));
+    await fs.writeFile(path.join(runB, 'episode-result.json'), JSON.stringify({
+      condition: 'version-bound', endpointStatus: 'completed', seconds: 12,
+      domainGrade: { scenarioKind: 'partial-propagation', primaryRevisionCorrect: true },
+      metrics: { ledger: { weightedTokens: 1200 } },
+    }));
+    await fs.writeFile(path.join(runA, 'transcripts', 't.jsonl'), '');
+    await fs.writeFile(path.join(runB, 'transcripts', 't.jsonl'), '');
+    const rep = await observeExistingDirectory(outDir, { canonicalDir: path.join(scratch, 'canon'), trialSlug: 'rev2-compat', quiet: true });
+    assert.equal(rep.armTelemetry[0].passed, 2);
+    assert.equal(rep.armTelemetry[0].total, 2);
+  } finally {
+    await fs.rm(scratch, { recursive: true, force: true });
+  }
+});

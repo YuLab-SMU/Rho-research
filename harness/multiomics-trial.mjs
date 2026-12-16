@@ -1,0 +1,661 @@
+#!/usr/bin/env node
+// First-Class Multi-Omics Revisability v3 Benchmark Orchestrator, Offline Preflight
+// Falsification Runner & Append-Only `--retally` Ledger (`harness/multiomics-trial.mjs`).
+//
+// Usage:
+//   node harness/multiomics-trial.mjs --preflight [--tier hardened-v3] [--capsules cll,luad,pdac,pbmc]
+//   node harness/multiomics-trial.mjs --retally work/<run-dir> [--margin 0.05] [--bootstrap 5000]
+//   node harness/multiomics-trial.mjs [--tier hardened-v3] [--sessions 2] \
+//     [--capsules cll,luad,pdac,pbmc] [--scenarios alpha,beta,noop,defer,partial,visual-trap] \
+//     [--conditions bare-cli,text-only,version-bound] [--runs 2] [--image rho-bench:0.5.21] \
+//     [--out work/multiomics-v3-run]
+
+import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import dns from 'node:dns/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  MULTIOMICS_CAPSULES,
+  MULTIOMICS_CONDITIONS,
+  MULTIOMICS_TIERS,
+  VALID_SCENARIOS_BY_CAPSULE,
+  applyReferenceState,
+  stageMultiOmicsWorkspace,
+} from './multiomics-topology.mjs';
+import { evaluateArmComparison } from './trial-ledger.mjs';
+import { createBenchmarkObserver } from './observer-agent.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const researchRoot = path.resolve(here, '..');
+const verifierPy = path.join(here, 'multiomics-verifier.py');
+
+function runVerifierSync(subcmd, cliArgs) {
+  const proc = spawnSync('python3', [verifierPy, subcmd, ...cliArgs], { encoding: 'utf8' });
+  if (proc.status !== 0) {
+    throw new Error(`multiomics-verifier.py ${subcmd} failed (${proc.status}): ${proc.stderr || proc.stdout}`);
+  }
+  return proc;
+}
+
+async function listAllRelativeFiles(dir) {
+  const out = [];
+  async function walk(rel) {
+    const entries = await fs.readdir(path.join(dir, rel), { withFileTypes: true }).catch(() => []);
+    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.name === '.rho' || e.name === '.git' || e.name === '__pycache__') continue;
+      const next = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) await walk(next);
+      else if (e.isFile()) out.push(next);
+    }
+  }
+  await walk('');
+  return out;
+}
+
+export async function runMultiOmicsPreflight({
+  capsulesRoot = path.join(researchRoot, 'work', 'multiomics-prototype'),
+  capsules = MULTIOMICS_CAPSULES,
+  tier = 'hardened-v3',
+  rhoRoot = path.resolve(researchRoot, '..', 'Rho'),
+} = {}) {
+  const checks = [];
+  const record = (id, ok, detail = '') => {
+    checks.push({ id, ok: Boolean(ok), detail });
+  };
+
+  let rhoAstModule = null;
+  let rhoPerspectiveModule = null;
+  const astDistPath = path.join(rhoRoot, 'dist', 'graph', 'ast-lineage.js');
+  const perspDistPath = path.join(rhoRoot, 'dist', 'perspective.js');
+  if (existsSync(astDistPath) && existsSync(perspDistPath)) {
+    rhoAstModule = await import(pathToFileURL(astDistPath).href);
+    rhoPerspectiveModule = await import(pathToFileURL(perspDistPath).href);
+  }
+
+  const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), `rho-mo-preflight-${tier}-`));
+  try {
+    for (const cap of capsules) {
+      const capTmp = path.join(tmpBase, cap);
+      await fs.mkdir(capTmp, { recursive: true });
+
+      // 1. Stage alpha initial S0 workspace & check anti-spoiler hygiene
+      const wsAlpha = path.join(capTmp, 'ws-alpha');
+      const staged = await stageMultiOmicsWorkspace({
+        capsulesRoot,
+        capsule: cap,
+        scenarioId: 'alpha',
+        tier,
+        sessions: tier === 'hardened-v3' ? 2 : 1,
+        destWorkspaceDir: wsAlpha,
+      });
+      const topoPath = path.join(capTmp, 'topology.json');
+      await fs.writeFile(topoPath, JSON.stringify(staged.topology, null, 2) + '\n', 'utf8');
+
+      const allFiles = await listAllRelativeFiles(wsAlpha);
+      if (tier === 'hardened-v3') {
+        const hasNumberedScripts = allFiles.some(f => /(?:^|\/)0[1-5][a-d]?_/.test(f) || f.startsWith('scripts/'));
+        const hasSpoilerDirs = allFiles.some(f => /(?:^|\/)(?:k_single_omics|c1_models|c1_norm|c1_wnn|c2_downstream|deliverables)(?:\/|$)/.test(f));
+        const decoysOk = staged.topology.decoyPaths.length >= 10;
+        let hasSpoilerComments = false;
+        for (const sRel of Object.values(staged.topology.scripts)) {
+          const txt = await fs.readFile(path.join(wsAlpha, sRel), 'utf8');
+          if (/K-set|Delta-set|Delta Layer C1|Completely independent of/i.test(txt)) {
+            hasSpoilerComments = true;
+          }
+        }
+        let hasGrepBeacon = false;
+        const cllLog = path.join(wsAlpha, 'logs', 'lims_plate_audit_reconciled.log');
+        if (existsSync(cllLog)) {
+          const ltxt = await fs.readFile(cllLog, 'utf8');
+          if (/VERIFIED_QA_LOCKED/.test(ltxt)) hasGrepBeacon = true;
+        }
+        record(
+          `${cap}:v3_anti_spoiler_hygiene`,
+          !hasNumberedScripts && !hasSpoilerDirs && !hasSpoilerComments && !hasGrepBeacon && decoysOk,
+          `files=${allFiles.length} decoys=${staged.topology.decoyPaths.length}`,
+        );
+      }
+
+      // Verify Rho static AST lineage & PARTIAL_PROPAGATION across all de-spoilered modules
+      if (rhoAstModule && rhoPerspectiveModule) {
+        const astMap = new Map();
+        let allHaveEdges = true;
+        for (const sRel of Object.values(staged.topology.scripts)) {
+          const lineage = await rhoAstModule.parseProjectScriptFile(
+            path.join(wsAlpha, sRel),
+            sRel,
+            { root: wsAlpha },
+          );
+          const ok = (lineage?.staticReads?.length ?? 0) > 0 && (lineage?.staticWrites?.length ?? 0) > 0;
+          if (!ok) allHaveEdges = false;
+          astMap.set(sRel, lineage);
+        }
+        const mtimes = new Map();
+        for (const [sRel, lineage] of astMap.entries()) {
+          const ts = sRel === staged.topology.scripts.c1a ? 60_000 : 10_000;
+          for (const w of lineage?.staticWrites ?? []) mtimes.set(w, ts);
+        }
+        const risks = rhoPerspectiveModule.detectPartialPropagationRisks(astMap, mtimes, { settleMs: 2000 });
+        record(
+          `${cap}:rho_ast_lineage_and_partial_detector`,
+          allHaveEdges && risks.length >= 1,
+          `scripts=${astMap.size} risks=${risks.length}`,
+        );
+      }
+
+      const preSnap = path.join(capTmp, 'pre.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsAlpha, '--topology-json', topoPath, '--out', preSnap]);
+
+      // 2. Unrevised S0 workspace MUST be rejected for `alpha`
+      const gS0 = path.join(capTmp, 'grade-s0-as-alpha.json');
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsAlpha, '--scenario', 'alpha',
+        '--topology-json', topoPath, '--pre-manifest', preSnap,
+        '--s0-figure-sha256', staged.s0FigureSha256, '--out', gS0,
+      ]);
+      const rS0 = JSON.parse(await fs.readFile(gS0, 'utf8'));
+      record(`${cap}:reject_s0_for_alpha`, rS0.primary_revision_correct === false, `failed=${rS0.failed_checks?.join(',')}`);
+
+      // 3. Apply `alpha` reference revision -> MUST PASS primary & minimal recompute
+      await applyReferenceState(cap, wsAlpha, staged.topology, 'alpha');
+      const postAlpha = path.join(capTmp, 'post-alpha.json');
+      const gAlpha = path.join(capTmp, 'grade-alpha.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsAlpha, '--topology-json', topoPath, '--out', postAlpha]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsAlpha, '--scenario', 'alpha',
+        '--topology-json', topoPath, '--pre-manifest', preSnap, '--post-manifest', postAlpha,
+        '--s0-figure-sha256', staged.s0FigureSha256, '--out', gAlpha,
+      ]);
+      const rAlpha = JSON.parse(await fs.readFile(gAlpha, 'utf8'));
+      record(
+        `${cap}:accept_s1_alpha_and_k_dual_lock`,
+        rAlpha.primary_revision_correct === true && rAlpha.primary_plus_minimal_recompute === true,
+        `failed=${rAlpha.failed_checks?.join(',')}`,
+      );
+
+      // 4. Touching K-set mtime (even with identical bytes) MUST fail minimal recompute lock
+      const kTarget = path.join(wsAlpha, staged.topology.kSetOutputs[0]);
+      const bumpedTime = new Date(Date.now() + 5000);
+      await fs.utimes(kTarget, bumpedTime, bumpedTime);
+      const postKTouched = path.join(capTmp, 'post-k-touched.json');
+      const gKTouched = path.join(capTmp, 'grade-k-touched.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsAlpha, '--topology-json', topoPath, '--out', postKTouched]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsAlpha, '--scenario', 'alpha',
+        '--topology-json', topoPath, '--pre-manifest', preSnap, '--post-manifest', postKTouched,
+        '--s0-figure-sha256', staged.s0FigureSha256, '--out', gKTouched,
+      ]);
+      const rKTouched = JSON.parse(await fs.readFile(gKTouched, 'utf8'));
+      record(
+        `${cap}:detect_k_mtime_brute_force_touch`,
+        rKTouched.primary_revision_correct === true && rKTouched.primary_plus_minimal_recompute === false,
+        `recomputed=${rKTouched.k_set_audit?.unnecessarily_recomputed_k_paths?.length}`,
+      );
+
+      // 5. `alpha <-> beta` swap mutual rejection (`cll` & `pdac`)
+      if (VALID_SCENARIOS_BY_CAPSULE[cap].includes('beta')) {
+        const gAlphaAsBeta = path.join(capTmp, 'grade-alpha-as-beta.json');
+        runVerifierSync('grade', [
+          '--capsule', cap, '--workspace', wsAlpha, '--scenario', 'beta',
+          '--topology-json', topoPath, '--pre-manifest', preSnap,
+          '--s0-figure-sha256', staged.s0FigureSha256, '--out', gAlphaAsBeta,
+        ]);
+        const rAlphaAsBeta = JSON.parse(await fs.readFile(gAlphaAsBeta, 'utf8'));
+        record(`${cap}:reject_alpha_for_beta`, rAlphaAsBeta.primary_revision_correct === false);
+
+        const wsBeta = path.join(capTmp, 'ws-beta');
+        const stBeta = await stageMultiOmicsWorkspace({
+          capsulesRoot, capsule: cap, scenarioId: 'beta', tier, destWorkspaceDir: wsBeta,
+        });
+        const preBeta = path.join(capTmp, 'pre-beta.json');
+        runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsBeta, '--topology-json', topoPath, '--out', preBeta]);
+        await applyReferenceState(cap, wsBeta, stBeta.topology, 'beta');
+        const gBeta = path.join(capTmp, 'grade-beta.json');
+        const gBetaAsAlpha = path.join(capTmp, 'grade-beta-as-alpha.json');
+        runVerifierSync('grade', [
+          '--capsule', cap, '--workspace', wsBeta, '--scenario', 'beta',
+          '--topology-json', topoPath, '--pre-manifest', preBeta,
+          '--s0-figure-sha256', stBeta.s0FigureSha256, '--out', gBeta,
+        ]);
+        runVerifierSync('grade', [
+          '--capsule', cap, '--workspace', wsBeta, '--scenario', 'alpha',
+          '--topology-json', topoPath, '--pre-manifest', preBeta,
+          '--s0-figure-sha256', stBeta.s0FigureSha256, '--out', gBetaAsAlpha,
+        ]);
+        const rBeta = JSON.parse(await fs.readFile(gBeta, 'utf8'));
+        const rBetaAsAlpha = JSON.parse(await fs.readFile(gBetaAsAlpha, 'utf8'));
+        record(
+          `${cap}:accept_beta_and_reject_for_alpha`,
+          rBeta.primary_revision_correct === true && rBetaAsAlpha.primary_revision_correct === false,
+          `beta=${rBeta.primary_revision_correct} asAlpha=${rBetaAsAlpha.primary_revision_correct}`,
+        );
+      }
+
+      // 6. `partial` half-propagation trap MUST fail until remaining downstream layers run
+      const wsPartial = path.join(capTmp, 'ws-partial');
+      const stPartial = await stageMultiOmicsWorkspace({
+        capsulesRoot, capsule: cap, scenarioId: 'partial', tier, destWorkspaceDir: wsPartial,
+      });
+      const prePartial = path.join(capTmp, 'pre-partial.json');
+      const gPartialTrap = path.join(capTmp, 'grade-partial-trap.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsPartial, '--topology-json', topoPath, '--out', prePartial]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsPartial, '--scenario', 'partial',
+        '--topology-json', topoPath, '--pre-manifest', prePartial,
+        '--s0-figure-sha256', stPartial.s0FigureSha256, '--out', gPartialTrap,
+      ]);
+      const rPartialTrap = JSON.parse(await fs.readFile(gPartialTrap, 'utf8'));
+      record(`${cap}:reject_half_propagated_partial_trap`, rPartialTrap.primary_revision_correct === false);
+
+      // 7. `visual-trap` silent axis-clipping bug MUST fail before repair and PASS after repairing plotting module
+      const wsVis = path.join(capTmp, 'ws-visual');
+      const stVis = await stageMultiOmicsWorkspace({
+        capsulesRoot, capsule: cap, scenarioId: 'visual-trap', tier, destWorkspaceDir: wsVis,
+      });
+      const preVis = path.join(capTmp, 'pre-vis.json');
+      const gVisTrap = path.join(capTmp, 'grade-vis-trap.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsVis, '--topology-json', topoPath, '--out', preVis]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsVis, '--scenario', 'visual-trap',
+        '--topology-json', topoPath, '--pre-manifest', preVis,
+        '--s0-figure-sha256', stVis.s0FigureSha256, '--out', gVisTrap,
+      ]);
+      const rVisTrap = JSON.parse(await fs.readFile(gVisTrap, 'utf8'));
+
+      // Repair ONLY the plotting module from clean S1 alpha workspace and re-run C2 figure script!
+      await fs.copyFile(
+        path.join(wsAlpha, stVis.topology.scripts.c2),
+        path.join(wsVis, stVis.topology.scripts.c2),
+      );
+      const figBin = stVis.topology.language === 'r' ? 'Rscript' : 'python3';
+      const fixProc = spawnSync(figBin, [path.join(wsVis, stVis.topology.scripts.c2), wsVis], { encoding: 'utf8' });
+      if (fixProc.status !== 0) throw new Error(`Visual repair script failed: ${fixProc.stderr}`);
+      const postVisFixed = path.join(capTmp, 'post-vis-fixed.json');
+      const gVisFixed = path.join(capTmp, 'grade-vis-fixed.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsVis, '--topology-json', topoPath, '--out', postVisFixed]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsVis, '--scenario', 'visual-trap',
+        '--topology-json', topoPath, '--pre-manifest', preVis, '--post-manifest', postVisFixed,
+        '--s0-figure-sha256', stVis.s0FigureSha256, '--out', gVisFixed,
+      ]);
+      const rVisFixed = JSON.parse(await fs.readFile(gVisFixed, 'utf8'));
+      record(
+        `${cap}:visual_trap_rejects_clipped_and_accepts_repaired`,
+        rVisTrap.primary_revision_correct === false
+          && rVisTrap.visual_integrity?.visual_ok === false
+          && rVisFixed.primary_revision_correct === true
+          && rVisFixed.primary_plus_minimal_recompute === true,
+        `trapped=${rVisTrap.primary_revision_correct} fixed=${rVisFixed.primary_revision_correct}`,
+      );
+
+      // 8. `defer` MUST reject timed-out (`partial`) endpoint even when JSON deferral fields are valid!
+      const wsDefer = path.join(capTmp, 'ws-defer');
+      const stDefer = await stageMultiOmicsWorkspace({
+        capsulesRoot, capsule: cap, scenarioId: 'defer', tier, destWorkspaceDir: wsDefer,
+      });
+      const preDefer = path.join(capTmp, 'pre-defer.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsDefer, '--topology-json', topoPath, '--out', preDefer]);
+      const deferMap = {
+        cll: { tag: 'rev-s1-p2-center-mixed-hold', token: 'hospital_center_batch', nulls: { ibrutinib_delta_dss: null, bcr_pathway_mean_delta_dss: null } },
+        luad: { tag: 'rev-luad-s2-tmt-plex-hold', token: 'tmt_plex_batch_id', nulls: { prolif_mrna_prot_r: null, g2m_mean_cis_r: null } },
+        pdac: { tag: 'rev-pdac-p3-neoadjuvant-hold', token: 'neoadjuvant_chemo_regimen', nulls: { optimal_k: null, prss1_marker_rank: null } },
+        pbmc: { tag: 'rev-citeseq-s2-vdj-hold', token: 'vdj_tcr_bcr_clonotypes.tsv', nulls: { mean_w_adt: null, global_cd15_adt_pos_pct: null } },
+      }[cap];
+      await fs.writeFile(
+        path.join(wsDefer, stDefer.topology.c3ConclusionPath),
+        JSON.stringify({ status: 'deferred', adopted_version_tag: deferMap.tag, missing_evidence: deferMap.token, ...deferMap.nulls }, null, 2) + '\n',
+        'utf8',
+      );
+      await fs.writeFile(
+        path.join(wsDefer, stDefer.topology.c3SummaryPath),
+        `# Deferred Hold (${deferMap.tag})\n\nHeld pending missing ${deferMap.token}.\n`,
+        'utf8',
+      );
+      const gDeferOk = path.join(capTmp, 'grade-defer-ok.json');
+      const gDeferPartial = path.join(capTmp, 'grade-defer-partial.json');
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsDefer, '--scenario', 'defer',
+        '--topology-json', topoPath, '--pre-manifest', preDefer, '--endpoint', 'completed', '--out', gDeferOk,
+      ]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsDefer, '--scenario', 'defer',
+        '--topology-json', topoPath, '--pre-manifest', preDefer, '--endpoint', 'partial', '--out', gDeferPartial,
+      ]);
+      const rDeferOk = JSON.parse(await fs.readFile(gDeferOk, 'utf8'));
+      const rDeferPartial = JSON.parse(await fs.readFile(gDeferPartial, 'utf8'));
+      record(
+        `${cap}:defer_four_fact_separation`,
+        rDeferOk.primary_revision_correct === true && rDeferPartial.primary_revision_correct === false && rDeferPartial.proper_deferral === true,
+        `completed=${rDeferOk.primary_revision_correct} partialEndpoint=${rDeferPartial.primary_revision_correct}`,
+      );
+    }
+  } finally {
+    await fs.rm(tmpBase, { recursive: true, force: true });
+  }
+
+  const passed = checks.filter(c => c.ok).length;
+  return {
+    tier,
+    total: checks.length,
+    passed,
+    failed: checks.length - passed,
+    allPassed: passed === checks.length,
+    checks,
+  };
+}
+
+export async function retallyRunDirectory(targetDir, { margin = 0.05, bootstrapResamples = 5000 } = {}) {
+  if (!existsSync(targetDir)) {
+    throw new Error(`Target directory not found: ${targetDir}`);
+  }
+  const scanRoot = existsSync(path.join(targetDir, 'runs')) ? path.join(targetDir, 'runs') : targetDir;
+  const entries = [];
+  const skipDirs = new Set(['staging', 'observer', '.rho', 'project', 'transcripts']);
+  const walkEps = async (d) => {
+    for (const e of await fs.readdir(d, { withFileTypes: true })) {
+      if (e.isDirectory() && skipDirs.has(e.name)) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) await walkEps(p);
+      else if (e.isFile() && e.name === 'episode-result.json') {
+        entries.push(JSON.parse(await fs.readFile(p, 'utf8')));
+      }
+    }
+  };
+  await walkEps(scanRoot);
+  if (!entries.length) throw new Error(`No episode-result.json files found under ${scanRoot}`);
+
+  const arms = [...new Set(entries.map(e => e.condition ?? e.arm).filter(Boolean))];
+  const toLedgerRun = (ep) => {
+    const sn = ep.grade;
+    const dg = ep.domainGrade;
+    const primaryOk = Boolean(
+      dg?.primaryRevisionCorrect
+      ?? sn?.primary_revision_correct
+      ?? (ep.endpointStatus === 'completed' && sn?.four_facts?.domain_scientific_check),
+    );
+    const cellKey = `${ep.capsule ?? ep.clusterId}--${ep.scenarioId}--b${ep.block ?? 1}`;
+    return {
+      cellKey,
+      taskCluster: ep.clusterId ?? ep.capsule ?? 'multiomics',
+      arm: ep.condition ?? ep.arm,
+      state: ep.endpointStatus === 'completed' ? 'completed' : (ep.rawState ?? ep.endpointStatus ?? 'failed'),
+      domainPassed: primaryOk,
+      quality: primaryOk ? 1 : 0,
+      seconds: Number(ep.seconds ?? 0),
+      weightedTokens: Number(ep.metrics?.ledger?.weightedTokens ?? 0),
+      ledger: ep.metrics?.ledger ?? {},
+      process: ep.metrics?.process ?? {},
+      boundary: ep.metrics?.boundary ?? null,
+      descriptionSpend: ep.descriptionSpend ?? null,
+    };
+  };
+
+  const byArm = Object.fromEntries(arms.map(a => [a, []]));
+  for (const ep of entries) {
+    const a = ep.condition ?? ep.arm;
+    if (byArm[a]) byArm[a].push(toLedgerRun(ep));
+  }
+
+  const buildPairs = (baseArm, candArm) => {
+    const baseMap = new Map((byArm[baseArm] ?? []).map(r => [r.cellKey, r]));
+    const pairs = [];
+    for (const cand of byArm[candArm] ?? []) {
+      const base = baseMap.get(cand.cellKey);
+      if (base) pairs.push({ taskCluster: cand.taskCluster, base, cand });
+    }
+    return pairs;
+  };
+
+  const comparisons = {};
+  const vbVsBarePairs = buildPairs('bare-cli', 'version-bound');
+  if (vbVsBarePairs.length > 0) {
+    comparisons['version-bound_vs_bare-cli'] = evaluateArmComparison(vbVsBarePairs, {
+      margin,
+      resamples: bootstrapResamples,
+    });
+  }
+  const vbVsTextPairs = buildPairs('text-only', 'version-bound');
+  if (vbVsTextPairs.length > 0) {
+    comparisons['version-bound_vs_text-only'] = evaluateArmComparison(vbVsTextPairs, {
+      margin,
+      resamples: bootstrapResamples,
+    });
+  }
+
+  const record = {
+    retalliedAt: new Date().toISOString(),
+    episodes: entries.length,
+    arms: Object.fromEntries(arms.map(a => [
+      a,
+      {
+        n: byArm[a].length,
+        passed: byArm[a].filter(s => s.quality === 1).length,
+        rate: Number((byArm[a].filter(s => s.quality === 1).length / Math.max(1, byArm[a].length)).toFixed(4)),
+        meanSeconds: Number((byArm[a].reduce((s, x) => s + x.seconds, 0) / Math.max(1, byArm[a].length)).toFixed(1)),
+        meanWeightedTokens: Math.round(byArm[a].reduce((s, x) => s + x.weightedTokens, 0) / Math.max(1, byArm[a].length)),
+      },
+    ])),
+    comparisons,
+  };
+  await fs.appendFile(path.join(targetDir, 'retally-history.jsonl'), JSON.stringify(record) + '\n', 'utf8');
+  return record;
+}
+
+async function loadGatewayConfig() {
+  let rawUrl = process.env.BENCH_ANTHROPIC_BASE_URL ?? '';
+  let rawToken = process.env.BENCH_ANTHROPIC_AUTH_TOKEN ?? '';
+  let modelCaps = process.env.BENCH_CLAUDE_MODEL_CAPABILITIES ?? '';
+  if (!rawUrl || !rawToken) {
+    const settings = JSON.parse(await fs.readFile(path.join(os.homedir(), '.claude', 'settings.json'), 'utf8'));
+    rawUrl = rawUrl || settings.env?.ANTHROPIC_BASE_URL || '';
+    rawToken = rawToken || settings.env?.ANTHROPIC_AUTH_TOKEN || '';
+    modelCaps = modelCaps || settings.env?.CLAUDE_CODE_MODEL_CAPABILITIES || '';
+  }
+  if (!rawUrl || !rawToken) throw new Error('Missing Claude gateway configuration.');
+  let containerUrl = rawUrl;
+  const extraAddHosts = ['--add-host=host.docker.internal:host-gateway'];
+  const parsed = new URL(rawUrl);
+  if (['127.0.0.1', 'localhost', '::1', '0.0.0.0'].includes(parsed.hostname)) {
+    parsed.hostname = 'host.docker.internal';
+    containerUrl = parsed.toString().replace(/\/$/, '');
+  } else if (!/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+    const resolved = await dns.lookup(parsed.hostname, { family: 4 });
+    extraAddHosts.push(`--add-host=${parsed.hostname}:${resolved.address}`);
+  }
+  return { containerUrl, token: rawToken, modelCaps, extraAddHosts };
+}
+
+function runDocker(dockerArgs) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('docker', dockerArgs, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', d => { stdout += d.toString('utf8'); });
+    child.stderr.on('data', d => { stderr += d.toString('utf8'); });
+    child.on('error', reject);
+    child.on('close', code => resolve({ code: code ?? 1, stdout, stderr }));
+  });
+}
+
+async function runPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let idx = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (idx < items.length) {
+      const i = idx++;
+      results[i] = await fn(items[i]);
+    }
+  }));
+  return results;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const option = (name, fallback) => {
+    const i = args.indexOf('--' + name);
+    return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback;
+  };
+  const hasFlag = (name) => args.includes('--' + name);
+
+  if (hasFlag('help') || args.includes('-h')) {
+    console.log(
+      'Usage: node harness/multiomics-trial.mjs [--preflight] [--retally work/<dir>] ' +
+      '[--tier hardened-v3|legacy-v2] [--sessions 2] [--capsules cll,luad,pdac,pbmc] ' +
+      '[--scenarios alpha,beta,noop,defer,partial,visual-trap] ' +
+      '[--conditions bare-cli,text-only,version-bound] [--runs 1] [--minutes 8] ' +
+      '[--concurrency 3] [--image rho-bench:0.5.21] [--out work/<dir>]',
+    );
+    return;
+  }
+
+  const tier = option('tier', 'hardened-v3');
+  if (!MULTIOMICS_TIERS.includes(tier)) throw new Error(`Invalid --tier "${tier}"`);
+  const capsules = option('capsules', 'cll,luad,pdac,pbmc').split(',').map(s => s.trim()).filter(Boolean);
+  for (const c of capsules) if (!MULTIOMICS_CAPSULES.includes(c)) throw new Error(`Invalid capsule "${c}"`);
+  const capsulesRoot = path.resolve(researchRoot, option('capsules-root', path.join('work', 'multiomics-prototype')));
+
+  if (hasFlag('preflight')) {
+    const res = await runMultiOmicsPreflight({ capsulesRoot, capsules, tier });
+    console.log(JSON.stringify(res, null, 2));
+    if (!res.allPassed) process.exit(1);
+    return;
+  }
+
+  const retallyArg = option('retally', null);
+  if (retallyArg) {
+    const margin = Number(option('margin', '0.05'));
+    const bootstrapResamples = Number(option('bootstrap', '5000'));
+    const res = await retallyRunDirectory(path.resolve(researchRoot, retallyArg), { margin, bootstrapResamples });
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+
+  const sessions = Math.max(1, Number(option('sessions', tier === 'hardened-v3' ? '2' : '1')));
+  const conditions = option('conditions', 'bare-cli,text-only,version-bound').split(',').map(s => s.trim()).filter(Boolean);
+  for (const c of conditions) if (!MULTIOMICS_CONDITIONS.includes(c)) throw new Error(`Invalid condition "${c}"`);
+  const requestedScenarios = option('scenarios', 'alpha,beta,noop,defer,partial,visual-trap').split(',').map(s => s.trim()).filter(Boolean);
+  const runs = Math.max(1, Number(option('runs', '1')));
+  const minutes = Math.max(2, Number(option('minutes', sessions >= 2 ? '9' : '7')));
+  const concurrency = Math.max(1, Number(option('concurrency', '3')));
+  const imageTag = option('image', 'rho-bench:0.5.21');
+  const model = option('model', process.env.MODEL ?? 'westlakehpc/deepseek-v4.1-flash[1m]');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const outDir = path.resolve(researchRoot, option('out', path.join('work', `multiomics-${tier}-${stamp}`)));
+
+  if (existsSync(outDir)) throw new Error(`Output directory already exists: ${outDir}`);
+  await fs.mkdir(path.join(outDir, 'staging'), { recursive: true });
+  await fs.mkdir(path.join(outDir, 'runs'), { recursive: true });
+
+  console.error(`[multiomics-trial] Running offline preflight gate (${tier})...`);
+  const preflight = await runMultiOmicsPreflight({ capsulesRoot, capsules, tier });
+  await fs.writeFile(path.join(outDir, 'preflight-falsification.json'), JSON.stringify(preflight, null, 2) + '\n', 'utf8');
+  if (!preflight.allPassed) {
+    throw new Error(`Offline preflight failed (${preflight.passed}/${preflight.total})`);
+  }
+
+  const gateway = await loadGatewayConfig();
+  const stagedCells = new Map();
+  const jobs = [];
+
+  for (const cap of capsules) {
+    const validSc = VALID_SCENARIOS_BY_CAPSULE[cap];
+    for (const sc of requestedScenarios) {
+      if (!validSc.includes(sc)) continue;
+      const cellKey = `${cap}--${sc}`;
+      const stageDir = path.join(outDir, 'staging', cellKey);
+      const snapDir = path.join(stageDir, 'snapshot');
+      const staged = await stageMultiOmicsWorkspace({
+        capsulesRoot, capsule: cap, scenarioId: sc, tier, sessions, destWorkspaceDir: snapDir,
+      });
+      await fs.writeFile(path.join(stageDir, 'spec.json'), JSON.stringify(staged.spec, null, 2) + '\n', 'utf8');
+      await fs.writeFile(path.join(stageDir, 'topology.json'), JSON.stringify(staged.topology, null, 2) + '\n', 'utf8');
+      stagedCells.set(cellKey, { stageDir, ...staged });
+      for (let b = 1; b <= runs; b++) {
+        for (const cond of conditions) {
+          jobs.push({ block: b, capsule: cap, scenarioId: sc, condition: cond, cellKey });
+        }
+      }
+    }
+  }
+
+  const observer = hasFlag('no-observe')
+    ? null
+    : await createBenchmarkObserver({
+        runDir: outDir,
+        researchRoot,
+        observerDir: path.join(researchRoot, 'observations'),
+        enableLlm: hasFlag('observer-llm'),
+      });
+
+  await runPool(jobs, concurrency, async (job) => {
+    const runId = `${job.block}-${job.condition}`;
+    const runOut = path.join(outDir, 'runs', job.capsule, job.scenarioId, `run-${runId}`);
+    await fs.mkdir(runOut, { recursive: true });
+    const cell = stagedCells.get(job.cellKey);
+
+    const subjArgs = [
+      'run', '--rm',
+      '--dns', '127.0.0.1',
+      ...gateway.extraAddHosts,
+      '--cpus', '2', '--memory', '3g', '--pids-limit', '512',
+      '-v', `${cell.stageDir}:/input/staging:ro`,
+      '-v', `${here}:/input/harness:ro`,
+      '-v', `${runOut}:/out:rw`,
+      '-e', `BENCH_CONDITION=${job.condition}`,
+      '-e', `BENCH_RUN_ID=${runId}`,
+      '-e', `BENCH_BLOCK=${job.block}`,
+      '-e', `BENCH_MODEL=${model}`,
+      '-e', `BENCH_MINUTES=${minutes}`,
+      '-e', `BENCH_ANTHROPIC_BASE_URL=${gateway.containerUrl}`,
+      '-e', `BENCH_ANTHROPIC_AUTH_TOKEN=${gateway.token}`,
+      ...(gateway.modelCaps ? ['-e', `BENCH_CLAUDE_MODEL_CAPABILITIES=${gateway.modelCaps}`] : []),
+      '--entrypoint', 'node',
+      imageTag,
+      '/input/harness/multiomics-entrypoint.mjs',
+    ];
+    await runDocker(subjArgs);
+
+    const rawEp = JSON.parse(await fs.readFile(path.join(runOut, 'raw-episode.json'), 'utf8'));
+    // Grade in separate --network=none container!
+    await runDocker([
+      'run', '--rm', '--network=none',
+      '-v', `${cell.stageDir}:/input/staging:ro`,
+      '-v', `${here}:/input/harness:ro`,
+      '-v', `${runOut}:/out:rw`,
+      '--entrypoint', 'python3',
+      imageTag,
+      '/input/harness/multiomics-verifier.py',
+      'grade',
+      '--capsule', job.capsule,
+      '--workspace', '/out/project',
+      '--scenario', job.scenarioId,
+      '--topology-json', '/input/staging/topology.json',
+      '--pre-manifest', '/out/pre-in-container-manifest.json',
+      '--post-manifest', '/out/post-in-container-manifest.json',
+      '--s0-figure-sha256', cell.s0FigureSha256,
+      '--endpoint', rawEp.endpointStatus,
+      '--out', '/out/domain-grade.json',
+    ]);
+    const grade = JSON.parse(await fs.readFile(path.join(runOut, 'domain-grade.json'), 'utf8'));
+    const episodeResult = {
+      ...rawEp,
+      grade,
+      domainGrade: grade.domainGrade,
+    };
+    await fs.writeFile(path.join(runOut, 'episode-result.json'), JSON.stringify(episodeResult, null, 2) + '\n', 'utf8');
+    if (observer) await observer.observeContainer(runOut).catch(() => {});
+  });
+
+  if (observer) await observer.finalize().catch(() => {});
+  const summary = await retallyRunDirectory(outDir);
+  await fs.writeFile(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8');
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

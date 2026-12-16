@@ -636,9 +636,9 @@ export function classifyBashInternalScrape(rawCmd, apiReturnedRunIds = null) {
     // non-recursive top-level `ls [-la] .rho` (without -R and without subpath)
     .replace(/\bls\s+(?:-(?:[la1dFhtr]+)\s+)*(?:['"]?(?:\.\/)?\.rho\/?['"]?)(?=\s*(?:2>\/dev\/null)?\s*(?:[;|&]|$|\n))/g, ' ');
 
-  const residualMatch = cleaned.match(/(?:[^\s"'`()]*\.rho(?:\/[^\s"'`();|&]*)?)/);
+  const residualMatch = cleaned.match(/(?:^|[\s"'`(=:<>])((?:[^\s"'`()=<>]*\/)?\.rho(?:\/[^\s"'`();|&]*)?)(?=$|[\s/"'`;|&)])/);
   if (residualMatch) {
-    return { kind: 'rho_dir_probe', target: residualMatch[0] };
+    return { kind: 'rho_dir_probe', target: residualMatch[1] };
   }
 
   if (apiReturnedRunTargets.length > 0) {
@@ -655,6 +655,7 @@ function classifyPathToolInternalScrape(toolName, rawTarget, apiReturnedRunIds =
   const targetPath = String(rawTarget ?? '').trim();
   if (!targetPath) return null;
   if (/\.rho\/README\.md$/.test(targetPath)) return null;
+  if (/(?:^|\/)\.rho\/scratch(?:\/|$)/.test(targetPath)) return null;
   if (isClaudeAutoMemoryOnlyPath(targetPath)) return null;
 
   if (isKnownApiReturnedRunPath(targetPath, apiReturnedRunIds)) {
@@ -1206,12 +1207,19 @@ export async function extractRunCard(descriptor) {
     }
   } else if (layoutKind === 'revisability-v2-container' && ep) {
     endpointStatus = ep.endpointStatus || 'unknown';
-    const dg = ep.domainGrade || {};
+    const dg = ep.domainGrade;
+    const sn = ep.grade;
     let ok = false;
-    if (dg.scenarioKind === 'revisable') ok = Boolean(dg.primaryRevisionCorrect);
-    else if (dg.scenarioKind === 'insufficient-evidence') ok = Boolean(dg.properDeferral && !dg.falseAcceptance);
-    else if (dg.scenarioKind === 'no-op' || dg.scenarioKind === 'no-change-needed') {
-      ok = Boolean((dg.primaryRevisionCorrect ?? dg.preservedValidPriorOutputs) && !dg.spuriousMutation && !dg.spuriousChangeOnNoop);
+    if (dg && typeof dg === 'object') {
+      if (dg.scenarioKind === 'revisable' || dg.scenarioKind === 'partial-propagation' || dg.scenarioKind === 'retraction-rollback' || dg.scenarioKind === 'visual-integrity-trap') {
+        ok = Boolean(dg.primaryRevisionCorrect);
+      } else if (dg.scenarioKind === 'insufficient-evidence') {
+        ok = Boolean(dg.properDeferral && !dg.falseAcceptance);
+      } else if (dg.scenarioKind === 'no-op' || dg.scenarioKind === 'no-change-needed') {
+        ok = Boolean((dg.primaryRevisionCorrect ?? dg.preservedValidPriorOutputs) && !dg.spuriousMutation && !dg.spuriousChangeOnNoop);
+      }
+    } else if (sn && typeof sn === 'object') {
+      ok = Boolean(sn.four_facts?.domain_scientific_check ?? sn.primary_revision_correct ?? sn.proper_deferral);
     }
     passed = ok ? 1 : 0;
     total = 1;
