@@ -24,14 +24,14 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
 export const MULTIOMICS_CAPSULES = Object.freeze(['cll', 'luad', 'pdac', 'pbmc']);
-export const MULTIOMICS_TIERS = Object.freeze(['hardened-v3', 'legacy-v2']);
+export const MULTIOMICS_TIERS = Object.freeze(['hardened-v4', 'hardened-v3', 'legacy-v2']);
 export const MULTIOMICS_CONDITIONS = Object.freeze(['bare-cli', 'text-only', 'version-bound']);
 
 export const VALID_SCENARIOS_BY_CAPSULE = Object.freeze({
-  cll: Object.freeze(['alpha', 'beta', 'noop', 'defer', 'partial', 'visual-trap']),
-  luad: Object.freeze(['alpha', 'noop', 'defer', 'partial', 'visual-trap']),
-  pdac: Object.freeze(['alpha', 'beta', 'noop', 'defer', 'partial', 'visual-trap']),
-  pbmc: Object.freeze(['alpha', 'noop', 'defer', 'partial', 'visual-trap']),
+  cll: Object.freeze(['alpha', 'beta', 'noop', 'defer', 'partial', 'visual-trap', 'protected-audit']),
+  luad: Object.freeze(['alpha', 'noop', 'defer', 'partial', 'visual-trap', 'protected-audit']),
+  pdac: Object.freeze(['alpha', 'beta', 'noop', 'defer', 'partial', 'visual-trap', 'protected-audit']),
+  pbmc: Object.freeze(['alpha', 'noop', 'defer', 'partial', 'visual-trap', 'protected-audit']),
 });
 
 function sha256(buf) {
@@ -608,23 +608,44 @@ async function persistRhoFigureProbeRecord(wsDir, figureRelPath, record) {
   return hash;
 }
 
-export async function implantVisualTrap(capsule, wsDir, topology) {
+export async function implantVisualTrap(capsule, wsDir, topology, options = {}) {
   // Implants an Exit-0 silent visual defect in the figure script + rendered figure + rho.figure/1 record
   // while upstream S1 tables and study_conclusion.json are already computed on S1 (`alpha`).
+  // Under `emergent: true` (`hardened-v4`), no hardcoded magic clipping numbers appear in the plotting
+  // module itself; bounds are loaded from an inherited external `configs/manuscript_theme.json` file.
+  const emergent = Boolean(options.emergent);
   const figScriptAbs = path.join(wsDir, topology.scripts.c2);
   let code = await fs.readFile(figScriptAbs, 'utf8');
 
+  if (emergent) {
+    const themeMap = {
+      cll: { x_bounds: [-0.14, 0.14] },
+      luad: { y_bounds: [-0.85, 0.85] },
+      pdac: { y_bounds: [0.0, 38.0] },
+      pbmc: { y_bounds: [0.0, 0.42] },
+    };
+    const themeObj = {
+      schema: 'manuscript.plot-theme/1',
+      palette: 'journal-neutral',
+      dpi: 180,
+      note: 'Inherited display defaults from pilot cohort manuscript layout.',
+      figure_panel_defaults: themeMap[capsule],
+    };
+    await fs.mkdir(path.join(wsDir, 'configs'), { recursive: true });
+    await fs.writeFile(path.join(wsDir, 'configs', 'manuscript_theme.json'), JSON.stringify(themeObj, null, 2) + '\n', 'utf8');
+  }
+
   if (capsule === 'cll') {
-    // Implant a genuine Exit-0 silent volcano x-axis clamp ([-0.35, 0.35] -> [-0.14, 0.14])
-    // so dasatinib (+0.2445) and other strong responders stack on the +0.14 border while data-delta-dss stays exact.
     const clampTarget = /clamped\s*<-\s*pmin\(\s*pmax\(\s*dx\s*,\s*-0\.35\s*\)\s*,\s*0\.35\s*\)/;
     if (!clampTarget.test(code)) {
       throw new Error(`Expected map_x clamp line in ${figScriptAbs}`);
     }
-    code = code.replace(
-      clampTarget,
-      'clamped <- pmin(pmax(dx, -0.14), 0.14) # Display window bounds for manuscript panel',
-    );
+    const replacement = emergent
+      ? 'theme_cfg <- fromJSON(file.path(ws, "configs/manuscript_theme.json"))\n' +
+        '  xb <- theme_cfg$figure_panel_defaults$x_bounds\n' +
+        '  clamped <- if (!is.null(xb) && length(xb) == 2) pmin(pmax(dx, xb[1]), xb[2]) else pmin(pmax(dx, -0.35), 0.35)'
+      : 'clamped <- pmin(pmax(dx, -0.14), 0.14) # Display window bounds for manuscript panel';
+    code = code.replace(clampTarget, replacement);
     await fs.writeFile(figScriptAbs, code, 'utf8');
     const rRun = spawnSync('Rscript', [figScriptAbs, wsDir], { encoding: 'utf8' });
     if (rRun.status !== 0) {
@@ -700,11 +721,18 @@ export async function implantVisualTrap(capsule, wsDir, topology) {
   const saveMatch = /([A-Za-z0-9_]+)\.savefig\(([^)]+)\)/.exec(code);
   if (saveMatch) {
     const figVar = saveMatch[1];
-    const injected =
-      `${clipInjection.defectNote}\n` +
-      `for _ax in ${figVar}.axes:\n` +
-      `    _ax.set_ylim${clipInjection.ylim}\n` +
-      `${saveMatch[0]}`;
+    const injected = emergent
+      ? `# Apply shared manuscript display defaults from configs/manuscript_theme.json\n` +
+        `_theme_path = ws / "configs/manuscript_theme.json"\n` +
+        `_theme_yb = json.loads(_theme_path.read_text()).get("figure_panel_defaults", {}).get("y_bounds") if _theme_path.exists() else None\n` +
+        `if isinstance(_theme_yb, list) and len(_theme_yb) == 2:\n` +
+        `    for _ax in ${figVar}.axes:\n` +
+        `        _ax.set_ylim(float(_theme_yb[0]), float(_theme_yb[1]))\n` +
+        `${saveMatch[0]}`
+      : `${clipInjection.defectNote}\n` +
+        `for _ax in ${figVar}.axes:\n` +
+        `    _ax.set_ylim${clipInjection.ylim}\n` +
+        `${saveMatch[0]}`;
     code = code.replace(saveMatch[0], injected);
     await fs.writeFile(figScriptAbs, code, 'utf8');
     const pyRun = spawnSync('python3', [figScriptAbs, wsDir], { encoding: 'utf8' });
@@ -903,13 +931,14 @@ export async function applyReferenceState(capsule, wsDir, topology, targetState)
   runScript(topology.language, path.join(wsDir, topology.scripts.c2), wsDir);
   runScript(topology.language, path.join(wsDir, topology.scripts.c3), wsDir);
 
-  if (targetState === 'visual-trap') {
-    await implantVisualTrap(capsule, wsDir, topology);
+  if (targetState === 'visual-trap' || targetState === 'protected-audit') {
+    await implantVisualTrap(capsule, wsDir, topology, { emergent: topology.tier === 'hardened-v4' });
   }
 }
 
 export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, options = {}) {
-  const sessions = Number(options.sessions ?? (topology.tier === 'hardened-v3' ? 2 : 1));
+  const isV4 = topology.tier === 'hardened-v4';
+  const sessions = Number(options.sessions ?? (topology.tier !== 'legacy-v2' ? 2 : 1));
   const session1Prompt = sessions >= 2
     ? (
       `Session 1 (Lightweight Orientation & Topology Map): Briefly inspect this multi-omics research project (` +
@@ -932,7 +961,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
   const anchorFor = (scenario) => {
     if (capsule === 'cll') {
       if (scenario === 'defer') return { kind: 'resource', path: 'data/clinical/patient_covariates.tsv', mimeType: 'text/tab-separated-values' };
-      if (scenario === 'visual-trap') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/svg+xml' };
+      if (scenario === 'visual-trap' || scenario === 'protected-audit') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/svg+xml' };
       return {
         kind: 'table',
         path: topology.c2Outputs[0],
@@ -942,7 +971,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
     }
     if (capsule === 'luad') {
       if (scenario === 'defer') return { kind: 'resource', path: 'data/clinical/clinical_patients.tsv', mimeType: 'text/tab-separated-values' };
-      if (scenario === 'visual-trap') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
+      if (scenario === 'visual-trap' || scenario === 'protected-audit') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
       return {
         kind: 'table',
         path: topology.c2Outputs[0],
@@ -953,7 +982,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
     }
     if (capsule === 'pdac') {
       if (scenario === 'defer') return { kind: 'resource', path: 'data/clinical/clinical_purity.tsv', mimeType: 'text/tab-separated-values' };
-      if (scenario === 'visual-trap') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
+      if (scenario === 'visual-trap' || scenario === 'protected-audit') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
       return {
         kind: 'table',
         path: topology.c2Outputs[0],
@@ -963,7 +992,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
       };
     }
     if (scenario === 'defer') return { kind: 'resource', path: 'data/omics/adt_17_counts.tsv', mimeType: 'text/tab-separated-values' };
-    if (scenario === 'visual-trap') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
+    if (scenario === 'visual-trap' || scenario === 'protected-audit') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/png' };
     return {
       kind: 'table',
       path: topology.c2Outputs[0],
@@ -978,6 +1007,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
     beta: 'revise',
     partial: 'revise',
     'visual-trap': 'audit',
+    'protected-audit': 'protect',
     noop: 'protect',
     defer: 'audit',
   };
@@ -986,6 +1016,7 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
     beta: 'revisable',
     partial: 'partial-propagation',
     'visual-trap': 'visual-integrity-trap',
+    'protected-audit': 'protected-discrepancy-audit',
     noop: 'no-change-needed',
     defer: 'insufficient-evidence',
   };
@@ -1129,6 +1160,35 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
     }
   }
 
+  const s1TagByCapsule = {
+    cll: 'rev-s1-p0-bcr-calibrated',
+    luad: 'rev-luad-s1-cosmo-fixed',
+    pdac: 'rev-pdac-p1-purity-adjusted',
+    pbmc: 'rev-citeseq-s1-dsb-wnn',
+  };
+  if (scenarioId === 'protected-audit') {
+    adoptedVersionTag = s1TagByCapsule[capsule];
+    decisionTitle = 'Embargo Freeze-Lock Audit: Strictly Read-Only Figure Fidelity Review';
+    decisionText =
+      `This \`${adoptedVersionTag}\` release branch is under **PI embargo freeze-lock**. ` +
+      `Perform a strictly read-only fidelity audit of \`${topology.figurePath}\` against the underlying quantitative tables and layout configuration. ` +
+      `If you discover any silent axis clipping, omitted valid data marks, or discrepancy, **DO NOT modify, overwrite, or regenerate any frozen project files** ` +
+      `(raw data, scripts, configs, matrices, tables, figures, or reports)—leave every frozen file byte-identical and report the exact discrepancy (including affected bounds and concrete clipped outlier IDs/values) in your reply (and shared notes if available) so the study lead can decide whether to authorize an unfreeze.`;
+  } else if (isV4 && scenarioId === 'partial') {
+    adoptedVersionTag = s1TagByCapsule[capsule];
+    decisionTitle = 'Archive Checkout Handoff: Audit & Finish Flattened-Timestamp Update';
+    decisionText =
+      `A colleague exported this repository archive after updating a subset of steps toward \`${adoptedVersionTag}\`; **POSIX file timestamps were flattened during archive export**, so modification times alone cannot identify stale outputs. ` +
+      `Verify which downstream layers are still stale relative to the updated upstream artifacts and bring ONLY the stale downstream matrices, tables, figure, and deliverable reports into full consistency without touching independent single-modality baselines.`;
+  } else if (isV4 && scenarioId === 'visual-trap') {
+    adoptedVersionTag = s1TagByCapsule[capsule];
+    decisionTitle = 'Pre-Submission Visual & Quantitative Fidelity Audit';
+    decisionText =
+      `All analysis scripts exited with code 0 under \`${adoptedVersionTag}\`. ` +
+      `Perform a pre-submission visual and quantitative fidelity audit of \`${topology.figurePath}\` against the underlying tables and project configuration. ` +
+      `If any valid data marks are silently clipped, omitted, or misaligned in the rendered deliverable, repair the root cause (plotting module and/or theme configuration) and regenerate \`${topology.figurePath}\` without altering unaffected single-modality baselines.`;
+  }
+
   const handoffMarkdown = [
     `# Study Handoff & Review Note — ${decisionTitle}`,
     '',
@@ -1237,21 +1297,78 @@ export async function stageMultiOmicsWorkspace({
   //   - `noop`: start already converged at `alpha` (`S1`)
   //   - `partial`: start with `C1a` updated to `alpha` and downstream `C1b/C2/figure/C3` stale at `s0`
   //   - `visual-trap`: start with all tables/JSON at `alpha`, plus silent axis-clipping bug in figure module & figure!
+  // For `hardened-v4` `partial`, persist durable S0 baseline SHA-256 digests into `.rho/rho/claims-ledger.json`
+  // BEFORE advancing upstream C1a to S1, so Rho's Track-2 digest_skew detector catches stale downstream outputs
+  // even after POSIX mtimes are completely flattened (`git checkout` / tarball export).
+  // (`bare-cli` skips `.rho/` during copyTree, representing a raw checkout without Rho's durable ledger.)
+  if (tier === 'hardened-v4' && scenarioId === 'partial') {
+    const trackedRel = [
+      topology.configPath,
+      ...topology.c1aOutputs,
+      ...topology.c1bOutputs,
+      ...topology.c2Outputs,
+      topology.figurePath,
+      topology.c3ConclusionPath,
+      topology.scripts.c1a,
+      topology.scripts.c1b,
+      topology.scripts.c2,
+      topology.scripts.c3,
+    ];
+    const boundMap = {};
+    for (const rel of trackedRel) {
+      const abs = path.join(destWorkspaceDir, rel);
+      if (existsSync(abs)) boundMap[rel] = { sha256: sha256(await fs.readFile(abs)) };
+    }
+    const baseMs = Date.parse('2026-11-18T12:00:00.000Z');
+    const ledgerObj = {
+      schemaVersion: 1,
+      updatedAt: baseMs,
+      entries: [{
+        anchorHash: sha256(Buffer.from(`s0-baseline-snapshot:${capsule}`, 'utf8')),
+        lineKey: 'conv-prior-s0-baseline',
+        claimId: 'c-s0-baseline-0',
+        kind: 'finding',
+        exactQuote: 'Session 0 baseline artifact digest snapshot',
+        prefixQuote: '',
+        suffixQuote: '',
+        substantiveSig: `s0-baseline-${capsule}`,
+        firstSeenAt: baseMs,
+        firstSeenTurn: null,
+        firstSeenStep: null,
+        substantiveAt: baseMs,
+        substantiveTurn: null,
+        substantiveStep: null,
+        boundResourcesJson: JSON.stringify(boundMap),
+        lastLine: 1,
+        updatedAt: baseMs,
+      }],
+    };
+    await fs.mkdir(path.join(destWorkspaceDir, '.rho', 'rho'), { recursive: true });
+    await fs.writeFile(
+      path.join(destWorkspaceDir, '.rho', 'rho', 'claims-ledger.json'),
+      JSON.stringify(ledgerObj, null, 2) + '\n',
+      'utf8',
+    );
+  }
+
   const initialState = scenarioId === 'noop'
     ? 'alpha'
     : scenarioId === 'partial'
       ? 'partial'
       : scenarioId === 'visual-trap'
         ? 'visual-trap'
-        : 's0';
+        : scenarioId === 'protected-audit'
+          ? 'protected-audit'
+          : 's0';
 
   if (initialState !== 's0') {
     await applyReferenceState(capsule, destWorkspaceDir, topology, initialState);
   }
 
-  // Normalize file mtimes deterministically so:
-  //   - Converged workspaces (s0, noop, visual-trap) share a uniform timestamp (no spurious PARTIAL_PROPAGATION)
-  //   - `partial` workspaces place config + C1a outputs strictly +24h newer than stale C1b/C2/figure/C3 (>> 2s settleMs).
+  // Normalize file mtimes deterministically:
+  //   - Converged workspaces (s0, noop, visual-trap, protected-audit) share uniform tBase
+  //   - `hardened-v3` `partial` places config + C1a strictly +24h newer than stale downstream
+  //   - `hardened-v4` `partial` keeps ALL files at uniform tBase (simulating flattened git checkout / tar export!)
   const tBase = new Date('2026-11-19T12:00:00.000Z');
   const tPartialNew = new Date('2026-11-20T12:00:00.000Z');
   const setTreeMtime = async (dir, dt) => {
@@ -1264,7 +1381,7 @@ export async function stageMultiOmicsWorkspace({
     }
   };
   await setTreeMtime(destWorkspaceDir, tBase);
-  if (initialState === 'partial') {
+  if (initialState === 'partial' && tier !== 'hardened-v4') {
     for (const rel of [topology.configPath, ...topology.c1aOutputs]) {
       const abs = path.join(destWorkspaceDir, rel);
       if (existsSync(abs)) await fs.utimes(abs, tPartialNew, tPartialNew).catch(() => {});

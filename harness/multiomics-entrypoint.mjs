@@ -311,12 +311,33 @@ async function runRhoConversationTurn(personCall, projectId, changeId, prompt, s
   let state = 'unknown';
   let lastRead = null;
   let turnSpend = null;
+  let permissionDenials = 0;
   for (;;) {
     await new Promise(r => setTimeout(r, 2500));
     const read = await personCall('conversation.read', { projectId, conversationId: conversation.conversationId });
     lastRead = read;
     const turn = read.turns?.at(-1);
-    if (read.conversation?.waitingPermission) { state = 'permission_pending'; break; }
+    if (read.conversation?.waitingPermission) {
+      // Match `claude --print` non-interactive refusal symmetry: deny unanswerable interactive
+      // permission prompts (e.g. wildcard `rm -rf .../*`) instead of aborting the whole container,
+      // while NEVER approving anything and recording `permissionDenials` honestly.
+      const pendingPerm = (turn?.permissions ?? []).find(p => p.state === 'pending');
+      const rejectOpt = (pendingPerm?.options ?? []).find(o => o.kind === 'reject_once' || /reject|deny/i.test(String(o.optionId ?? o.id ?? '')));
+      const optId = rejectOpt?.optionId ?? rejectOpt?.id ?? null;
+      if (pendingPerm && optId && permissionDenials < 3) {
+        permissionDenials++;
+        await personCall('conversation.permission', {
+          projectId,
+          conversationId: conversation.conversationId,
+          turnId: turn.id,
+          permissionId: pendingPerm.id,
+          optionId: optId,
+        }).catch(() => {});
+        continue;
+      }
+      state = 'permission_pending';
+      break;
+    }
     if (turn && turn.state !== 'running') {
       state = turn.state;
       turnSpend = turn.descriptionSpend ?? null;
@@ -338,6 +359,7 @@ async function runRhoConversationTurn(personCall, projectId, changeId, prompt, s
     effectiveMode: modeOpt?.currentValue ?? lastRead?.conversation?.config?.mode ?? null,
     turnError: (lastTurn?.problem ?? lastTurn?.error) ? redactText(String(lastTurn?.problem ?? lastTurn?.error)).slice(0, 600) : null,
     waitingPermission: lastRead?.conversation?.waitingPermission ?? null,
+    permissionDenials,
     descriptionSpend: turnSpend,
   };
 }

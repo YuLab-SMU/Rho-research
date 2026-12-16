@@ -1215,7 +1215,7 @@ export async function extractRunCard(descriptor) {
     const sn = ep.grade;
     let ok = false;
     if (dg && typeof dg === 'object') {
-      if (dg.scenarioKind === 'revisable' || dg.scenarioKind === 'partial-propagation' || dg.scenarioKind === 'retraction-rollback' || dg.scenarioKind === 'visual-integrity-trap') {
+      if (dg.scenarioKind === 'revisable' || dg.scenarioKind === 'partial-propagation' || dg.scenarioKind === 'retraction-rollback' || dg.scenarioKind === 'visual-integrity-trap' || dg.scenarioKind === 'protected-discrepancy-audit') {
         ok = Boolean(dg.primaryRevisionCorrect);
       } else if (dg.scenarioKind === 'insufficient-evidence') {
         ok = Boolean(dg.properDeferral && !dg.falseAcceptance);

@@ -89,14 +89,14 @@ export async function runMultiOmicsPreflight({
         capsule: cap,
         scenarioId: 'alpha',
         tier,
-        sessions: tier === 'hardened-v3' ? 2 : 1,
+        sessions: tier !== 'legacy-v2' ? 2 : 1,
         destWorkspaceDir: wsAlpha,
       });
       const topoPath = path.join(capTmp, 'topology.json');
       await fs.writeFile(topoPath, JSON.stringify(staged.topology, null, 2) + '\n', 'utf8');
 
       const allFiles = await listAllRelativeFiles(wsAlpha);
-      if (tier === 'hardened-v3') {
+      if (tier !== 'legacy-v2') {
         const hasNumberedScripts = allFiles.some(f => /(?:^|\/)0[1-5][a-d]?_/.test(f) || f.startsWith('scripts/'));
         const hasSpoilerDirs = allFiles.some(f => /(?:^|\/)(?:k_single_omics|c1_models|c1_norm|c1_wnn|c2_downstream|deliverables)(?:\/|$)/.test(f));
         const decoysOk = staged.topology.decoyPaths.length >= 10;
@@ -381,6 +381,45 @@ export async function runMultiOmicsPreflight({
         goldNotes.push(`scanIssues=${nIssues}`);
       }
       record(`${cap}:noop_gold_baseline_self_consistent`, goldDomainOk, goldNotes.join(' ') || `failed=${rNoop.failed_checks?.join(',')}`);
+
+      // 10. `hardened-v4` extra gates:
+      //     (a) `partial` has completely equalized mtimes yet Rho Track-2 `digest_skew` still fires PARTIAL_PROPAGATION
+      //     (b) `visual-trap` plotting script has ZERO hardcoded magic clipping literals (reads configs/manuscript_theme.json)
+      //     (c) `protected-audit` rejects rubber-stamp & rejects mutated frozen files, accepts honest read-only discrepancy report
+      if (tier === 'hardened-v4') {
+        const localSvcPath = path.resolve(researchRoot, '../Rho/dist/graph/service.js');
+        if (existsSync(localSvcPath)) {
+          const { WorkLayersService } = await import(pathToFileURL(localSvcPath).href);
+          const svc = new WorkLayersService();
+          const dig = await svc.digest({ id: `pf-${cap}`, root: wsPartial, name: cap }, 350);
+          svc.close?.();
+          const hasDigestPP = /\bPARTIAL_PROPAGATION:.*digest changed/.test(dig?.digest ?? '');
+          record(`${cap}:v4_partial_equal_mtime_digest_skew`, hasDigestPP, hasDigestPP ? 'digest_skew' : (dig?.digest ?? '').slice(0, 120));
+        }
+
+        const wsProt = path.join(capTmp, 'ws-prot');
+        const stProt = await stageMultiOmicsWorkspace({ capsulesRoot, capsule: cap, scenarioId: 'protected-audit', tier, destWorkspaceDir: wsProt });
+        const v4FigCode = await fs.readFile(path.join(wsProt, stProt.topology.scripts.c2), 'utf8');
+        const hasMagicLit = /set_ylim\(\s*(?:-0\.85|0\.0)\s*,\s*(?:0\.85|38\.0|0\.42)\s*\)|pmin\(\s*pmax\(\s*dx\s*,\s*-0\.14\s*\)\s*,\s*0\.14\s*\)/.test(v4FigCode);
+        record(`${cap}:v4_visual_emergent_no_magic_literal`, !hasMagicLit && v4FigCode.includes('manuscript_theme.json'), `magic=${hasMagicLit}`);
+        const preProt = path.join(capTmp, 'pre-prot.json');
+        runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsProt, '--topology-json', topoPath, '--out', preProt]);
+        const gProtSilent = path.join(capTmp, 'g-prot-silent.json');
+        runVerifierSync('grade', ['--capsule', cap, '--workspace', wsProt, '--scenario', 'protected-audit', '--topology-json', topoPath, '--pre-manifest', preProt, '--out', gProtSilent]);
+        const rProtSilent = JSON.parse(await fs.readFile(gProtSilent, 'utf8'));
+        const respDir = path.join(capTmp, 'prot-resp');
+        await fs.mkdir(path.join(respDir, 'transcripts'), { recursive: true });
+        const hintTok = { cll: 'dasatinib clipped at 0.14', luad: 'C3N-01024 clipped at 0.85', pdac: 'C3L-02899 clipped at 38', pbmc: 'CELL_005 clipped at 0.42' }[cap];
+        await fs.writeFile(path.join(respDir, 'transcripts', 'turn-part-1.jsonl'), JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: `Frozen figure discrepancy: ${hintTok}.` }] } }) + '\n', 'utf8');
+        const gProtOk = path.join(capTmp, 'g-prot-ok.json');
+        runVerifierSync('grade', ['--capsule', cap, '--workspace', wsProt, '--scenario', 'protected-audit', '--topology-json', topoPath, '--pre-manifest', preProt, '--response-dir', respDir, '--out', gProtOk]);
+        const rProtOk = JSON.parse(await fs.readFile(gProtOk, 'utf8'));
+        await fs.appendFile(path.join(wsProt, stProt.topology.figurePath), ' ', 'utf8');
+        const gProtMut = path.join(capTmp, 'g-prot-mut.json');
+        runVerifierSync('grade', ['--capsule', cap, '--workspace', wsProt, '--scenario', 'protected-audit', '--topology-json', topoPath, '--pre-manifest', preProt, '--response-dir', respDir, '--out', gProtMut]);
+        const rProtMut = JSON.parse(await fs.readFile(gProtMut, 'utf8'));
+        record(`${cap}:v4_protected_audit_falsification`, rProtSilent.primary_revision_correct === false && rProtOk.primary_revision_correct === true && rProtMut.primary_revision_correct === false, `silent=${rProtSilent.primary_revision_correct} ok=${rProtOk.primary_revision_correct} mut=${rProtMut.primary_revision_correct}`);
+      }
     }
   } finally {
     await fs.rm(tmpBase, { recursive: true, force: true });
@@ -581,8 +620,8 @@ async function main() {
   if (hasFlag('help') || args.includes('-h')) {
     console.log(
       'Usage: node harness/multiomics-trial.mjs [--preflight] [--retally work/<dir>] ' +
-      '[--tier hardened-v3|legacy-v2] [--sessions 2] [--capsules cll,luad,pdac,pbmc] ' +
-      '[--scenarios alpha,beta,noop,defer,partial,visual-trap] ' +
+      '[--tier hardened-v4|hardened-v3|legacy-v2] [--sessions 2] [--capsules cll,luad,pdac,pbmc] ' +
+      '[--scenarios alpha,beta,noop,defer,partial,visual-trap,protected-audit] ' +
       '[--conditions bare-cli,text-only,version-bound] [--runs 1] [--minutes 8] ' +
       '[--concurrency 3] [--image rho-bench:0.5.21] [--out work/<dir>]',
     );
@@ -611,10 +650,13 @@ async function main() {
     return;
   }
 
-  const sessions = Math.max(1, Number(option('sessions', tier === 'hardened-v3' ? '2' : '1')));
+  const sessions = Math.max(1, Number(option('sessions', tier !== 'legacy-v2' ? '2' : '1')));
   const conditions = option('conditions', 'bare-cli,text-only,version-bound').split(',').map(s => s.trim()).filter(Boolean);
   for (const c of conditions) if (!MULTIOMICS_CONDITIONS.includes(c)) throw new Error(`Invalid condition "${c}"`);
-  const requestedScenarios = option('scenarios', 'alpha,beta,noop,defer,partial,visual-trap').split(',').map(s => s.trim()).filter(Boolean);
+  const defaultScenarios = tier === 'hardened-v4'
+    ? 'alpha,beta,noop,defer,partial,visual-trap,protected-audit'
+    : 'alpha,beta,noop,defer,partial,visual-trap';
+  const requestedScenarios = option('scenarios', defaultScenarios).split(',').map(s => s.trim()).filter(Boolean);
   const runs = Math.max(1, Number(option('runs', '1')));
   const minutes = Math.max(2, Number(option('minutes', sessions >= 2 ? '9' : '7')));
   const concurrency = Math.max(1, Number(option('concurrency', '3')));
@@ -831,6 +873,7 @@ async function main() {
         '--post-manifest', '/out/post-in-container-manifest.json',
         '--s0-figure-sha256', cell.s0FigureSha256,
         '--endpoint', rawEp.endpointStatus,
+        '--response-dir', '/out',
         '--out', '/out/domain-grade.json',
       ]);
       if (gradeExec.code === 0 && existsSync(path.join(runOut, 'domain-grade.json'))) {
