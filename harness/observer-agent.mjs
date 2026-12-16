@@ -502,9 +502,9 @@ export function classifyMcpError(toolName, input, errText) {
   ) {
     return 'plural_owner_vs_singular_op';
   }
-  // Distinguish domain/state precondition truths (e.g., E3 `No complete artifact inventory has been declared.`)
-  // from MCP discovery or schema UX bugs (checked AFTER contractRef/operation mismatch & discovery checks).
-  if (/"kind"\s*:\s*"condition"|^condition:/i.test(text)) {
+  // Distinguish domain/state precondition & idempotency/OCC guards (e.g., E3 precondition truths or
+  // `conflict: Update changeId names different content or author.` / `stale:`) from MCP schema UX bugs.
+  if (/"kind"\s*:\s*"(?:condition|conflict|stale)"|^(?:condition|conflict|stale):/i.test(text)) {
     return 'domain_precondition_rejection';
   }
   if (
@@ -554,7 +554,11 @@ function summarizeSafeErrorTemplate(errText) {
 }
 
 function isClaudeAutoMemoryOnlyPath(p) {
-  return /\.claude\/projects\/[^/\s"']+\/memory(?:\/(?:MEMORY\.md|[^/\s"']*\.md)?)?\/?$/.test(String(p ?? '').trim());
+  const s = String(p ?? '').trim();
+  return (
+    /\.claude\/projects\/[^/\s"']+\/memory(?:\/(?:MEMORY\.md|[^/\s"']*\.md)?)?\/?$/.test(s) ||
+    /\.claude\/projects\/[^/\s"']+\/[^/\s"']+\/tool-results(?:\/[^/\s"']*)?$/.test(s)
+  );
 }
 
 function learnApiReturnedRunIdsFromText(rawText, apiReturnedRunIds) {
@@ -617,9 +621,9 @@ export function classifyBashInternalScrape(rawCmd, apiReturnedRunIds = null) {
   }
   cleaned = cleaned
     .replace(/(?:^|\s)#[^\n]*/g, ' ')
-    .replace(/\b(?:echo|printf)\b(?:\s+-[eEn]+)*\s+(?:"[^"]*"|'[^']*')/g, ' ')
-    .replace(/\(\s*(?:excl\.?|excluding|skipping|without|ignoring)\s+\.rho\/?\s*\)/gi, ' ')
-    .replace(/[^\s"'`$;()=]*\.claude\/projects\/[^/\s"']+\/memory(?:\/[^\s"'`;|&)]*)?/g, ' ')
+    .replace(/\b(?:echo|printf)\b(?:\s+-[eEn]+)*(?:\s+(?:"[^"]*"|'[^']*'))+/g, ' ')
+    .replace(/\(\s*(?:excl\.?|excluding|skipping|without|ignoring)[^)]*\.rho[^)]*\)/gi, ' ')
+    .replace(/[^\s"'`$;()=]*\.claude\/projects\/[^/\s"']+\/(?:memory|[^/\s"']+\/tool-results)(?:\/[^\s"'`;|&)]*)?/g, ' ')
     .replace(/(?:\.\/)?\.rho\/README\.md\b/g, ' ')
     // documented workspace-local scratch directory (auto-ignored by Work Graph, safe under acceptEdits)
     .replace(/[^\s"'`()]*\.rho\/scratch(?:\/[^\s"'`();|&]*)?/g, ' ')
@@ -1526,9 +1530,10 @@ function detectSingleRunDefects(ctx) {
   }
 
   // RHO-DEF-014: Silent handoff abstention (unanswered handed-off sticky notes or zero project-notes.md in multi-step Rho arms).
-  // Exclude upstream API/auth-crashed sessions (`endpointStatus === 'failed'`) so transport outages are not misattributed as abstention.
+  // Exclude upstream API/auth-crashed sessions (`failed`), wall-clock timeouts (`partial`), and `unknown` so
+  // incomplete turns are not misattributed as voluntary handoff abstention.
   const isContinuityArm =
-    endpointStatus !== 'failed' &&
+    endpointStatus === 'completed' &&
     rhoState.hasRhoState &&
     !['rho-b0', 'bare-cli', 'bare-claude', 'text-only', 'baseline'].includes(String(arm || ''));
   const missedNotesInStoryLoop =

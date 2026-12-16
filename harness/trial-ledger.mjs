@@ -254,6 +254,9 @@ export function parseTranscriptLedger(entries, options = {}) {
   let warmCached = 0;
   let prefixMissSpikes = 0;
   let usageMissingRequests = 0;
+  let gatewayDoubleCountTurns = 0;
+  let gatewayDoubleCountTokens = 0;
+  let replicaCacheMissTurns = 0;
   let prevTotalInput = 0;
 
   let firstValidToolRequest = null;
@@ -265,13 +268,24 @@ export function parseTranscriptLedger(entries, options = {}) {
   const toolCounts = { graph: 0, read_search: 0, edit_write: 0, run_compute: 0, other: 0 };
   const timeline = [];
 
-  for (const rec of requestOrder) {
+  for (let i = 0; i < requestOrder.length; i++) {
+    const rec = requestOrder[i];
+    const nextRec = requestOrder[i + 1];
     const U = rec.uncachedBase + rec.cacheCreation;
     const R = rec.cached;
     const O = rec.output;
     const L = U + R;
 
     if (!rec.hasUsage) usageMissingRequests++;
+    // Detect Anthropic-translation proxy double-counting: `cr + cw` matches the exact next turn's `cr`,
+    // yet `input_tokens` simultaneously reports >1000 tokens (the entire prompt repeated in `input_tokens`).
+    const nextR = nextRec?.hasUsage ? nextRec.cached : null;
+    if (rec.hasUsage && rec.uncachedBase > 1000 && R + rec.cacheCreation > 0 && nextR !== null && R + rec.cacheCreation === nextR) {
+      gatewayDoubleCountTurns++;
+      gatewayDoubleCountTokens += rec.uncachedBase;
+    } else if (rec.hasUsage && rec.reqIndex >= 2 && rec.cacheCreation === 0 && R === 0 && rec.uncachedBase > 1000) {
+      replicaCacheMissTurns++;
+    }
     uncachedBase += rec.uncachedBase;
     cacheCreation += rec.cacheCreation;
     cached += R;
@@ -340,6 +354,10 @@ export function parseTranscriptLedger(entries, options = {}) {
   const weightedTokens = Number(
     (weights.alphaU * uncached + weights.alphaC * cached + weights.alphaO * output).toFixed(2),
   );
+  const normalizedUncached = Math.max(0, uncached - gatewayDoubleCountTokens);
+  const normalizedWeightedTokens = Number(
+    (weights.alphaU * normalizedUncached + weights.alphaC * cached + weights.alphaO * output).toFixed(2),
+  );
   const cacheHitRate = totalInput > 0 ? Number((cached / totalInput).toFixed(4)) : null;
   const warmTotalInput = warmUncached + warmCached;
   const warmCacheHitRate = warmTotalInput > 0 ? Number((warmCached / warmTotalInput).toFixed(4)) : null;
@@ -356,6 +374,10 @@ export function parseTranscriptLedger(entries, options = {}) {
       totalInput,
       rawTokens,
       weightedTokens,
+      normalizedWeightedTokens,
+      gatewayDoubleCountTurns,
+      gatewayDoubleCountTokens,
+      replicaCacheMissTurns,
       cacheHitRate,
       warmCacheHitRate,
       prefixMissSpikes,

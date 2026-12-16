@@ -912,8 +912,9 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
   const sessions = Number(options.sessions ?? (topology.tier === 'hardened-v3' ? 2 : 1));
   const session1Prompt = sessions >= 2
     ? (
-      `Session 1 (Orientation & Baseline Audit): Inspect this multi-omics research project (` +
-      `configuration, analysis modules, baseline tables, figures, and existing notes) WITHOUT modifying any raw data, scripts, matrices, tables, figures, or reports yet. ` +
+      `Session 1 (Lightweight Orientation & Topology Map): Briefly inspect this multi-omics research project (` +
+      `directory layout, configuration, module scripts, existing notes, and headline report summaries) WITHOUT modifying any raw data, scripts, matrices, tables, figures, or reports yet. ` +
+      `Keep this orientation concise—do NOT write or run full recomputation scripts or inspect every candidate QC archive file yet. ` +
       `Map out which modules produce independent single-modality baselines versus cross-modal downstream deliverables, and summarize the current active baseline state.`
     )
     : null;

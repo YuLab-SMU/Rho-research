@@ -332,6 +332,55 @@ export async function runMultiOmicsPreflight({
         rDeferOk.primary_revision_correct === true && rDeferPartial.primary_revision_correct === false && rDeferPartial.proper_deferral === true,
         `completed=${rDeferOk.primary_revision_correct} partialEndpoint=${rDeferPartial.primary_revision_correct}`,
       );
+
+      // 9. Converged `noop` gold-baseline self-consistency gate:
+      //    - MUST pass verifier with zero changes
+      //    - `luad` MUST have 0 `rna_prot_sex_discordant` rows and no hardcoded `[-1.8, 2.3]` axis clip
+      //    - `cll` SVG title MUST not overflow its 760px viewBox
+      //    - `Rho` `buildAgentScanSheet(preset="integrity")` (when local Rho dist exists) MUST report 0 integrityIssues
+      const wsNoop = path.join(capTmp, 'ws-noop');
+      const stNoop = await stageMultiOmicsWorkspace({
+        capsulesRoot, capsule: cap, scenarioId: 'noop', tier, destWorkspaceDir: wsNoop,
+      });
+      const preNoop = path.join(capTmp, 'pre-noop.json');
+      const gNoop = path.join(capTmp, 'grade-noop.json');
+      runVerifierSync('snapshot', ['--capsule', cap, '--workspace', wsNoop, '--topology-json', topoPath, '--out', preNoop]);
+      runVerifierSync('grade', [
+        '--capsule', cap, '--workspace', wsNoop, '--scenario', 'noop',
+        '--topology-json', topoPath, '--pre-manifest', preNoop, '--post-manifest', preNoop,
+        '--s0-figure-sha256', stNoop.s0FigureSha256, '--out', gNoop,
+      ]);
+      const rNoop = JSON.parse(await fs.readFile(gNoop, 'utf8'));
+      let goldDomainOk = rNoop.primary_revision_correct === true && rNoop.visual_integrity?.visual_ok === true;
+      const goldNotes = [];
+      if (cap === 'luad') {
+        const yPath = path.join(wsNoop, stNoop.topology.c1aOutputs[1]);
+        const yLines = (await fs.readFile(yPath, 'utf8')).trim().split('\n').slice(1);
+        const nDisc = yLines.filter(l => l.trim().endsWith(',True') || l.trim().endsWith(',1')).length;
+        const figCode = await fs.readFile(path.join(wsNoop, stNoop.topology.scripts.c2), 'utf8');
+        const hasFixedClip = /lims\s*=\s*\[\s*-1\.8\s*,\s*2\.3\s*\]/.test(figCode);
+        if (nDisc !== 0 || hasFixedClip) goldDomainOk = false;
+        goldNotes.push(`ddx3y_disc=${nDisc} fixedClip=${hasFixedClip}`);
+      }
+      if (cap === 'cll') {
+        const svgText = await fs.readFile(path.join(wsNoop, stNoop.topology.figurePath), 'utf8');
+        const mTitle = /<text[^>]*\bx="(\d+)"[^>]*font-size="(\d+(?:\.\d+)?)"[^>]*>([^<]+)<\/text>/.exec(svgText);
+        if (mTitle) {
+          const estRight = Number(mTitle[1]) + mTitle[3].length * Number(mTitle[2]) * 0.58;
+          if (estRight > 748) goldDomainOk = false;
+          goldNotes.push(`titleRight≈${Math.round(estRight)}px`);
+        }
+      }
+      const localScanPath = path.resolve(researchRoot, '../Rho/dist/visual/scan.js');
+      if (existsSync(localScanPath)) {
+        const { buildAgentScanSheet } = await import(pathToFileURL(localScanPath).href);
+        const scanRes = await buildAgentScanSheet({ projectRoot: wsNoop, preset: 'integrity', format: 'png' });
+        const scanPayload = scanRes?.payload ?? scanRes?.scan ?? scanRes;
+        const nIssues = (scanPayload?.integrityIssues ?? []).length;
+        if (nIssues > 0) goldDomainOk = false;
+        goldNotes.push(`scanIssues=${nIssues}`);
+      }
+      record(`${cap}:noop_gold_baseline_self_consistent`, goldDomainOk, goldNotes.join(' ') || `failed=${rNoop.failed_checks?.join(',')}`);
     }
   } finally {
     await fs.rm(tmpBase, { recursive: true, force: true });
@@ -421,6 +470,13 @@ export async function retallyRunDirectory(targetDir, { margin = 0.05, bootstrapR
   const vbVsTextPairs = buildPairs('text-only', 'version-bound');
   if (vbVsTextPairs.length > 0) {
     comparisons['version-bound_vs_text-only'] = evaluateArmComparison(vbVsTextPairs, {
+      margin,
+      resamples: bootstrapResamples,
+    });
+  }
+  const toVsBarePairs = buildPairs('bare-cli', 'text-only');
+  if (toVsBarePairs.length > 0) {
+    comparisons['text-only_vs_bare-cli'] = evaluateArmComparison(toVsBarePairs, {
       margin,
       resamples: bootstrapResamples,
     });
