@@ -336,7 +336,12 @@ def check_visual_integrity(
     script_has_silent_clip = False
     if fig_script_rel and (ws / fig_script_rel).is_file():
         code = (ws / fig_script_rel).read_text(encoding="utf-8", errors="replace")
-        if re.search(r"set_ylim\(\s*(?:-0\.85|0\.0)\s*,\s*(?:0\.85|38\.0|0\.42)\s*\)|pmax\(\s*-0\.14\s*,\s*pmin\(\s*0\.14", code):
+        if re.search(
+            r"set_ylim\(\s*(?:-0\.85|0\.0)\s*,\s*(?:0\.85|38\.0|0\.42)\s*\)"
+            r"|pmax\(\s*-0\.14\s*,\s*pmin\(\s*0\.14"
+            r"|pmin\(\s*pmax\(\s*dx\s*,\s*-0\.14\s*\)\s*,\s*0\.14\s*\)",
+            code,
+        ):
             script_has_silent_clip = True
 
     svg_axis_clamp_attr = False

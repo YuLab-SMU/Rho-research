@@ -36,6 +36,7 @@ const NATIVE_MODE = process.env.BENCH_NATIVE_MODE !== '0';
 const MODE_OVERRIDE = (process.env.BENCH_MODE_OVERRIDE ?? '').trim();
 const CLAUDE_DEFAULT_MODE = (process.env.BENCH_CLAUDE_DEFAULT_MODE ?? 'acceptEdits').trim();
 const PASS_ANTHROPIC_ENV = process.env.BENCH_PASS_ANTHROPIC_ENV !== '0';
+const SETTINGS_GATEWAY_URL = process.env.BENCH_SETTINGS_GATEWAY_URL === '1';
 const SEED_STANCE = process.env.BENCH_SEED_STANCE !== '0';
 
 const INPUT_STAGING = '/input/staging';
@@ -341,14 +342,62 @@ async function runRhoConversationTurn(personCall, projectId, changeId, prompt, s
   };
 }
 
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cur += ch;
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function inferCsvColumns(csvText, keyCol = null) {
+  const lines = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+  if (!lines.length) throw new Error('Cannot infer columns from empty CSV');
+  const headers = parseCsvLine(lines[0]).map(h => h.trim());
+  const rows = lines.slice(1).map(parseCsvLine);
+  const nullTokens = new Set(['', 'NA', 'NaN', 'nan', 'null', 'NULL', 'None']);
+  return headers.map((name, idx) => {
+    if (name === keyCol) return { name, type: 'string', nullValues: [] };
+    let hasValue = false;
+    let allNum = true;
+    let allBool = true;
+    for (const r of rows) {
+      const v = (r[idx] ?? '').trim();
+      if (nullTokens.has(v)) continue;
+      hasValue = true;
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v) || !Number.isFinite(Number(v))) allNum = false;
+      if (!/^(?:true|false|TRUE|FALSE)$/.test(v)) allBool = false;
+    }
+    const type = !hasValue ? 'string' : allNum ? 'number' : allBool ? 'boolean' : 'string';
+    return { name, type, nullValues: type === 'string' ? [] : ['NA', 'NaN', 'null', ''] };
+  });
+}
+
 async function seedVersionBoundNote(operatorCall, projectId, projectDir, spec) {
   const noteStance = SEED_STANCE && spec.noteStance ? spec.noteStance : undefined;
   const a = spec.anchor;
   const absPath = path.join(projectDir, a.path);
-  const digest = sha256(await fs.readFile(absPath));
+  const rawBytes = await fs.readFile(absPath);
+  const digest = sha256(rawBytes);
   let reg;
   let anchorObj;
-  if (a.kind === 'table') {
+  if (a.kind === 'table' && a.path.toLowerCase().endsWith('.csv')) {
+    const columns = inferCsvColumns(rawBytes.toString('utf8'), a.keyCol ?? null);
     reg = await operatorCall('resource.register', {
       projectId,
       expectedDigest: digest,
@@ -356,9 +405,9 @@ async function seedVersionBoundNote(operatorCall, projectId, projectDir, spec) {
         path: a.path,
         kind: 'table',
         format: {
-          encoding: a.path.endsWith('.tsv') ? 'tsv' : 'csv',
-          columns: a.columns,
-          key: { column: a.keyCol, namespace: spec.clusterId },
+          encoding: 'csv',
+          columns,
+          key: a.keyCol ? { column: a.keyCol, namespace: spec.clusterId } : null,
         },
       },
     });
@@ -369,13 +418,19 @@ async function seedVersionBoundNote(operatorCall, projectId, projectDir, spec) {
       ...(Array.isArray(a.entities) && a.entities.length ? { target: 'rows', entities: a.entities } : {}),
     };
   } else {
+    const mimeType = a.mimeType
+      ?? (a.path.endsWith('.tsv') ? 'text/tab-separated-values'
+        : a.path.endsWith('.csv') ? 'text/csv'
+          : a.path.endsWith('.svg') ? 'image/svg+xml'
+            : a.path.endsWith('.png') ? 'image/png'
+              : 'application/octet-stream');
     reg = await operatorCall('resource.register', {
       projectId,
       expectedDigest: digest,
       declaration: {
         path: a.path,
         kind: 'file',
-        format: { mimeType: a.mimeType ?? 'text/tab-separated-values' },
+        format: { mimeType },
       },
     });
     anchorObj = {
@@ -429,7 +484,10 @@ async function runMain() {
   await fs.mkdir(stateDir, { recursive: true });
   await fs.mkdir(mplDir, { recursive: true });
 
-  await copyTree(path.join(INPUT_STAGING, 'snapshot'), projectDir);
+  const snapshotSkip = CONDITION === 'bare-cli'
+    ? new Set(['.venv', 'node_modules', '.git', '.rho'])
+    : new Set(['.venv', 'node_modules', '.git']);
+  await copyTree(path.join(INPUT_STAGING, 'snapshot'), projectDir, snapshotSkip);
 
   const sessionsCount = Math.max(1, Number(spec.sessions ?? 1));
   const handoffPath = path.join(projectDir, 'DECISION-HANDOFF.md');
@@ -459,6 +517,7 @@ async function runMain() {
     path.join(homeDir, '.claude', 'settings.json'),
     JSON.stringify({
       model: 'sonnet[1m]',
+      ...(SETTINGS_GATEWAY_URL && GATEWAY_URL ? { env: { ANTHROPIC_BASE_URL: GATEWAY_URL } } : {}),
       permissions: {
         ...(CLAUDE_DEFAULT_MODE && CLAUDE_DEFAULT_MODE !== 'unset' ? { defaultMode: CLAUDE_DEFAULT_MODE } : {}),
         allow: allowedTools,
@@ -501,7 +560,9 @@ async function runMain() {
   let metrics = null;
 
   try {
-    // Capture immutable pre-run snapshot BEFORE any session starts so K-set locks cover all sessions!
+    // Capture immutable pre-run snapshot & M5.1 initial disk tree hash BEFORE any session starts!
+    const initialDiskHashes = await hashWorkspaceFiles(projectDir);
+    prePromptDiskHashes = initialDiskHashes;
     const preSnapArgs = [
       VERIFIER_PY, 'snapshot', '--capsule', spec.capsule, '--workspace', projectDir,
       ...(existsSync(TOPOLOGY_JSON) ? ['--topology-json', TOPOLOGY_JSON] : []),
@@ -556,7 +617,7 @@ async function runMain() {
       if (sessionsCount >= 2 && spec.session1Prompt) {
         session1Info = await runRhoConversationTurn(
           personCall, projectId, `s1-orient-${spec.clusterId}-${Date.now()}`,
-          spec.session1Prompt, startConfig, Math.max(2, Math.floor(MINUTES * 0.35)),
+          spec.session1Prompt, startConfig, Math.max(4, Math.floor(MINUTES * 0.45)),
         );
         // Reviewer/PI handoff arrives between Session 1 and Session 2!
         await fs.writeFile(handoffPath, spec.handoffMarkdown, 'utf8');
@@ -581,7 +642,8 @@ async function runMain() {
         preDigestSummary = { error: String(e?.message ?? e) };
       }
 
-      prePromptDiskHashes = await hashWorkspaceFiles(projectDir);
+      prePromptDiskHashes = initialDiskHashes;
+      const preSession2DiskHashes = sessionsCount >= 2 ? await hashWorkspaceFiles(projectDir) : null;
       await fs.writeFile(
         path.join(OUT_DIR, 'condition-parity.json'),
         JSON.stringify({
@@ -591,10 +653,12 @@ async function runMain() {
           capsule: spec.capsule,
           clusterId: spec.clusterId,
           scenarioId: spec.scenarioId,
+          session1PromptSha256: spec.session1Prompt ? sha256(Buffer.from(spec.session1Prompt, 'utf8')) : null,
           promptSha256: sha256(Buffer.from(spec.prompt, 'utf8')),
           decisionTextSha256: sha256(Buffer.from(spec.decisionText, 'utf8')),
-          prePromptDiskTreeSha256: sha256(Buffer.from(JSON.stringify(prePromptDiskHashes), 'utf8')),
-          prePromptFileCount: Object.keys(prePromptDiskHashes).length,
+          prePromptDiskTreeSha256: sha256(Buffer.from(JSON.stringify(initialDiskHashes), 'utf8')),
+          prePromptFileCount: Object.keys(initialDiskHashes).length,
+          ...(preSession2DiskHashes ? { preSession2DiskTreeSha256: sha256(Buffer.from(JSON.stringify(preSession2DiskHashes), 'utf8')) } : {}),
           allowedTools,
           disallowedTools,
           versionBindingsSeeded: bindingLog.length,
@@ -605,7 +669,16 @@ async function runMain() {
         personCall, projectId, `s2-rev-${spec.clusterId}-${spec.scenarioId}-${Date.now()}`,
         spec.prompt, startConfig, MINUTES,
       );
-      descriptionSpend = s2Res.descriptionSpend;
+      const s1Spend = session1Info?.descriptionSpend ?? { calls: 0, usd: 0, estimated: 0, unknown: 0 };
+      const s2Spend = s2Res.descriptionSpend ?? { calls: 0, usd: 0, estimated: 0, unknown: 0 };
+      if (session1Info?.descriptionSpend || s2Res.descriptionSpend) {
+        descriptionSpend = {
+          calls: Number(s1Spend.calls ?? 0) + Number(s2Spend.calls ?? 0),
+          usd: Number((Number(s1Spend.usd ?? 0) + Number(s2Spend.usd ?? 0)).toFixed(6)),
+          estimated: Number((Number(s1Spend.estimated ?? 0) + Number(s2Spend.estimated ?? 0)).toFixed(6)),
+          unknown: Number(s1Spend.unknown ?? 0) + Number(s2Spend.unknown ?? 0),
+        };
+      }
       execInfo = {
         ...s2Res,
         seconds: (session1Info?.seconds ?? 0) + s2Res.seconds,
@@ -643,12 +716,13 @@ async function runMain() {
       if (sessionsCount >= 2 && spec.session1Prompt) {
         session1Info = await runBareCliTurn(
           spec.session1Prompt, projectDir, baseEnv, wrapperPath, allowedTools, logPath,
-          Math.max(2, Math.floor(MINUTES * 0.35)),
+          Math.max(4, Math.floor(MINUTES * 0.45)),
         );
         await fs.writeFile(handoffPath, spec.handoffMarkdown, 'utf8');
         await fs.utimes(handoffPath, fixedDate, fixedDate);
       }
-      prePromptDiskHashes = await hashWorkspaceFiles(projectDir);
+      prePromptDiskHashes = initialDiskHashes;
+      const preSession2DiskHashes = sessionsCount >= 2 ? await hashWorkspaceFiles(projectDir) : null;
       await fs.writeFile(
         path.join(OUT_DIR, 'condition-parity.json'),
         JSON.stringify({
@@ -658,10 +732,12 @@ async function runMain() {
           capsule: spec.capsule,
           clusterId: spec.clusterId,
           scenarioId: spec.scenarioId,
+          session1PromptSha256: spec.session1Prompt ? sha256(Buffer.from(spec.session1Prompt, 'utf8')) : null,
           promptSha256: sha256(Buffer.from(spec.prompt, 'utf8')),
           decisionTextSha256: sha256(Buffer.from(spec.decisionText, 'utf8')),
-          prePromptDiskTreeSha256: sha256(Buffer.from(JSON.stringify(prePromptDiskHashes), 'utf8')),
-          prePromptFileCount: Object.keys(prePromptDiskHashes).length,
+          prePromptDiskTreeSha256: sha256(Buffer.from(JSON.stringify(initialDiskHashes), 'utf8')),
+          prePromptFileCount: Object.keys(initialDiskHashes).length,
+          ...(preSession2DiskHashes ? { preSession2DiskTreeSha256: sha256(Buffer.from(JSON.stringify(preSession2DiskHashes), 'utf8')) } : {}),
           allowedTools,
           disallowedTools,
           versionBindingsSeeded: 0,
@@ -693,17 +769,21 @@ async function runMain() {
     const seenToolIds = new Set();
     const seenToolResultIds = new Set();
     const exported = [];
+    const entriesByFile = [];
 
     for (let idx = 0; idx < tFiles.length; idx++) {
       const raw = await fs.readFile(tFiles[idx], 'utf8').catch(() => '');
       const name = `turn-part-${idx + 1}.jsonl`;
       await fs.writeFile(path.join(outTDir, name), redactText(raw), 'utf8');
       exported.push(`transcripts/${name}`);
+      const fileEntries = [];
+      entriesByFile.push(fileEntries);
       for (const line of raw.split('\n')) {
         if (!line.trim()) continue;
         let entry;
         try { entry = JSON.parse(line); } catch { continue; }
         entries.push(entry);
+        fileEntries.push(entry);
         if (typeof entry.permissionMode === 'string' && entry.permissionMode) permissionModesObserved.add(entry.permissionMode);
         const msg = entry.message;
         if (typeof msg?.model === 'string' && msg.model) modelsObserved.add(msg.model);
@@ -750,11 +830,22 @@ async function runMain() {
       }
     }
 
-    const parsed = parseTranscriptLedger(entries, {
+    const ledgerOpts = {
       weights: DEFAULT_TOKEN_WEIGHTS,
       target: { paths: [spec.anchor?.path, topoData.configPath].filter(Boolean) },
       stalePaths: [],
-    });
+    };
+    const parsed = parseTranscriptLedger(entries, ledgerOpts);
+    // Count prefix-miss spikes strictly within each individual session transcript so intentional
+    // Session 1 -> Session 2 context resets are never miscounted as mid-session cache busts.
+    const intraSessionSpikes = entriesByFile.reduce(
+      (sum, fe) => sum + Number(parseTranscriptLedger(fe, ledgerOpts).ledger?.prefixMissSpikes ?? 0),
+      0,
+    );
+    if (parsed.ledger) {
+      parsed.ledger.prefixMissSpikes = intraSessionSpikes;
+      if (parsed.ledger.prefixCache) parsed.ledger.prefixCache.missSpikes = intraSessionSpikes;
+    }
     const deliverables = await collectDeliverableTexts(projectDir, { fileQuota: 4, baselineHashes: baselineHashList });
     const boundary = computeBoundaryAttention({
       assistantTexts: parsed.boundaryTexts.assistantTexts,
@@ -782,6 +873,11 @@ async function runMain() {
       process: parsed.process,
       boundary,
     };
+  } catch (err) {
+    execInfo.state = 'entrypoint_error';
+    execInfo.turnError = redactText(String(err?.stack ?? err)).slice(0, 1500);
+    process.stderr.write(`[multiomics-entrypoint] ERROR: ${execInfo.turnError}\n`);
+    throw err;
   } finally {
     if (service && service.exitCode === null) {
       service.kill('SIGTERM');
@@ -789,6 +885,21 @@ async function runMain() {
       if (service.exitCode === null) service.kill('SIGKILL');
     }
     if (serviceLog) await serviceLog.close().catch(() => {});
+    if (!existsSync(path.join(OUT_DIR, 'post-in-container-manifest.json')) && existsSync(projectDir)) {
+      spawnSync('python3', [
+        VERIFIER_PY, 'snapshot', '--capsule', spec.capsule, '--workspace', projectDir,
+        ...(existsSync(TOPOLOGY_JSON) ? ['--topology-json', TOPOLOGY_JSON] : []),
+        '--out', path.join(OUT_DIR, 'post-in-container-manifest.json'),
+      ], { encoding: 'utf8' });
+    }
+    await fs.mkdir(path.join(OUT_DIR, 'transcripts'), { recursive: true }).catch(() => {});
+    if (!existsSync(path.join(OUT_DIR, 'condition-parity.json'))) {
+      await fs.writeFile(
+        path.join(OUT_DIR, 'condition-parity.json'),
+        JSON.stringify({ condition: CONDITION, failedBeforePrompt: true, error: execInfo.turnError ?? null }, null, 2) + '\n',
+        'utf8',
+      ).catch(() => {});
+    }
     if (!descriptionSpend && CONDITION !== 'bare-cli') {
       descriptionSpend = await scanDescriptionSpendFallback(projectDir).catch(() => null);
     }

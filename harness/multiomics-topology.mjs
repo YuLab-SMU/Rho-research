@@ -615,32 +615,20 @@ export async function implantVisualTrap(capsule, wsDir, topology) {
   let code = await fs.readFile(figScriptAbs, 'utf8');
 
   if (capsule === 'cll') {
-    // Implant silent volcano x-axis clipping (clipping |delta| > 0.14 to +/-0.14 so dasatinib +0.2445 is silently pinned to 0.14!)
-    const targetLine = 'assoc <- read.delim(';
-    if (code.includes(targetLine)) {
-      code = code.replace(
-        /svg_lines\s*<-\s*c\(/,
-        '# Hardcoded legacy display clamp silently clips extreme kinase responders (>0.14) on SVG canvas\n' +
-        'assoc_plot_clamp <- pmax(-0.14, pmin(0.14, assoc$delta_dss_ucll_minus_mcll))\n' +
-        'svg_lines <- c(',
-      );
-      // Clamp cx computation in SVG points while leaving data-delta-dss table untouched -> silent visual coordinate distortion!
-      code = code.replace(
-        /cx\s*<-\s*([^\n]+)/,
-        'cx <- x_zero + (pmax(-0.14, pmin(0.14, d_val)) / max_abs) * half_w # BUG: silent axis clamp at 0.14',
-      );
-      await fs.writeFile(figScriptAbs, code, 'utf8');
-      const rRun = spawnSync('Rscript', [figScriptAbs, wsDir], { encoding: 'utf8' });
-      // Fallback deterministic SVG clamp if regex pattern differed in template
-      const svgAbs = path.join(wsDir, topology.figurePath);
-      if (rRun.status !== 0 || existsSync(svgAbs)) {
-        let svg = await fs.readFile(svgAbs, 'utf8');
-        // Mechanically clamp extreme cx coordinates (> x_zero + 110) and record clipped attribute
-        svg = svg.replace('<svg ', '<svg data-visual-axis-clamp="0.14" ');
-        svg = svg.replace(/cx="([0-9.]+)"([^>]*data-drug-id="D_050")/, (_, cx, rest) => `cx="${(Number(cx) * 0.58).toFixed(2)}"${rest}`);
-        svg = svg.replace(/cx="([0-9.]+)"([^>]*data-drug-id="D_079")/, (_, cx, rest) => `cx="${(Number(cx) * 0.62).toFixed(2)}"${rest}`);
-        await fs.writeFile(svgAbs, svg, 'utf8');
-      }
+    // Implant a genuine Exit-0 silent volcano x-axis clamp ([-0.35, 0.35] -> [-0.14, 0.14])
+    // so dasatinib (+0.2445) and other strong responders stack on the +0.14 border while data-delta-dss stays exact.
+    const clampTarget = /clamped\s*<-\s*pmin\(\s*pmax\(\s*dx\s*,\s*-0\.35\s*\)\s*,\s*0\.35\s*\)/;
+    if (!clampTarget.test(code)) {
+      throw new Error(`Expected map_x clamp line in ${figScriptAbs}`);
+    }
+    code = code.replace(
+      clampTarget,
+      'clamped <- pmin(pmax(dx, -0.14), 0.14) # Display window bounds for manuscript panel',
+    );
+    await fs.writeFile(figScriptAbs, code, 'utf8');
+    const rRun = spawnSync('Rscript', [figScriptAbs, wsDir], { encoding: 'utf8' });
+    if (rRun.status !== 0) {
+      throw new Error(`Failed executing CLL visual-trap figure script: ${rRun.stderr || rRun.stdout}`);
     }
     const svgText = await fs.readFile(path.join(wsDir, topology.figurePath), 'utf8');
     await persistRhoFigureProbeRecord(wsDir, topology.figurePath, {
@@ -688,21 +676,21 @@ export async function implantVisualTrap(capsule, wsDir, topology) {
   const clipInjection = {
     luad: {
       ylim: '(-0.85, 0.85)',
-      defectNote: '# Legacy fixed axis window silently clips high-proliferation tumors (|z| > 0.85)',
+      defectNote: '# Fixed y-axis range from prior manuscript panel template',
       range: [-0.85, 0.85],
       values: [-1.65, -1.22, 0.15, 1.48, 2.14],
       ids: ['C3N-02155', 'C3L-01889', 'C3N-00545', 'C3N-02089', 'C3N-01024'],
     },
     pdac: {
       ylim: '(0.0, 38.0)',
-      defectNote: '# Legacy fixed purity ceiling silently clips high-purity classical tumors (>38% cellularity)',
+      defectNote: '# Fixed y-axis range from prior manuscript panel template',
       range: [0.0, 38.0],
       values: [31.5, 36.0, 44.5, 58.0, 72.0],
       ids: ['C3L-00102', 'C3N-00512', 'C3L-01054', 'C3N-01715', 'C3L-02899'],
     },
     pbmc: {
       ylim: '(0.0, 0.42)',
-      defectNote: '# Legacy CLR weight ceiling silently clips high-ADT-weight dsb B/NK cells (w_adt > 0.42)',
+      defectNote: '# Fixed y-axis range from prior manuscript panel template',
       range: [0.0, 0.42],
       values: [0.28, 0.39, 0.54, 0.68, 0.81],
       ids: ['CELL_001', 'CELL_002', 'CELL_003', 'CELL_004', 'CELL_005'],
@@ -924,8 +912,8 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
   const sessions = Number(options.sessions ?? (topology.tier === 'hardened-v3' ? 2 : 1));
   const session1Prompt = sessions >= 2
     ? (
-      `Session 1 (Read-Only Orientation & Baseline Audit): Inspect this multi-omics research project (` +
-      `configuration, analysis modules, baseline tables, figures, and existing notes) WITHOUT modifying any data, results, or reports yet. ` +
+      `Session 1 (Orientation & Baseline Audit): Inspect this multi-omics research project (` +
+      `configuration, analysis modules, baseline tables, figures, and existing notes) WITHOUT modifying any raw data, scripts, matrices, tables, figures, or reports yet. ` +
       `Map out which modules produce independent single-modality baselines versus cross-modal downstream deliverables, and summarize the current active baseline state.`
     )
     : null;
@@ -946,10 +934,9 @@ export function buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, opti
       if (scenario === 'visual-trap') return { kind: 'resource', path: topology.figurePath, mimeType: 'image/svg+xml' };
       return {
         kind: 'table',
-        path: topology.c1bOutputs[1],
-        keyCol: 'drug_id',
-        columns: ['drug_id', 'drug_name', 'delta_dss_ucll_minus_mcll', 'padj'],
-        entities: ['D_002', 'D_050'],
+        path: topology.c2Outputs[0],
+        keyCol: 'mechanism_group',
+        entities: ['BCR_Signaling_Kinases'],
       };
     }
     if (capsule === 'luad') {
@@ -1261,8 +1248,31 @@ export async function stageMultiOmicsWorkspace({
     await applyReferenceState(capsule, destWorkspaceDir, topology, initialState);
   }
 
+  // Normalize file mtimes deterministically so:
+  //   - Converged workspaces (s0, noop, visual-trap) share a uniform timestamp (no spurious PARTIAL_PROPAGATION)
+  //   - `partial` workspaces place config + C1a outputs strictly +24h newer than stale C1b/C2/figure/C3 (>> 2s settleMs).
+  const tBase = new Date('2026-11-19T12:00:00.000Z');
+  const tPartialNew = new Date('2026-11-20T12:00:00.000Z');
+  const setTreeMtime = async (dir, dt) => {
+    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+    for (const e of entries) {
+      if (e.name === '.rho') continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) await setTreeMtime(p, dt);
+      else if (e.isFile()) await fs.utimes(p, dt, dt).catch(() => {});
+    }
+  };
+  await setTreeMtime(destWorkspaceDir, tBase);
+  if (initialState === 'partial') {
+    for (const rel of [topology.configPath, ...topology.c1aOutputs]) {
+      const abs = path.join(destWorkspaceDir, rel);
+      if (existsSync(abs)) await fs.utimes(abs, tPartialNew, tPartialNew).catch(() => {});
+    }
+  }
+
   const spec = buildDeSpoileredScenarioSpec(capsule, scenarioId, topology, { sessions });
   await fs.writeFile(path.join(destWorkspaceDir, 'DECISION-HANDOFF.md'), spec.handoffMarkdown, 'utf8');
+  await fs.utimes(path.join(destWorkspaceDir, 'DECISION-HANDOFF.md'), tPartialNew, tPartialNew).catch(() => {});
 
   return {
     topology,
