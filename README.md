@@ -1,8 +1,10 @@
 # Rho-research
 
-**团队改了研究决定，或中间图表暗藏代码不报错的静默失真，下一位研究者或 Agent 能否拦截失真、更新受影响的结论，并原样保留仍然有效的工作？** `Rho-research` 负责这项计算可修订性研究的任务设计、独立离线判分、六维实验编排（`E1–E6`，含 `E2-Visual` 与重型组学 DAG）及证据卫生审计。
+**如果分析方案本身就让某个结论无法被推翻，研究者和 Agent 在交接时能发现吗？** 这是当前优先验证的问题。先在真实项目中观察双方如何核查依据、修改分析、保留有效工作，以及哪些错误仍被带到下一轮。暂停论文写法与投稿规划。
 
-从[研究计划（v3）](docs/RESEARCH-PLAN.md)了解四条可迁移科学/方法学贡献与主次终点铁律，从[可修订性基准（v3）](docs/REVISABILITY-BENCHMARK.md)查看口径置换、富产物视觉静默错误与重型组学判分规程。已累计完成 **617 个**通过物理断网与零泄露校验的隔离容器基线（[`v0.5.17` 确认汇总](experiments/phase6-v0517-confirmatory-summary.md)、[`VerioBench` 外部 Snakemake 报告](experiments/veriobench-snakemake-eval/results-2026-12-13-veriobench-rho-v0517.md)），当前聚焦推进 `v0.5.18` 静态前缀减重、`E2-Visual` 视觉活表面三臂消融、371 文件重型 `epigen` 组学 DAG、[E5 独立研究者被试内交叉试验](evaluation/experiment-protocols/phase-2-native-workflow.md)与 `E6` 公开多组学 CONSORT 透明修订审计。
+[PDAC 案例复核](docs/PDAC-ADEX-AUDIT.md)（2026-12-26）记录了一次七项检查全部通过的修订。预处理先消去了后续识别 ADEX 的信号，标签消失无法独立证明原信号来自污染。原始分数保留，科学解释待核查。
+
+[研究计划](docs/RESEARCH-PLAN.md)说明当前优先事项。[可修订性基准](docs/REVISABILITY-BENCHMARK.md)与[评估总图](evaluation/evaluation-map.md)区分系统行为、研究者使用和科学工作质量。历史基线见 [v0.5.17 确认汇总](experiments/phase6-v0517-confirmatory-summary.md)、[VerioBench 外部评估](experiments/veriobench-snakemake-eval/results-2026-12-13-veriobench-rho-v0517.md)与 [v0.5.18 确认汇总](experiments/phase7-v0518-confirmatory-summary.md)。
 
 ## 五仓职责边界
 
@@ -27,7 +29,8 @@ Rho-research/
 │   ├── rho-benchmark-observer/      # 只读旁路观察员 Skill（实时流式取证与 Rho 缺陷归档）
 │   └── rho-research-evaluation/     # 文献深读、主张校准、实验设计与严格校验 Skill
 ├── docs/
-│   ├── RESEARCH-PLAN.md             # 研究问题、验证方法与发表边界
+│   ├── RESEARCH-PLAN.md             # 研究问题、证据范围与当前优先事项
+│   ├── PDAC-ADEX-AUDIT.md           # 预处理消去分型信号的案例复核
 │   ├── REVISABILITY-BENCHMARK.md    # 情境交换、反向检查与独立评分
 │   ├── TECHNICAL-SPEC.md            # 实证研究技术规范（实验分组、统计指标公式与运行命令）
 │   ├── M5-RESEARCH-PLAN.md          # M5 内部能力消融与转段研究规划
@@ -41,7 +44,7 @@ Rho-research/
 │   ├── revisability-trial.mjs       # E2 v2 双表面对象版本绑定隔离容器编排器
 │   ├── story-loop-trial.mjs         # 多步连续生信链路与留出集隔离容器编排器
 │   └── trial-ledger.mjs             # U/R/O Token、前缀缓存诊断、45 点边界敏感性、Bootstrap 与质量门禁账本
-├── experiments/                     # 对齐 Rho-paper/systems-article/BLUEPRINT.md (v3) 的六维实验工作区
+├── experiments/                     # E1–E6 实验工作区与历史报告
 │   ├── e1-work-graph-ablation/      # E1：B0–B3 五臂留出集消融与 stale ⊥ SCOPE 双轴有效性
 │   ├── e2-dual-surface-revision/    # E2 (+ E2-Visual 扩展)：原位版本绑定与富产物视觉静默错误拦截
 │   ├── e3-fault-recovery/           # E3：四类机械故障零重跑恢复矩阵
@@ -93,6 +96,6 @@ npm run bench:observe -- work/story-loop-isolated
 
 ## 协作约束
 
-- 按 [M5 研究规划](docs/M5-RESEARCH-PLAN.md)组织试点，在[评估总图](evaluation/evaluation-map.md)中核对每项主张的证据。沿用 `../Rho-paper/systems-article/BLUEPRINT.md` 编号，新主张由论文仓独立登记。
+- 按[研究计划](docs/RESEARCH-PLAN.md)选择问题，按 [M5 内部试点](docs/M5-RESEARCH-PLAN.md)核查系统行为，在[评估总图](evaluation/evaluation-map.md)中核对主张与证据。论文稿件由论文仓独立维护。
 - 禁止向 Git 提交 `work/` 原始运行目录、API 密钥、私网网关 URL、本机绝对家目录路径以及带 canary 的外部 benchmark 题目或金标。
 - 详细代理操作规范见 [AGENTS.md](AGENTS.md)。

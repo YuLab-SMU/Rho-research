@@ -39,11 +39,13 @@ claims:
   - lit-pattern-002
   - lit-pattern-003
 open_questions:
+  - In a real handoff, can a researcher or Agent identify when preprocessing removes the evidence needed to challenge a conclusion and revise or defer that conclusion?
+  - Which findings have support independent of the transformations and rules used to produce their labels?
   - Can v0.5.18 cut the +15k-17k R/req static prefix and short-task Task* ceremony exposed by VerioBench without regressing prefix-cache stability?
   - How much silent visual and structural error interception (heatmap row-label misalignment, axis clipping, sort drift, figure entity selection) do Rho live surfaces add over bare text CLI and static PNG VLM inspection (E2-Visual)?
   - Where does the revisability and resource crossover sit on heavy 300+-file real omics workflow DAGs (epigen/unsupervised_analysis) beyond the 7 KB single-cat saturation zone?
   - Do independent bioinformatics researchers (N=12-16 within-subjects crossover, E5) catch more planted silent confounders and complete bidirectional mid-course revisions more accurately in Rho than in their familiar native workflows?
   - What failure taxonomy and biological conclusion shifts emerge across a pre-registered, CONSORT-accounted revision audit of 5-8 published multi-omics cohorts (E6)?
 created_at: 2026-11-16
-updated_at: 2026-12-13
+updated_at: 2026-12-26
 run_id: revisability-design-v3
