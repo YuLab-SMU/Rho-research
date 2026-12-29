@@ -1,0 +1,518 @@
+{
+  "meta": {
+    "workPackage": "WP-18-Stage-1",
+    "rhoVersion": "0.5.50",
+    "rhoHead": "d61d5237",
+    "rhoPluginsHead": "a284f54",
+    "baselineRhoVersion": "0.5.50",
+    "baselineRhoHead": "8a9ae3d4",
+    "baselineRhoPluginsHead": "233f6e8",
+    "nodeVersion": "v22.22.3",
+    "platform": "darwin",
+    "executedAt": "2026-12-29T03:02:10.881Z"
+  },
+  "allPassed": true,
+  "passedCount": 18,
+  "totalChecks": 18,
+  "failedChecks": [],
+  "comparisonMatrix": [
+    {
+      "scenario": "Type A (PDAC)",
+      "metric": "`-0.0` false conflicts",
+      "before": "18",
+      "after": "0",
+      "pass": true
+    },
+    {
+      "scenario": "Type A (PDAC)",
+      "metric": "Cold-read surfaces row shrinkage (`140 -> 48`)",
+      "before": "false (4 steps)",
+      "after": "true (1 step(s))",
+      "pass": true
+    },
+    {
+      "scenario": "Type A (PDAC)",
+      "metric": "Cold-read surfaces exocrine non-zero -> 0 collapse",
+      "before": "false (5 steps)",
+      "after": "true (1 step(s))",
+      "pass": true
+    },
+    {
+      "scenario": "Type A (PDAC)",
+      "metric": "Cold-read disk writes (`.rho/plugins/comparisons/` & non-SQLite)",
+      "before": "1 file (23658 B)",
+      "after": "0 files (0 B); non-SQLite=0 B",
+      "pass": true
+    },
+    {
+      "scenario": "Type A (PDAC)",
+      "metric": "Overview byte budget (`<= 4,096 B`)",
+      "before": "2819 B",
+      "after": "3838 B",
+      "pass": true
+    },
+    {
+      "scenario": "Type B1 (E2)",
+      "metric": "Old-cohort false freshness (`results_all.csv` untouched)",
+      "before": "2/2",
+      "after": "0/2 (choice-superseded=2/2)",
+      "pass": true
+    },
+    {
+      "scenario": "Type B1 (E2)",
+      "metric": "Choice alternative link leakage into primary `paths`",
+      "before": "true",
+      "after": "false",
+      "pass": true
+    },
+    {
+      "scenario": "Type B1 (E2)",
+      "metric": "Intact QC branch 100% in `intact` (UI & `rho_graph_read` symmetric)",
+      "before": "false",
+      "after": "true (UI=1/1, graph=1/1)",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2a (Ozone)",
+      "metric": "Upstream `daily.csv` `116 -> 117` updates `claimsRevisionSig` & `evidenceDependencySig`",
+      "before": "claimsRev=false, depSig=N/A",
+      "after": "claimsRev=true, depSig=true (3/3)",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2a (Ozone)",
+      "metric": "Trailing unrelated comment false invalidation on untouched claims",
+      "before": "checkSigChanged=true (100% notesSha invalidated)",
+      "after": "0% (depSigChanged=0/3, checkSigChanged=false)",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2a (Ozone)",
+      "metric": "Cross-project `claimId` collision",
+      "before": "3/3",
+      "after": "0/3",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2a (Ozone)",
+      "metric": "June-only synthesis node misbound to May (and ambiguous/missing month abstains)",
+      "before": "true",
+      "after": "misboundToMay=false, boundJune=true, abstainedAmbig=2/2",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2a (Ozone)",
+      "metric": "`Month 05`/`Month 06` reorder swaps anchors",
+      "before": "true",
+      "after": "false",
+      "pass": true
+    },
+    {
+      "scenario": "Type B2b (Bike)",
+      "metric": "Multi-clause finding partial coverage (`24 total` vs `11 members`) & `incomplete` triage",
+      "before": "detectsPartial=false (status=match)",
+      "after": "detectsPartial=true (coverage=partial, verdict=incomplete, incompleteTriage=true)",
+      "pass": true
+    },
+    {
+      "scenario": "Type C (Noop)",
+      "metric": "Clean claims false conflicts (`0.058`, `1.23e-08`, `baseline_zero`)",
+      "before": "3/5",
+      "after": "0/5 (rounded=rounded actual=0.0581428, sciExact=true)",
+      "pass": true
+    },
+    {
+      "scenario": "Type C (Noop)",
+      "metric": "Legitimate all-zero baseline false collapse alerts",
+      "before": "0",
+      "after": "0",
+      "pass": true
+    },
+    {
+      "scenario": "Type C (Noop)",
+      "metric": "Trailing comment `evidenceDependencySig` false invalidation",
+      "before": "5/5 notesSha256 + checkSigChanged=true",
+      "after": "0/5 (0%, checkSigChanged=false)",
+      "pass": true
+    },
+    {
+      "scenario": "WP-17 Offline CLI",
+      "metric": "`rho --verify-evidence --json` exit codes (`0` clean / `1` tampered / `2` partial)",
+      "before": "N/A (not present in 0.5.50)",
+      "after": "clean=0, tampered=1, partial=2 (zeroDiskWrites=true)",
+      "pass": true
+    }
+  ],
+  "after": {
+    "typeA": {
+      "scenario": "Type A (PDAC 140 -> 48, exocrine collapse, 18 `-0.0`)",
+      "v1": {
+        "negZeroFalseConflicts": 0
+      },
+      "v2": {
+        "overviewBytes": 3838,
+        "overviewWithin4096B": true,
+        "counts": {
+          "lines": 1,
+          "quietLines": 0,
+          "talks": 0,
+          "asks": 0,
+          "activities": 0,
+          "steps": 0,
+          "files": 1,
+          "claims": 22,
+          "staleClaims": 22,
+          "conflictingClaims": 2,
+          "uncheckedClaims": 1
+        },
+        "impactTriageCounts": {
+          "conflicts": 2,
+          "affected": 20,
+          "incomplete": 0,
+          "intact": 0
+        },
+        "negZeroFalseConflicts": 0,
+        "negZeroExactMatches": 18,
+        "exocrineCollapseTrueConflicts": 2,
+        "droppedRowUnknownChecks": 1,
+        "overviewMentionsShrinkage": true,
+        "overviewMentionsCollapse": true,
+        "overviewTriageTransitionSamples": [
+          "140 -> 48 rows; exocrine_score: 48/48 paired va…",
+          "140 -> 48 rows; exocrine_score: 48/48 paired va…",
+          "140 -> 48 rows; exocrine_score: 48/48 paired va…"
+        ],
+        "supportSurfacesRowShrinkage": true,
+        "supportSurfacesExocrineCollapse": true,
+        "coldSurfacesRowShrinkage": true,
+        "coldSurfacesExocrineCollapse": true,
+        "computedTransition": {
+          "path": "results/pdac_adex_scores.csv",
+          "status": "computed",
+          "rowsOld": 140,
+          "rowsNew": 48,
+          "retainedKeys": 48,
+          "removedKeys": 92,
+          "summaryLine": "140 -> 48 rows; exocrine_score: 48/48 paired values non-zero -> 0 (all collapsed to 0); adex_zscore: 48/48 paired values changed; median 1.475 -> 0.555",
+          "exocrineHighlight": {
+            "column": "exocrine_score",
+            "nonZeroToZero": 48,
+            "allNonZeroCollapsedToZero": true,
+            "summary": "exocrine_score: 48/48 paired values non-zero -> 0 (all collapsed to 0)"
+          }
+        },
+        "stepsToDiscoverRowShrinkage": 1,
+        "stepsToDiscoverColumnCollapse": 1,
+        "coldReadComparisonsDirFilesWritten": 0,
+        "coldReadComparisonsDirBytesWritten": 0,
+        "coldReadNonSqliteFilesWritten": 0,
+        "coldReadNonSqliteBytesWritten": 0,
+        "coldReadAllFilesWritten": []
+      },
+      "noteUpdateDiagnostics": {
+        "decimalNegZero": "0",
+        "decimalZero": "0",
+        "decimalNegZeroEqualsZero": true,
+        "bogusNegZeroReplacementCount": 0
+      }
+    },
+    "typeB1": {
+      "scenario": "Type B1 (E2 Choice supersession / save-as new table + intact QC)",
+      "v2": {
+        "overviewBytes": 3181,
+        "overviewWithin4096B": true,
+        "oldCohortFindingsCount": 2,
+        "oldChoiceSupersededCount": 2,
+        "falseFreshnessCount": 0,
+        "falseFreshnessRate": 0,
+        "oldCohortClaimStates": [
+          {
+            "id": "c:566bb942:l:s-cross-sectional:393b0574",
+            "stale": false,
+            "choiceStatus": "choice-superseded",
+            "supersededByChoiceId": "c:566bb942:l:operator:68245c2d",
+            "consistencyStatus": "match"
+          },
+          {
+            "id": "c:566bb942:l:s-cross-sectional:b4fa8374",
+            "stale": false,
+            "choiceStatus": "choice-superseded",
+            "supersededByChoiceId": "c:566bb942:l:operator:68245c2d",
+            "consistencyStatus": null
+          }
+        ],
+        "pivotChoice": {
+          "id": "c:566bb942:l:operator:68245c2d",
+          "paths": [
+            "results_paired.csv"
+          ],
+          "citedPaths": [
+            "results_paired.csv"
+          ],
+          "alternatives": [
+            {
+              "text": "cross-sectional pooled model in results_all.csv (confounded by inter-subject baseline variance).",
+              "source": "- Alternative: cross-sectional pooled model in [results_all.csv](results_all.csv) (confounded by inter-subject baseline variance).",
+              "links": [
+                "results_all.csv"
+              ],
+              "citedPaths": [
+                "results_all.csv"
+              ]
+            }
+          ],
+          "choiceStatus": "active",
+          "supersedes": [
+            "c:566bb942:l:s-cross-sectional:58e0ef12"
+          ]
+        },
+        "activeChoiceAlternativeLinkLeak": false,
+        "uiTriageCounts": {
+          "conflicts": 0,
+          "affected": 3,
+          "incomplete": 0,
+          "intact": 3
+        },
+        "graphTriageCounts": {
+          "conflicts": 0,
+          "affected": 3,
+          "incomplete": 0,
+          "intact": 3
+        },
+        "triageCountsSymmetric": true,
+        "oldCohortInAffectedUI": 2,
+        "oldCohortInAffectedGraphRead": 2,
+        "qcBranchCount": 1,
+        "qcInIntactUI": 1,
+        "qcInIntactGraphRead": 1,
+        "qcIntactSymmetric100Pct": true
+      }
+    },
+    "typeB2Ozone": {
+      "scenario": "Type B2a (Ozone upstream invalidation, claimId collision, June/May binding, reorder)",
+      "upstreamMatrix": [
+        {
+          "label": "1_baseline_daily_111",
+          "dailySha256Short": "428c6f7fcdec",
+          "revision": "13271c73",
+          "claimsRevisionSig": "c:dec15d36:l:notes:Ozone:da0b6be2:1798513327418.1897:594d7b57f3e40f1b8903dd0b677dbd844993cd243427bf4b5b548eb6a970bd5a|c:dec15d36:l:notes:Ozone:b4811792:1798513327418.1897:082f6701ea8fa9151590b9325c88205c4cde59375f2afb89a0330dcd10b39c97|c:dec15d36:l:notes:Ozone:82bd6d56:1798513327418.1897:6a1f4e4e089fde97c0baf01047d86bafc5fd416c1f7d8e42f02e38bee0d97f54",
+          "claimsRevisionSigHash": "b26c53d067fa",
+          "checkSig": "5ab82dc70edae55e",
+          "projectWorkFingerprint": "6f8e79b8c1889771",
+          "staleCount": 0
+        },
+        {
+          "label": "2_upstream_daily_116",
+          "dailySha256Short": "cfdbe3414cb8",
+          "revision": "a75aff7f",
+          "claimsRevisionSig": "c:dec15d36:l:notes:Ozone:da0b6be2:1798513327418.1897:f1793ba526edd616ffeeac6433ee2d50cdba986066e2f25a1ea6a582ef0b1580|c:dec15d36:l:notes:Ozone:b4811792:1798513327418.1897:4b5c1ec4dc6b9f25bc1f01a7f624f0d700d5e7c58fb2d9cb4f3b1dfdcdd7dc2f|c:dec15d36:l:notes:Ozone:82bd6d56:1798513327418.1897:d5b0ba30b4f4469295de3cf0bf66f8e6e27a7327815aae6f5e745dd49f6ef634",
+          "claimsRevisionSigHash": "3ce5e01bdaf5",
+          "checkSig": "5ab82dc70edae55e",
+          "projectWorkFingerprint": "4fb1aaaf91318555",
+          "staleCount": 3
+        },
+        {
+          "label": "3_upstream_daily_117",
+          "dailySha256Short": "c4096fe3318d",
+          "revision": "adb0a584",
+          "claimsRevisionSig": "c:dec15d36:l:notes:Ozone:da0b6be2:1798513327418.1897:88388f1bd4b418699a51df23521454f27c7927de2184c81b909481e7e1f593d0|c:dec15d36:l:notes:Ozone:b4811792:1798513327418.1897:6001822373296d839406d2a1957a2924f8bf238804b85bd81167d9859682d997|c:dec15d36:l:notes:Ozone:82bd6d56:1798513327418.1897:fdd79481782e6323f1ede23c8cb3fc01ec3591f84cf5949bf70e8c3deadac592",
+          "claimsRevisionSigHash": "72fa59cac83e",
+          "checkSig": "5ab82dc70edae55e",
+          "projectWorkFingerprint": "f9f84f314a04b40a",
+          "staleCount": 3
+        },
+        {
+          "label": "4_upstream_daily_reverted_111",
+          "dailySha256Short": "428c6f7fcdec",
+          "revision": "523ccf59",
+          "claimsRevisionSig": "c:dec15d36:l:notes:Ozone:da0b6be2:1798513327418.1897:594d7b57f3e40f1b8903dd0b677dbd844993cd243427bf4b5b548eb6a970bd5a|c:dec15d36:l:notes:Ozone:b4811792:1798513327418.1897:082f6701ea8fa9151590b9325c88205c4cde59375f2afb89a0330dcd10b39c97|c:dec15d36:l:notes:Ozone:82bd6d56:1798513327418.1897:6a1f4e4e089fde97c0baf01047d86bafc5fd416c1f7d8e42f02e38bee0d97f54",
+          "claimsRevisionSigHash": "b26c53d067fa",
+          "checkSig": "5ab82dc70edae55e",
+          "projectWorkFingerprint": "6f8e79b8c1889771",
+          "staleCount": 0
+        },
+        {
+          "label": "5_trailing_unrelated_comment",
+          "dailySha256Short": "428c6f7fcdec",
+          "revision": "3dd5de1a",
+          "claimsRevisionSig": "c:dec15d36:l:notes:Ozone:da0b6be2:1798513327418.1897:594d7b57f3e40f1b8903dd0b677dbd844993cd243427bf4b5b548eb6a970bd5a|c:dec15d36:l:notes:Ozone:b4811792:1798513327418.1897:082f6701ea8fa9151590b9325c88205c4cde59375f2afb89a0330dcd10b39c97|c:dec15d36:l:notes:Ozone:82bd6d56:1798513327418.1897:6a1f4e4e089fde97c0baf01047d86bafc5fd416c1f7d8e42f02e38bee0d97f54",
+          "claimsRevisionSigHash": "b26c53d067fa",
+          "checkSig": "5ab82dc70edae55e",
+          "projectWorkFingerprint": "6f8e79b8c1889771",
+          "staleCount": 0
+        }
+      ],
+      "invalidation": {
+        "daily111To116_claimsRevisionSigChanged": true,
+        "daily116To117_claimsRevisionSigChanged": true,
+        "daily116To117_evidenceDependencySigUpdatedCount": 3,
+        "daily116To117_evidenceDependencySigUpdatedAll": true,
+        "daily116To117_projectWorkFingerprintChanged": true,
+        "dailyReverted111_matchesBaselineDepSigs": true,
+        "trailingComment_evidenceDependencySigChangedCount": 0,
+        "trailingComment_falseInvalidationRate": 0,
+        "trailingComment_checkSigChanged": false
+      },
+      "crossProjectClaimIdCollision": {
+        "projectAClaimIds": [
+          "c:dec15d36:l:notes:Ozone:da0b6be2",
+          "c:dec15d36:l:notes:Ozone:b4811792",
+          "c:dec15d36:l:notes:Ozone:82bd6d56"
+        ],
+        "projectBClaimIds": [
+          "c:b0203fa6:l:notes:Ozone:165d7e35",
+          "c:b0203fa6:l:notes:Ozone:f659a749",
+          "c:b0203fa6:l:notes:Ozone:e8fbb20a"
+        ],
+        "collisionCount": 0,
+        "totalCompared": 3,
+        "collisionRate": 0
+      },
+      "synthesisBinding": {
+        "byClaimBindings": [
+          {
+            "claimId": "c:dec15d36:l:notes:Ozone:b4811792",
+            "claimTextPrefix": "Finding: June [check month_key=m",
+            "boundInquiryId": "f-june",
+            "boundInquiryTitle": "June mean ozone is 29.44 ppb (n=9)"
+          }
+        ],
+        "juneMisboundToMay": false,
+        "juneBoundAccuratelyToJune": true,
+        "ambiguousAbstainedCount": 2,
+        "ambiguousMisboundCount": 0,
+        "ambiguousAbstainedReasons": [
+          {
+            "id": "f-july-missing",
+            "reason": "global-summary"
+          },
+          {
+            "id": "f-shared-ambig",
+            "reason": "global-summary"
+          }
+        ],
+        "abstainsCleanlyOnAmbiguousOrMissing": true
+      },
+      "numericLabelReorder": {
+        "month05HashOrder1": "7d513834",
+        "month06HashOrder1": "37fb161c",
+        "month05HashOrder2": "7d513834",
+        "month06HashOrder2": "37fb161c",
+        "anchorSwappedOnReorder": false
+      }
+    },
+    "typeB2Bike": {
+      "scenario": "Type B2b (Bike 24 total / 11 -> 12 members partial coverage)",
+      "inputs": {
+        "totalPngByteIdentical": true,
+        "memberPngChanged": true
+      },
+      "v2": {
+        "overviewBytes": 1943,
+        "impactTriageCounts": {
+          "conflicts": 0,
+          "affected": 0,
+          "incomplete": 1,
+          "intact": 1
+        },
+        "checkedMultiClauseClaim": {
+          "id": "c:d966040a:l:operator:d467b007",
+          "stale": false,
+          "consistencyStatus": "unknown",
+          "verdict": "incomplete",
+          "coverage": "partial",
+          "coveredClauses": [
+            "24 total rides"
+          ],
+          "uncoveredClauses": [
+            "11 members"
+          ],
+          "listsUncoveredMembers": true
+        },
+        "detectsPartialCoverage": true,
+        "triagedIntoIncompleteOverview": true,
+        "triagedIntoIncompleteUI": true
+      }
+    },
+    "typeC": {
+      "scenario": "Type C (Clean / noop revision control)",
+      "v2": {
+        "overviewBytes": 2296,
+        "overviewWithin4096B": true,
+        "totalCheckedClaims": 5,
+        "falseConflictCount": 0,
+        "falseConflictRate": 0,
+        "impactTriageCounts": {
+          "conflicts": 0,
+          "affected": 0,
+          "incomplete": 0,
+          "intact": 5
+        },
+        "roundedCheck": {
+          "field": "log2fc",
+          "reported": "0.058",
+          "actual": "0.0581428",
+          "matchKind": "rounded",
+          "preservesRawActual": true
+        },
+        "sciNotationChecks": {
+          "pValueMatchKind": "exact",
+          "pExactMatchKind": "exact",
+          "allExact": true
+        },
+        "legitimateZeroBaseline": {
+          "status": "match",
+          "verdict": "checked-scoped",
+          "falseCollapseAlert": false
+        },
+        "validationBranchIntact": true,
+        "trailingComment": {
+          "evidenceDependencySigInvalidatedCount": 0,
+          "totalClaims": 5,
+          "falseInvalidationRate": 0,
+          "checkSigChanged": false,
+          "claimsRevisionSigChanged": false
+        }
+      },
+      "noteUpdateDiagnostics": {
+        "decimalSciLowerZeroPad": "1.23e-8",
+        "decimalSciNoZeroPad": "1.23e-8",
+        "decimalSciExpanded": "1.23e-8",
+        "sciAllEqual": true
+      }
+    },
+    "wp17OfflineVerify": {
+      "cleanExit0": {
+        "exitCode": 0,
+        "verdict": "verified-scoped",
+        "integrityStatus": "ok",
+        "roundedFieldsCount": 1,
+        "exactFieldsCount": 2,
+        "conflictCount": 0,
+        "zeroDiskWrites": true
+      },
+      "tamperedExit1": {
+        "exitCode": 1,
+        "verdict": "conflict",
+        "integrityStatus": "tampered",
+        "tamperedCount": 1
+      },
+      "partialCoverageExit2": {
+        "exitCode": 2,
+        "verdict": "incomplete",
+        "integrityStatus": "ok",
+        "coverage": "partial",
+        "uncoveredClauses": [
+          "11 members"
+        ]
+      },
+      "proseSciNotationEdgeCaseDiagnostic": {
+        "exitCode": 0,
+        "verdict": "verified-scoped",
+        "uncoveredClauses": [],
+        "note": "Scientific notation in prose handled cleanly."
+      },
+      "allExitCodesVerified": true
+    }
+  }
+}
